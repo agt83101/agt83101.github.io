@@ -1,4 +1,4 @@
-import{P as e,X as t,gt as n}from"./index-WH3a35u7.js";var r={name:`local-uniform-bit`,vertex:{header:`
+import{F as e,Z as t,_t as n}from"./index-DtchQa7T.js";var r={name:`local-uniform-bit`,vertex:{header:`
 
             struct LocalUniforms {
                 uTransformMatrix:mat3x3<f32>,
@@ -55,4 +55,4 @@ import{P as e,X as t,gt as n}from"./index-WH3a35u7.js";var r={name:`local-unifor
         `,main:`
             outColor = texture(uTexture, vUV);
         `}};function c(e,t){for(let r in e.attributes){let i=e.attributes[r],a=t[r];a?(i.format??=a.format,i.offset??=a.offset,i.instance??=a.instance):i.format||n(`Attribute ${r} is not present in the shader, but is present in the geometry. Unable to infer attribute details.`)}l(e)}function l(e){let{buffers:n,attributes:r}=e,i={},a={};for(let e in n){let t=n[e];i[t.uid]=0,a[t.uid]=0}for(let e in r){let n=r[e];i[n.buffer.uid]+=t(n.format).stride}for(let e in r){let n=r[e];n.stride??=i[n.buffer.uid],n.start??=a[n.buffer.uid],a[n.buffer.uid]+=t(n.format).stride}}var u=[];u[e.NONE]=void 0,u[e.DISABLED]={stencilWriteMask:0,stencilReadMask:0},u[e.RENDERING_MASK_ADD]={stencilFront:{compare:`equal`,passOp:`increment-clamp`},stencilBack:{compare:`equal`,passOp:`increment-clamp`}},u[e.RENDERING_MASK_REMOVE]={stencilFront:{compare:`equal`,passOp:`decrement-clamp`},stencilBack:{compare:`equal`,passOp:`decrement-clamp`}},u[e.MASK_ACTIVE]={stencilWriteMask:0,stencilFront:{compare:`equal`,passOp:`keep`},stencilBack:{compare:`equal`,passOp:`keep`}},u[e.INVERSE_MASK_ACTIVE]={stencilWriteMask:0,stencilFront:{compare:`not-equal`,passOp:`keep`},stencilBack:{compare:`not-equal`,passOp:`keep`}};function d(e,t,n,r,i){if(e=Math.max(0,e),t=Math.min(t,n*r),e>=t)return 0;let a=Math.floor(e/n),o=e-a*n,s=Math.floor(t/n),c=t-s*n;if(a===s)return i[0].set(o,a,c-o,1),1;let l=0,u=a;return o>0&&(i[l++].set(o,a,n-o,1),u++),s>u&&i[l++].set(0,u,n,s-u),c>0&&i[l++].set(0,s,c,1),l}export{s as a,i as c,o as i,u as n,r as o,c as r,a as s,d as t};
-//# sourceMappingURL=getTexelRangeRects-pCZqONP9.js.map
+//# sourceMappingURL=getTexelRangeRects-Ck8Jgj2h.js.map
