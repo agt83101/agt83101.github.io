@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beachball Simulator</title>
+  <meta name="claude:search" content="A 3D browser game where you roll and bounce a colourful beach ball through four low-poly worlds: a wildlife park, Sahara dunes, snowy ski mountains and a mini Manhattan. Chain timed bounces off grass, rocks, trees and wooden decks to pass through ten floating golden orbs. A physics platformer and exploration sandbox in the spirit of cosy nature games." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-BEpZcFfM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-i-7oFud9.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="counter"><span class="orb-icon"></span><span id="count">0/10</span></div>
+    <div id="level-label"></div>
+    <div id="hint" class="hidden"><div id="hint-arrow"></div><div id="hint-dist"></div></div>
+    <div id="perfect" class="hidden">Perfect!</div>
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <!-- out-of-bounds warning + death banner -->
+  <div id="warn" class="hidden"><div class="warn-title">TURN BACK!</div><div class="warn-sub">You're leaving the desert &middot; <span id="warn-time">5.0</span>s until the ball bursts</div></div>
+  <div id="banner" class="hidden"><div id="banner-title"></div><div id="banner-sub"></div></div>
+  <!-- temporary controls overlay -->
+  <div id="help" class="hidden">
+    <div class="help-col" data-dev="keyboard">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll</div>
+      <div><kbd>Mouse</kbd> look around</div>
+      <div><kbd>Space</kbd> bounce &mdash; press just before landing for a big rebound</div>
+      <div><kbd>Shift</kbd> brake &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>H</kbd> hint &nbsp; <kbd>Esc</kbd> pause</div>
+    </div>
+    <div class="help-col" data-dev="gamepad">
+      <div><kbd>L</kbd> roll &nbsp; <kbd>R</kbd> look</div>
+      <div><kbd class="pad a">A</kbd> bounce &mdash; press just before landing for a big rebound</div>
+      <div><kbd>LT</kbd> brake &nbsp; <kbd class="pad y">Y</kbd> reset &nbsp; <kbd>View</kbd> hint &nbsp; <kbd>Menu</kbd> pause</div>
+    </div>
+  </div>
+
+  <!-- title / loading -->
+  <div id="title" class="screen">
+    <div class="card title-card">
+      <div class="logo-ball"></div>
+      <h1>Beachball Simulator</h1>
+      <p class="sub">Roll, bounce and soar through 18 worlds. Pick any world and find all 10 golden orbs.</p>
+      <div id="levels" class="levels"></div>
+      <div id="loading"><div id="loadbar"></div></div>
+      <div id="loadtext">Preparing the park&hellip;</div>
+      <button id="play" class="big hidden">Play</button>
+      <p id="level-note" class="tiny"></p>
+      <p class="tiny">Keyboard &amp; mouse or Xbox controller &middot; best with sound on</p>
+    </div>
+  </div>
+
+  <!-- pause / settings -->
+  <div id="pause" class="screen hidden">
+    <div class="card wide">
+      <h2>Paused</h2>
+      <div class="row buttons">
+        <button id="resume" class="big">Resume</button>
+        <button id="reset-btn">Reset to safe spot</button>
+        <button id="restart-btn">Restart level</button>
+        <button id="levels-btn">Level select</button>
+      </div>
+      <div class="settings">
+        <section>
+          <h3>Graphics</h3>
+          <label>Preset
+            <select id="s-preset"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+          </label>
+          <label>Render scale <span id="v-renderScale"></span>
+            <input id="s-renderScale" type="range" min="0.5" max="1.5" step="0.05" />
+          </label>
+          <label class="check"><input id="s-diagnostics" type="checkbox" /> Developer diagnostics (F3)</label>
+        </section>
+        <section>
+          <h3>Controls</h3>
+          <label>Mouse sensitivity <span id="v-mouseSensitivity"></span>
+            <input id="s-mouseSensitivity" type="range" min="0.2" max="3" step="0.05" />
+          </label>
+          <label>Stick sensitivity <span id="v-padSensitivity"></span>
+            <input id="s-padSensitivity" type="range" min="0.2" max="3" step="0.05" />
+          </label>
+          <label>Stick dead zone <span id="v-deadZone"></span>
+            <input id="s-deadZone" type="range" min="0.02" max="0.4" step="0.01" />
+          </label>
+          <label class="check"><input id="s-invertY" type="checkbox" /> Invert vertical camera</label>
+          <label class="check"><input id="s-hints" type="checkbox" /> Allow orb hints (H / View)</label>
+        </section>
+        <section>
+          <h3>Audio</h3>
+          <label>Master <span id="v-master"></span><input id="s-master" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Effects <span id="v-sfx"></span><input id="s-sfx" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Ambience <span id="v-ambience"></span><input id="s-ambience" type="range" min="0" max="1" step="0.05" /></label>
+        </section>
+      </div>
+      <p class="tiny"><span id="pause-level"></span> &middot; Orbs collected: <span id="pause-count">0</span>/10 &middot; Menu / Esc to resume</p>
+    </div>
+  </div>
+
+  <!-- completion -->
+  <div id="complete" class="screen hidden">
+    <div class="card">
+      <div class="logo-ball gold"></div>
+      <h2>All 10 orbs collected!</h2>
+      <p class="sub" id="complete-sub">Sundew Valley salutes your bouncing.</p>
+      <p class="unlock hidden" id="unlock-note"></p>
+      <table class="stats">
+        <tr><td>Completion time</td><td id="st-time"></td></tr>
+        <tr><td>Distance travelled</td><td id="st-dist"></td></tr>
+        <tr><td>Maximum altitude</td><td id="st-alt"></td></tr>
+        <tr><td>Maximum speed</td><td id="st-speed"></td></tr>
+        <tr><td>Best bounce chain</td><td id="st-chain"></td></tr>
+      </table>
+      <div class="row buttons">
+        <button id="next-btn" class="big">Next level &rarr;</button>
+        <button id="continue-btn">Keep exploring</button>
+        <button id="restart2-btn">Replay level</button>
+      </div>
+    </div>
+  </div>
+
+  <pre id="diag" class="hidden"></pre>
+  <div id="fade"></div>
+</body>
+</html>
