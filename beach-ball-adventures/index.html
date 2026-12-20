@@ -6,8 +6,8 @@
   <title>Beach Ball Adventures</title>
   <meta name="claude:search" content="Beach Ball Adventures: a 3D browser physics game. You're a ridiculously bouncy beach ball exploring 18 spectacular miniature worlds, from pyramid tunnels and a castle interior to a carnival roller coaster and a domed moon crater. Collect ten golden orbs however you can to complete each one." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-DmM5qVdu.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-7szzVLoB.css">
+  <script type="module" crossorigin src="./assets/index-BO48l7FT.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DjXI0rz0.css">
 </head>
 <body>
   <div id="app"></div>
@@ -43,13 +43,26 @@
     </div>
   </div>
 
-  <!-- title / loading -->
+  <!-- main menu: an animated sunset beach, the logo and three buttons -->
+  <div id="menu" class="screen hidden">
+    <canvas id="menu-bg" aria-hidden="true"></canvas>
+    <div id="menu-stage">
+      <h1 class="menu-logo"><img id="menu-logo" alt="Beach Ball Adventures" width="960" height="342" /></h1>
+      <div class="menu-stack" id="menu-buttons">
+        <button class="mm-btn" id="play-btn">Play</button>
+        <button class="mm-btn" id="settings-btn">Settings</button>
+        <button class="mm-btn" id="exit-btn">Exit</button>
+      </div>
+      <div id="menu-loading" role="progressbar" aria-label="Loading"><div id="menu-loadbar"></div></div>
+    </div>
+  </div>
+
+  <!-- world select / loading -->
   <div id="title" class="screen">
     <div class="card title-card">
-      <div class="logo-ball"></div>
-      <h1>Beach Ball Adventures</h1>
+      <button id="worlds-back" class="back-btn" aria-label="Back to the main menu">&larr; Back</button>
+      <h1>Choose a world</h1>
       <p class="sub">You're a ridiculously bouncy beach ball. Explore spectacular miniature worlds and collect ten golden orbs however you can to complete each one.</p>
-      <h2 class="pick">Choose a world</h2>
       <div id="levels" class="levels"></div>
       <div id="loading"><div id="loadbar"></div></div>
       <div id="loadtext">Preparing the park&hellip;</div>
@@ -57,16 +70,25 @@
     </div>
   </div>
 
-  <!-- pause / settings -->
+  <!-- pause: chunky stacked buttons -->
   <div id="pause" class="screen hidden">
-    <div class="card wide">
-      <h2>Paused</h2>
-      <div class="row buttons">
-        <button id="resume" class="big">Resume</button>
-        <button id="reset-btn">Back to safety</button>
-        <button id="restart-btn">Restart level</button>
-        <button id="levels-btn">Choose another world</button>
+    <div class="pause-wrap">
+      <h2 class="pause-title">Paused</h2>
+      <div class="menu-stack">
+        <button id="resume" class="mm-btn">Resume</button>
+        <button id="pause-settings-btn" class="mm-btn">Settings</button>
+        <button id="reset-btn" class="mm-btn">Back to safety</button>
+        <button id="restart-btn" class="mm-btn">Restart</button>
+        <button id="levels-btn" class="mm-btn">Choose another world</button>
       </div>
+      <p class="pause-info"><span id="pause-level"></span> &middot; Orbs collected: <span id="pause-count">0</span>/10 &middot; Menu / Esc to resume</p>
+    </div>
+  </div>
+
+  <!-- settings (from the main menu or the pause menu) -->
+  <div id="settings" class="screen hidden">
+    <div class="card wide">
+      <h2>Settings</h2>
       <div class="settings">
         <section>
           <h3>Graphics</h3>
@@ -77,7 +99,7 @@
             <input id="s-renderScale" type="range" min="0.5" max="1.5" step="0.05" />
           </label>
           <label class="check"><input id="s-atmos" type="checkbox" /> Enhanced lighting &amp; atmosphere</label>
-          <label class="check"><input id="s-diagnostics" type="checkbox" /> Developer diagnostics (F3)</label>
+          <label class="check hidden"><input id="s-diagnostics" type="checkbox" /> Developer diagnostics (F3)</label>
           <p class="hint-note">F4: lighting developer panel</p>
         </section>
         <section>
@@ -101,7 +123,23 @@
           <label>Ambience <span id="v-ambience"></span><input id="s-ambience" type="range" min="0" max="1" step="0.05" /></label>
         </section>
       </div>
-      <p class="tiny"><span id="pause-level"></span> &middot; Orbs collected: <span id="pause-count">0</span>/10 &middot; Menu / Esc to resume</p>
+      <div class="row buttons"><button id="settings-back" class="mm-btn small">Back</button></div>
+    </div>
+  </div>
+
+  <!-- exit: are you sure? -->
+  <div id="exit" class="screen hidden">
+    <div class="card confirm" role="alertdialog" aria-labelledby="exit-title">
+      <h2 id="exit-title">Are you sure?</h2>
+      <p class="sub">This closes Beach Ball Adventures.</p>
+      <div class="row buttons"><button id="exit-yes" class="mm-btn small">Yes</button><button id="exit-no" class="mm-btn small">No</button></div>
+    </div>
+  </div>
+  <div id="bye" class="screen hidden">
+    <div class="card confirm">
+      <h2>Thanks for playing!</h2>
+      <p class="sub">Browsers only let a page close a tab it opened itself, so close this one whenever you like.</p>
+      <div class="row buttons"><button id="bye-back" class="mm-btn small">Back to the menu</button></div>
     </div>
   </div>
 
