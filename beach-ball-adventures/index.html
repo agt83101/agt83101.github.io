@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beachball Simulator</title>
-  <meta name="claude:search" content="A 3D browser game where you roll and bounce a colourful beach ball through four low-poly worlds: a wildlife park, Sahara dunes, snowy ski mountains and a mini Manhattan. Chain timed bounces off grass, rocks, trees and wooden decks to pass through ten floating golden orbs. A physics platformer and exploration sandbox in the spirit of cosy nature games." />
+  <title>Beach Ball Adventures</title>
+  <meta name="claude:search" content="Beach Ball Adventures: a 3D browser physics game. You're a ridiculously bouncy beach ball exploring 18 spectacular miniature worlds, from pyramid tunnels and a castle interior to a carnival roller coaster and a domed moon crater. Collect ten golden orbs however you can to complete each one." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-BEpZcFfM.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-i-7oFud9.css">
+  <script type="module" crossorigin src="./assets/index-R-6J9Kwk.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DeQCeZLQ.css">
 </head>
 <body>
   <div id="app"></div>
@@ -43,8 +43,9 @@
   <div id="title" class="screen">
     <div class="card title-card">
       <div class="logo-ball"></div>
-      <h1>Beachball Simulator</h1>
-      <p class="sub">Roll, bounce and soar through 18 worlds. Pick any world and find all 10 golden orbs.</p>
+      <h1>Beach Ball Adventures</h1>
+      <p class="sub">You're a ridiculously bouncy beach ball. Explore spectacular miniature worlds and collect ten golden orbs however you can to complete each one.</p>
+      <h2 class="pick">Choose a world</h2>
       <div id="levels" class="levels"></div>
       <div id="loading"><div id="loadbar"></div></div>
       <div id="loadtext">Preparing the park&hellip;</div>
@@ -73,7 +74,9 @@
           <label>Render scale <span id="v-renderScale"></span>
             <input id="s-renderScale" type="range" min="0.5" max="1.5" step="0.05" />
           </label>
+          <label class="check"><input id="s-atmos" type="checkbox" /> Enhanced lighting &amp; atmosphere</label>
           <label class="check"><input id="s-diagnostics" type="checkbox" /> Developer diagnostics (F3)</label>
+          <p class="hint-note">F4: lighting developer panel</p>
         </section>
         <section>
           <h3>Controls</h3>
