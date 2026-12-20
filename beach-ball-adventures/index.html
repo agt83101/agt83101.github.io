@@ -6,8 +6,8 @@
   <title>Beach Ball Adventures</title>
   <meta name="claude:search" content="Beach Ball Adventures: a 3D browser physics game. You're a ridiculously bouncy beach ball exploring 18 spectacular miniature worlds, from pyramid tunnels and a castle interior to a carnival roller coaster and a domed moon crater. Collect ten golden orbs however you can to complete each one." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-R-6J9Kwk.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DeQCeZLQ.css">
+  <script type="module" crossorigin src="./assets/index-CMyDP5uj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BmocK5Wr.css">
 </head>
 <body>
   <div id="app"></div>
@@ -16,7 +16,11 @@
   <div id="hud" class="hidden">
     <div id="counter"><span class="orb-icon"></span><span id="count">0/10</span></div>
     <div id="level-label"></div>
-    <div id="hint" class="hidden"><div id="hint-arrow"></div><div id="hint-dist"></div></div>
+    <div id="hint" class="hidden"><div id="hint-arrow"><svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true">
+      <path d="M50 6 L90 88 L50 68 L10 88 Z" fill="#33281f" stroke="#33281f" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M50 6 L50 68 L10 88 Z" fill="#ffe27a" stroke="#ffe27a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M50 6 L90 88 L50 68 Z" fill="#f0a91c" stroke="#f0a91c" stroke-width="2" stroke-linejoin="round"/>
+    </svg></div><div id="hint-dist"></div></div>
     <div id="perfect" class="hidden">Perfect!</div>
     <div id="toast" class="hidden"></div>
   </div>
@@ -30,12 +34,12 @@
       <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> roll</div>
       <div><kbd>Mouse</kbd> look around</div>
       <div><kbd>Space</kbd> bounce &mdash; press just before landing for a big rebound</div>
-      <div><kbd>Shift</kbd> brake &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>H</kbd> hint &nbsp; <kbd>Esc</kbd> pause</div>
+      <div><kbd>Shift</kbd> brake &nbsp; <kbd>R</kbd> back to safety &nbsp; <kbd>H</kbd> hint &nbsp; <kbd>Esc</kbd> pause</div>
     </div>
     <div class="help-col" data-dev="gamepad">
       <div><kbd>L</kbd> roll &nbsp; <kbd>R</kbd> look</div>
       <div><kbd class="pad a">A</kbd> bounce &mdash; press just before landing for a big rebound</div>
-      <div><kbd>LT</kbd> brake &nbsp; <kbd class="pad y">Y</kbd> reset &nbsp; <kbd>View</kbd> hint &nbsp; <kbd>Menu</kbd> pause</div>
+      <div><kbd>LT</kbd> brake &nbsp; <kbd class="pad b">B</kbd> back to safety &nbsp; <kbd class="pad y">Y</kbd> hint &nbsp; <kbd>Menu</kbd> pause</div>
     </div>
   </div>
 
@@ -49,8 +53,6 @@
       <div id="levels" class="levels"></div>
       <div id="loading"><div id="loadbar"></div></div>
       <div id="loadtext">Preparing the park&hellip;</div>
-      <button id="play" class="big hidden">Play</button>
-      <p id="level-note" class="tiny"></p>
       <p class="tiny">Keyboard &amp; mouse or Xbox controller &middot; best with sound on</p>
     </div>
   </div>
@@ -61,9 +63,9 @@
       <h2>Paused</h2>
       <div class="row buttons">
         <button id="resume" class="big">Resume</button>
-        <button id="reset-btn">Reset to safe spot</button>
+        <button id="reset-btn">Back to safety</button>
         <button id="restart-btn">Restart level</button>
-        <button id="levels-btn">Level select</button>
+        <button id="levels-btn">Choose another world</button>
       </div>
       <div class="settings">
         <section>
@@ -90,7 +92,7 @@
             <input id="s-deadZone" type="range" min="0.02" max="0.4" step="0.01" />
           </label>
           <label class="check"><input id="s-invertY" type="checkbox" /> Invert vertical camera</label>
-          <label class="check"><input id="s-hints" type="checkbox" /> Allow orb hints (H / View)</label>
+          <label class="check"><input id="s-hints" type="checkbox" /> Allow orb hints (H / Y)</label>
         </section>
         <section>
           <h3>Audio</h3>
@@ -119,6 +121,7 @@
       </table>
       <div class="row buttons">
         <button id="next-btn" class="big">Next level &rarr;</button>
+        <button id="worlds-btn">Choose another world</button>
         <button id="continue-btn">Keep exploring</button>
         <button id="restart2-btn">Replay level</button>
       </div>
