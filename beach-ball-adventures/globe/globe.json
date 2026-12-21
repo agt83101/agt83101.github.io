@@ -770,6 +770,70 @@
     1.0,
     0.0
    ]
+  },
+  {
+   "id": "rushmore",
+   "name": "Mount Rushmore",
+   "where": "United States",
+   "lat": 48.8573,
+   "lon": -93.4184,
+   "real": [
+    43.879,
+    -103.459
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "liberty",
+   "name": "Statue of Liberty",
+   "where": "United States",
+   "lat": 45.8635,
+   "lon": -61.1785,
+   "real": [
+    40.689,
+    -74.045
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "kremlin",
+   "name": "The Kremlin",
+   "where": "Russia",
+   "lat": 55.752,
+   "lon": 37.617,
+   "real": [
+    55.752,
+    37.617
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "borobudur",
+   "name": "Borobudur Temple",
+   "where": "Indonesia",
+   "lat": -7.4707,
+   "lon": 110.8301,
+   "real": [
+    -7.608,
+    110.204
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
   }
  ],
  "starts": [

@@ -6,9 +6,9 @@
   <title>Beach Ball Adventures</title>
   <meta name="claude:search" content="Beach Ball Adventures: a 3D browser physics game. You're a ridiculously bouncy beach ball exploring 18 spectacular miniature worlds, from pyramid tunnels and a castle interior to a carnival roller coaster and a domed moon crater. Collect ten golden orbs however you can to complete each one." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/main-Bum3Vd8S.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/settings-CmSqlAiE.js">
-  <link rel="stylesheet" crossorigin href="./assets/settings-FSKVBAXZ.css">
+  <script type="module" crossorigin src="./assets/main-DOV2ZSRN.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/settings-DebyoRqe.js">
+  <link rel="stylesheet" crossorigin href="./assets/settings-IEkPgLX-.css">
 </head>
 <body>
   <div id="app"></div>
@@ -47,6 +47,7 @@
   <!-- main menu: an animated sunset beach, the logo and four buttons -->
   <div id="menu" class="screen hidden">
     <canvas id="menu-bg" aria-hidden="true"></canvas>
+    <button id="credits-btn" aria-label="Credits">&copy; Credits</button>
     <div id="menu-stage">
       <h1 class="menu-logo"><img id="menu-logo" alt="Beach Ball Adventures" width="960" height="342" /></h1>
       <div class="menu-stack" id="menu-buttons">
@@ -102,7 +103,7 @@
           </label>
           <label class="check"><input id="s-atmos" type="checkbox" /> Enhanced lighting &amp; atmosphere</label>
           <label class="check hidden"><input id="s-diagnostics" type="checkbox" /> Developer diagnostics (F3)</label>
-          <p class="hint-note">F4: lighting developer panel</p>
+          <label class="check"><input id="s-ui" type="checkbox" /> UI on (HUD, map &amp; help)</label>
         </section>
         <section>
           <h3>Controls</h3>
@@ -131,6 +132,32 @@
   </div>
 
   <!-- exit: are you sure? -->
+  <div id="credits" class="screen hidden">
+    <div class="card wide credits-card">
+      <h2>Credits</h2>
+      <div class="credits">
+        <section>
+          <h3>Created by</h3>
+          <p class="big">Andrew</p>
+          <h3>Music &amp; sound</h3>
+          <p>Original, synthesised live in the game</p>
+          <h3>Sphinx model</h3>
+          <p>&ldquo;Sphynx Cat &ndash; Hairless Cat &ndash; Low Poly&rdquo; by <b>wallstreetgoat</b><br><span class="url">sketchfab.com/wallstreetgoat</span><br>CC BY 4.0</p>
+        </section>
+        <section>
+          <h3>Engine &amp; libraries</h3>
+          <p>three.js (MIT)<br>Rapier physics by Dimforge (Apache 2.0)<br>topojson-client &amp; world-atlas (ISC)<br>Vite (MIT)</p>
+          <h3>Fonts</h3>
+          <p>Baloo 2 by Ek Type<br>Varela Round by Joe Prince<br>SIL Open Font License 1.1</p>
+          <h3>Map data</h3>
+          <p>Earth imagery &amp; topography courtesy of NASA Visible Earth (Blue Marble)<br>Country outlines from Natural Earth</p>
+        </section>
+      </div>
+      <p class="hint-note">Full licence texts ship with the game in THIRD_PARTY_LICENSES.txt</p>
+      <div class="row buttons"><button id="credits-back" class="mm-btn small">Back</button></div>
+    </div>
+  </div>
+
   <div id="exit" class="screen hidden">
     <div class="card confirm" role="alertdialog" aria-labelledby="exit-title">
       <h2 id="exit-title">Are you sure?</h2>

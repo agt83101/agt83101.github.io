@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Endless Globetrotter · Beach Ball Adventures</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/globe-CnspulzP.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/settings-CmSqlAiE.js">
-  <link rel="stylesheet" crossorigin href="./assets/settings-FSKVBAXZ.css">
+  <script type="module" crossorigin src="./assets/globe-DkTod0pj.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/settings-DebyoRqe.js">
+  <link rel="stylesheet" crossorigin href="./assets/settings-IEkPgLX-.css">
 </head>
 <body class="globe">
   <div id="app"></div>
@@ -44,11 +44,52 @@
       <h2 class="pause-title">Paused</h2>
       <div class="menu-stack">
         <button id="resume" class="mm-btn">Resume</button>
+        <button id="g-settings-btn" class="mm-btn">Settings</button>
         <button id="g-safety" class="mm-btn">Back to safety</button>
         <button id="g-teleport" class="mm-btn">Somewhere new</button>
         <button id="g-menu" class="mm-btn">Main menu</button>
       </div>
       <p class="pause-info"><span id="pause-where"></span> &middot; Menu / Esc to resume</p>
+    </div>
+  </div>
+
+  <div id="settings" class="screen hidden">
+    <div class="card wide">
+      <h2>Settings</h2>
+      <div class="settings">
+        <section>
+          <h3>Graphics</h3>
+          <label>Preset
+            <select id="s-preset"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+          </label>
+          <p class="hint-note">A new preset applies the next time you start Endless Globetrotter.</p>
+          <label>Render scale <span id="v-renderScale"></span>
+            <input id="s-renderScale" type="range" min="0.5" max="1.5" step="0.05" />
+          </label>
+          <label class="check"><input id="s-ui" type="checkbox" /> UI on (HUD, map &amp; help)</label>
+        </section>
+        <section>
+          <h3>Controls</h3>
+          <label>Mouse sensitivity <span id="v-mouseSensitivity"></span>
+            <input id="s-mouseSensitivity" type="range" min="0.2" max="3" step="0.05" />
+          </label>
+          <label>Stick sensitivity <span id="v-padSensitivity"></span>
+            <input id="s-padSensitivity" type="range" min="0.2" max="3" step="0.05" />
+          </label>
+          <label>Stick dead zone <span id="v-deadZone"></span>
+            <input id="s-deadZone" type="range" min="0.02" max="0.4" step="0.01" />
+          </label>
+          <label class="check"><input id="s-invertY" type="checkbox" /> Invert vertical camera</label>
+        </section>
+        <section>
+          <h3>Audio</h3>
+          <label>Master <span id="v-master"></span><input id="s-master" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Effects <span id="v-sfx"></span><input id="s-sfx" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Ambience <span id="v-ambience"></span><input id="s-ambience" type="range" min="0" max="1" step="0.05" /></label>
+          <label>Music <span id="v-music"></span><input id="s-music" type="range" min="0" max="1" step="0.05" /></label>
+        </section>
+      </div>
+      <div class="row buttons"><button id="settings-back" class="mm-btn small">Back</button></div>
     </div>
   </div>
 
