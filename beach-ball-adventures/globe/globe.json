@@ -1,0 +1,857 @@
+{
+ "rotations": {
+  "fixed": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "americas": [
+   [
+    0.978455772185603,
+    -0.026806634291866083,
+    0.204708832820222
+   ],
+   [
+    0.008109823071931551,
+    0.9957599194382145,
+    0.09163194644960077
+   ],
+   [
+    -0.20629719495528148,
+    -0.08799765450478034,
+    0.974524437946653
+   ]
+  ],
+  "greenland": [
+   [
+    0.9975706093362092,
+    0.06662464760061226,
+    0.020347867718226928
+   ],
+   [
+    -0.06706835102790479,
+    0.9975066365851539,
+    0.021962382816335745
+   ],
+   [
+    -0.018833897073680057,
+    -0.02327372554336256,
+    0.999551708527553
+   ]
+  ],
+  "iceland": [
+   [
+    0.9991672828709391,
+    0.03806910104506545,
+    0.01467938642877961
+   ],
+   [
+    -0.03835282077675115,
+    0.9990728721974179,
+    0.019556512410659598
+   ],
+   [
+    -0.013921277914446204,
+    -0.020103223244606182,
+    0.9997009845130724
+   ]
+  ],
+  "antarctica": [
+   [
+    0.9990659910965143,
+    -0.04062309401088943,
+    -0.014727853452625606
+   ],
+   [
+    0.042037556037394924,
+    0.9926228675956862,
+    0.11372197065000067
+   ],
+   [
+    0.00999946582285564,
+    -0.11423487628171691,
+    0.9934034445904435
+   ]
+  ],
+  "australia": [
+   [
+    0.9994728696640351,
+    0.012040705381946293,
+    -0.03014969683833971
+   ],
+   [
+    -0.012834255940008546,
+    0.9995725810347867,
+    -0.026266654105937853
+   ],
+   [
+    0.0298205412426565,
+    0.026639757081471222,
+    0.9992002094988948
+   ]
+  ],
+  "nz": [
+   [
+    0.9920008943743661,
+    0.028413706492682163,
+    -0.12299140963419178
+   ],
+   [
+    -0.04168644099351271,
+    0.9934141915215142,
+    -0.10672621384154223
+   ],
+   [
+    0.11914892445067321,
+    0.1109995737244244,
+    0.9866522327726441
+   ]
+  ]
+ },
+ "order": [
+  "fixed",
+  "americas",
+  "greenland",
+  "iceland",
+  "antarctica",
+  "australia",
+  "nz"
+ ],
+ "landMax": 140.0,
+ "ranges": [
+  "Himalayas",
+  "Rocky Mountains",
+  "Alps",
+  "Transantarctic Mountains",
+  "Andes",
+  "Great Dividing Range",
+  "Appalachian Mountains",
+  "Southern Great Escarpment",
+  "Chilean Coast Range",
+  "Ural Mountains",
+  "Atlas Mountains",
+  "Tian Shan",
+  "Altai Mountains",
+  "Scandinavian Mountains",
+  "Caucasus Mountains"
+ ],
+ "crossings": {
+  "Davis Strait (Canada to Greenland)": [
+   [
+    72.29128508647754,
+    -45.01610385209925
+   ],
+   [
+    65.40771046662525,
+    -43.42317443406388
+   ]
+  ],
+  "Denmark Strait (Greenland to Iceland)": [
+   [
+    63.88204272199852,
+    -27.18410620767377
+   ],
+   [
+    64.11874674852861,
+    -17.310990425578744
+   ]
+  ],
+  "Iceland to Scotland via the Faroes": [
+   [
+    62.42074794275597,
+    -10.989904863546938
+   ],
+   [
+    62.1,
+    -7.0
+   ],
+   [
+    58.600000000000016,
+    -4.500000000000001
+   ]
+  ],
+  "Drake Passage (South America to Antarctica)": [
+   [
+    -49.7760024713869,
+    -56.21433326445177
+   ],
+   [
+    -56.334512976912954,
+    -61.72790533440972
+   ]
+  ],
+  "Timor Sea (Indonesia to Australia)": [
+   [
+    -9.3,
+    124.8
+   ],
+   [
+    -10.681184719578868,
+    129.19369377328866
+   ]
+  ],
+  "Tasman Sea (Australia to New Zealand)": [
+   [
+    -32.43009225195774,
+    149.1522954505169
+   ],
+   [
+    -33.211765006094026,
+    163.41518103495775
+   ]
+  ]
+ },
+ "continents": {
+  "North America": "#f6a524",
+  "South America": "#e5544b",
+  "Europe": "#5b84d6",
+  "Africa": "#f3cf3a",
+  "Asia": "#2fb39a",
+  "Oceania": "#b77fd6",
+  "Antarctica": "#f4f7fa"
+ },
+ "gaps": {
+  "before": {
+   "Canada - Greenland": 17,
+   "Greenland - Iceland": 299,
+   "Iceland - Europe": 436,
+   "South America - Antarctica": 884,
+   "Australia - Asia/Indonesia": 177,
+   "Australia - New Zealand": 1520,
+   "Americas - Afro-Eurasia": 133
+  },
+  "after": {
+   "Canada - Greenland": 10,
+   "Greenland - Iceland": 109,
+   "Iceland - Europe": 155,
+   "South America - Antarctica": 430,
+   "Australia - Asia/Indonesia": 55,
+   "Australia - New Zealand": 748,
+   "Americas - Afro-Eurasia": 128
+  }
+ },
+ "landmarks": [
+  {
+   "id": "uluru",
+   "name": "Uluru",
+   "where": "Australia",
+   "lat": -23.726,
+   "lon": 129.1207,
+   "real": [
+    -25.345,
+    131.036
+   ],
+   "pole": [
+    0.01204,
+    0.99957,
+    0.02664
+   ]
+  },
+  {
+   "id": "bungle",
+   "name": "Bungle Bungles",
+   "where": "Australia",
+   "lat": -15.8632,
+   "lon": 126.5744,
+   "real": [
+    -17.5,
+    128.4
+   ],
+   "pole": [
+    0.01204,
+    0.99957,
+    0.02664
+   ]
+  },
+  {
+   "id": "fiordland",
+   "name": "Milford Sound",
+   "where": "New Zealand",
+   "lat": -40.7605,
+   "lon": 156.0466,
+   "real": [
+    -44.62,
+    167.95
+   ],
+   "pole": [
+    0.02841,
+    0.99341,
+    0.111
+   ]
+  },
+  {
+   "id": "sognefjord",
+   "name": "Sognefjord",
+   "where": "Norway",
+   "lat": 61.12,
+   "lon": 6.3,
+   "real": [
+    61.12,
+    6.3
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "grandcanyon",
+   "name": "Grand Canyon",
+   "where": "United States",
+   "lat": 40.7554,
+   "lon": -102.1923,
+   "real": [
+    36.1,
+    -112.1
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "everest",
+   "name": "Mount Everest",
+   "where": "Nepal",
+   "lat": 27.988,
+   "lon": 86.925,
+   "real": [
+    27.988,
+    86.925
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "victoria",
+   "name": "Victoria Falls",
+   "where": "Zambia / Zimbabwe",
+   "lat": -17.925,
+   "lon": 25.857,
+   "real": [
+    -17.925,
+    25.857
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "iguazu",
+   "name": "Iguazu Falls",
+   "where": "Argentina / Brazil",
+   "lat": -21.12,
+   "lon": -43.6935,
+   "real": [
+    -25.695,
+    -54.437
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "amazon",
+   "name": "Amazon Rainforest",
+   "where": "Brazil",
+   "lat": 1.3618,
+   "lon": -50.1539,
+   "real": [
+    -3.5,
+    -62.0
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "kilimanjaro",
+   "name": "Mount Kilimanjaro",
+   "where": "Tanzania",
+   "lat": -3.067,
+   "lon": 37.356,
+   "real": [
+    -3.067,
+    37.356
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "uyuni",
+   "name": "Salar de Uyuni",
+   "where": "Bolivia",
+   "lat": -15.0877,
+   "lon": -56.1013,
+   "real": [
+    -20.13,
+    -67.49
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "ngorongoro",
+   "name": "Ngorongoro Crater",
+   "where": "Tanzania",
+   "lat": -3.18,
+   "lon": 35.55,
+   "real": [
+    -3.18,
+    35.55
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "zhangjiajie",
+   "name": "Zhangjiajie Forest Park",
+   "where": "China",
+   "lat": 29.32,
+   "lon": 110.43,
+   "real": [
+    29.32,
+    110.43
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "giza",
+   "name": "Pyramids of Giza",
+   "where": "Egypt",
+   "lat": 29.979,
+   "lon": 31.134,
+   "real": [
+    29.979,
+    31.134
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "greatwall",
+   "name": "Great Wall of China",
+   "where": "China",
+   "lat": 40.6,
+   "lon": 117.3,
+   "real": [
+    40.6,
+    117.3
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "machupicchu",
+   "name": "Machu Picchu",
+   "where": "Peru",
+   "lat": -8.0057,
+   "lon": -60.8706,
+   "real": [
+    -13.163,
+    -72.545
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "petra",
+   "name": "Petra",
+   "where": "Jordan",
+   "lat": 30.328,
+   "lon": 35.444,
+   "real": [
+    30.328,
+    35.444
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "colosseum",
+   "name": "Colosseum",
+   "where": "Italy",
+   "lat": 42.2754,
+   "lon": 12.7441,
+   "real": [
+    41.89,
+    12.492
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "chichenitza",
+   "name": "Chichen Itza",
+   "where": "Mexico",
+   "lat": 25.9511,
+   "lon": -76.8304,
+   "real": [
+    20.684,
+    -88.568
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "taj",
+   "name": "Taj Mahal",
+   "where": "India",
+   "lat": 27.175,
+   "lon": 78.042,
+   "real": [
+    27.175,
+    78.042
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "christ",
+   "name": "Christ the Redeemer",
+   "where": "Brazil",
+   "lat": -18.7207,
+   "lon": -32.6074,
+   "real": [
+    -22.952,
+    -43.211
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "angkor",
+   "name": "Angkor Wat",
+   "where": "Cambodia",
+   "lat": 13.7988,
+   "lon": 103.7988,
+   "real": [
+    13.412,
+    103.867
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "stonehenge",
+   "name": "Stonehenge",
+   "where": "United Kingdom",
+   "lat": 51.416,
+   "lon": -1.8457,
+   "real": [
+    51.179,
+    -1.826
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "acropolis",
+   "name": "Acropolis of Athens",
+   "where": "Greece",
+   "lat": 37.5293,
+   "lon": 22.2363,
+   "real": [
+    37.971,
+    23.726
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "hagia",
+   "name": "Hagia Sophia",
+   "where": "Turkey",
+   "lat": 40.166,
+   "lon": 29.4434,
+   "real": [
+    41.008,
+    28.98
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "domerock",
+   "name": "Dome of the Rock",
+   "where": "Jerusalem",
+   "lat": 32.2559,
+   "lon": 35.4199,
+   "real": [
+    31.778,
+    35.235
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "forbidden",
+   "name": "Forbidden City",
+   "where": "China",
+   "lat": 39.916,
+   "lon": 116.397,
+   "real": [
+    39.916,
+    116.397
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "eiffel",
+   "name": "Eiffel Tower",
+   "where": "France",
+   "lat": 48.858,
+   "lon": 2.294,
+   "real": [
+    48.858,
+    2.294
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "sagrada",
+   "name": "La Sagrada Fam\u00edlia",
+   "where": "Spain",
+   "lat": 41.9238,
+   "lon": 1.6699,
+   "real": [
+    41.404,
+    2.174
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "opera",
+   "name": "Sydney Opera House",
+   "where": "Australia",
+   "lat": -32.4823,
+   "lon": 148.8704,
+   "real": [
+    -33.857,
+    151.215
+   ],
+   "pole": [
+    0.01204,
+    0.99957,
+    0.02664
+   ]
+  },
+  {
+   "id": "goldengate",
+   "name": "Golden Gate Bridge",
+   "where": "United States",
+   "lat": 42.0996,
+   "lon": -113.291,
+   "real": [
+    37.82,
+    -122.478
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "hoover",
+   "name": "Hoover Dam",
+   "where": "United States",
+   "lat": 40.5483,
+   "lon": -104.9912,
+   "real": [
+    36.016,
+    -114.737
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "burj",
+   "name": "Burj Khalifa",
+   "where": "United Arab Emirates",
+   "lat": 25.197,
+   "lon": 55.274,
+   "real": [
+    25.197,
+    55.274
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ ],
+ "starts": [
+  [
+   "the Australian outback",
+   -23.7009,
+   131.5537
+  ],
+  [
+   "the Serengeti",
+   -2.3,
+   34.8
+  ],
+  [
+   "the Alps",
+   46.5,
+   9.0
+  ],
+  [
+   "the Rockies",
+   44.9104,
+   -95.4902
+  ],
+  [
+   "the Andes",
+   -10.3964,
+   -58.4254
+  ],
+  [
+   "the Sahara",
+   23.0,
+   10.0
+  ],
+  [
+   "the Amazon",
+   -1.2108,
+   -48.2555
+  ],
+  [
+   "the foot of the Himalayas",
+   26.5,
+   85.0
+  ],
+  [
+   "the Scottish Highlands",
+   56.8652,
+   -4.6582
+  ],
+  [
+   "New Zealand",
+   -41.0449,
+   157.7637
+  ],
+  [
+   "Japan",
+   36.2,
+   138.3
+  ],
+  [
+   "the Great Plains",
+   45.6063,
+   -88.3663
+  ],
+  [
+   "Patagonia",
+   -42.3957,
+   -58.9596
+  ],
+  [
+   "Madagascar",
+   -19.5,
+   46.5
+  ],
+  [
+   "the Arabian desert",
+   22.0,
+   46.0
+  ],
+  [
+   "Siberia",
+   62.0,
+   100.0
+  ]
+ ]
+}
