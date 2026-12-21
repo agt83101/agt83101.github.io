@@ -834,6 +834,166 @@
     1.0,
     0.0
    ]
+  },
+  {
+   "id": "ufo",
+   "name": "Crashed Flying Saucer",
+   "where": "South Pole",
+   "lat": -82.7202,
+   "lon": -64.4919,
+   "real": [
+    -89.2,
+    0.0
+   ],
+   "pole": [
+    -0.04062,
+    0.99262,
+    -0.11423
+   ]
+  },
+  {
+   "id": "fuji",
+   "name": "Mount Fuji",
+   "where": "Japan",
+   "lat": 35.7715,
+   "lon": 138.7793,
+   "real": [
+    35.361,
+    138.727
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "petronas",
+   "name": "Petronas Towers",
+   "where": "Malaysia",
+   "lat": 3.4277,
+   "lon": 101.8652,
+   "real": [
+    3.158,
+    101.712
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "neuschwanstein",
+   "name": "Neuschwanstein Castle",
+   "where": "Germany",
+   "lat": 47.557,
+   "lon": 10.75,
+   "real": [
+    47.557,
+    10.75
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "niagara",
+   "name": "Niagara Falls",
+   "where": "Canada",
+   "lat": 48.0762,
+   "lon": -65.8301,
+   "real": [
+    43.079,
+    -79.074
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "halong",
+   "name": "Ha Long Bay",
+   "where": "Vietnam",
+   "lat": 21.0059,
+   "lon": 107.1387,
+   "real": [
+    20.91,
+    107.184
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "strokkur",
+   "name": "Strokkur Geyser",
+   "where": "Iceland",
+   "lat": 62.5843,
+   "lon": -15.954,
+   "real": [
+    64.313,
+    -20.3
+   ],
+   "pole": [
+    0.03807,
+    0.99907,
+    -0.0201
+   ]
+  },
+  {
+   "id": "lochness",
+   "name": "Loch Ness Monster",
+   "where": "Scotland",
+   "lat": 57.3,
+   "lon": -4.45,
+   "real": [
+    57.3,
+    -4.45
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "duck",
+   "name": "Giant Rubber Duck",
+   "where": "Lake Michigan",
+   "lat": 49.0744,
+   "lon": -75.3251,
+   "real": [
+    43.8,
+    -87.0
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "santa",
+   "name": "Santa's Workshop",
+   "where": "North Pole",
+   "lat": 85.9056,
+   "lon": 19.0377,
+   "real": [
+    89.95,
+    0.0
+   ],
+   "pole": [
+    0.06662,
+    0.99751,
+    -0.02327
+   ]
   }
  ],
  "starts": [
