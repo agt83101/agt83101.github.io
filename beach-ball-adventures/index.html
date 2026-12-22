@@ -6,9 +6,9 @@
   <title>Beach Ball Adventures</title>
   <meta name="claude:search" content="Beach Ball Adventures: a 3D browser physics game. You're a ridiculously bouncy beach ball exploring 18 spectacular miniature worlds, from pyramid tunnels and a castle interior to a carnival roller coaster and a domed moon crater. Collect ten golden orbs however you can to complete each one." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/main-CdrH4kVB.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/settings-DG3OLNeO.js">
-  <link rel="stylesheet" crossorigin href="./assets/settings-C8NYmwLl.css">
+  <script type="module" crossorigin src="./assets/main-C6HNfvCB.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/settings-BLqkqYAX.js">
+  <link rel="stylesheet" crossorigin href="./assets/settings-m488dYeU.css">
 </head>
 <body>
   <div id="app"></div>
@@ -52,7 +52,7 @@
       <h1 class="menu-logo"><img id="menu-logo" alt="Beach Ball Adventures" width="960" height="342" /></h1>
       <div class="menu-stack" id="menu-buttons">
         <button class="mm-btn" id="play-btn">Play</button>
-        <button class="mm-btn two-line" id="globe-btn" aria-label="Endless Globetrotter"><span class="mm-small">Endless</span>Globetrotter</button>
+        <button class="mm-btn" id="globe-btn">Globetrotter</button>
         <button class="mm-btn" id="settings-btn">Settings</button>
         <button class="mm-btn" id="exit-btn">Exit</button>
       </div>
@@ -199,5 +199,9 @@
 
   <pre id="diag" class="hidden"></pre>
   <div id="fade"></div>
+  <!-- full-screen loader, shown whenever a world (or Globetrotter) is loading -->
+  <div id="loader" class="hidden" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+    <div class="ld-box"><div class="ld-word">Loading...</div><div class="ld-track"><div id="ld-bar"></div></div></div>
+  </div>
 </body>
 </html>
