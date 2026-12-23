@@ -865,7 +865,8 @@
     -0.04062,
     0.99262,
     -0.11423
-   ]
+   ],
+   "secret": true
   },
   {
    "id": "fuji",
@@ -993,7 +994,8 @@
     -0.02681,
     0.99576,
     -0.088
-   ]
+   ],
+   "secret": true
   },
   {
    "id": "santa",
@@ -1009,7 +1011,8 @@
     0.06662,
     0.99751,
     -0.02327
-   ]
+   ],
+   "secret": true
   },
   {
    "id": "erebus",
@@ -1090,6 +1093,72 @@
     0.99576,
     -0.088
    ]
+  },
+  {
+   "id": "gibraltar",
+   "name": "Strait of Gibraltar",
+   "where": "Gibraltar",
+   "lat": 37.002,
+   "lon": -5.3613,
+   "real": [
+    36.14,
+    -5.35
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "moai",
+   "name": "Moai of Easter Island",
+   "where": "Rapa Nui",
+   "lat": -22.2943,
+   "lon": -96.4803,
+   "real": [
+    -27.12,
+    -109.35
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
+   "id": "atlantis",
+   "name": "Lost City of Atlantis",
+   "where": "Atlantic Ocean",
+   "lat": 28.0371,
+   "lon": -38.4082,
+   "real": [
+    22.0,
+    -42.0
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "secret": true
+  },
+  {
+   "id": "kraken",
+   "name": "The Kraken and the Flying Dutchman",
+   "where": "Pacific Ocean",
+   "lat": 15.3809,
+   "lon": -178.1543,
+   "real": [
+    5.0,
+    -140.0
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ],
+   "secret": true
   }
  ],
  "starts": [
@@ -1172,6 +1241,98 @@
    "Siberia",
    62.0,
    100.0
+  ]
+ ],
+ "signs": [
+  [
+   "Japan",
+   35.6,
+   139.0,
+   3.2
+  ],
+  [
+   "New Zealand",
+   -35.3445,
+   164.5448,
+   2.6
+  ],
+  [
+   "Papua New Guinea",
+   -6.0,
+   145.6,
+   3.4
+  ],
+  [
+   "Philippines",
+   13.0,
+   122.8,
+   3.6
+  ],
+  [
+   "Taiwan",
+   23.7,
+   121.0,
+   1.4
+  ],
+  [
+   "Hawai'i",
+   21.2768,
+   -145.4821,
+   0.75
+  ],
+  [
+   "Galapagos Islands",
+   4.5986,
+   -79.1347,
+   0.55
+  ],
+  [
+   "Easter Island",
+   -22.2943,
+   -96.4803,
+   0.4
+  ],
+  [
+   "French Polynesia",
+   -15.3146,
+   -136.1138,
+   0.4
+  ],
+  [
+   "Samoan Islands",
+   -13.6,
+   -172.45,
+   0.45
+  ],
+  [
+   "Fiji",
+   -17.8,
+   178.0,
+   0.55
+  ],
+  [
+   "Vanuatu",
+   -15.4,
+   166.9,
+   0.45
+  ],
+  [
+   "New Caledonia",
+   -21.0,
+   165.3,
+   1.0
+  ],
+  [
+   "Solomon Islands",
+   -9.6,
+   160.1,
+   0.5
+  ],
+  [
+   "Aleutian Islands",
+   53.3158,
+   -163.1569,
+   4.0
   ]
  ]
 }
