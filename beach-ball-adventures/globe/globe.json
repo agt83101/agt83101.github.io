@@ -804,6 +804,22 @@
    ]
   },
   {
+   "id": "kennedy",
+   "name": "Kennedy Space Center",
+   "where": "United States",
+   "lat": 33.8379,
+   "lon": -68.6426,
+   "real": [
+    28.6084,
+    -80.6043
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ]
+  },
+  {
    "id": "kremlin",
    "name": "The Kremlin",
    "where": "Russia",
@@ -993,6 +1009,86 @@
     0.06662,
     0.99751,
     -0.02327
+   ]
+  },
+  {
+   "id": "erebus",
+   "name": "Mount Erebus",
+   "where": "Antarctica",
+   "lat": -80.5957,
+   "lon": -160.0488,
+   "real": [
+    -77.53,
+    167.15
+   ],
+   "pole": [
+    -0.04062,
+    0.99262,
+    -0.11423
+   ]
+  },
+  {
+   "id": "scotthut",
+   "name": "Scott's Hut",
+   "where": "Antarctica",
+   "lat": -79.1,
+   "lon": -134.0,
+   "real": [
+    -77.636,
+    166.418
+   ],
+   "pole": [
+    -0.04062,
+    0.99262,
+    -0.11423
+   ]
+  },
+  {
+   "id": "stirling",
+   "name": "Stirling Castle",
+   "where": "Scotland",
+   "lat": 54.3,
+   "lon": -2.0,
+   "real": [
+    54.3,
+    -2.0
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "chinggis",
+   "name": "Chinggis Khaan Statue Complex",
+   "where": "Mongolia",
+   "lat": 47.808,
+   "lon": 107.53,
+   "real": [
+    47.808,
+    107.53
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "id": "cntower",
+   "name": "CN Tower",
+   "where": "Canada",
+   "lat": 52.5562,
+   "lon": -67.5433,
+   "real": [
+    47.3,
+    -80.0
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
    ]
   }
  ],

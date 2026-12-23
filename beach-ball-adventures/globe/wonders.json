@@ -1,0 +1,871 @@
+{
+ "acropolis-ruins": {
+  "file": "Acropolis-Ruins-Chunky.obj",
+  "objects": [
+   "Parthenon",
+   "Erechtheion",
+   "Propylaea",
+   "Athena_Nike",
+   "Ruins"
+  ],
+  "verts": 2952,
+  "tris": 3920,
+  "min": [
+   -96.12,
+   0.0,
+   -37.65
+  ],
+  "max": [
+   81.5,
+   27.34,
+   36.0
+  ],
+  "offsets": [
+   0,
+   35424,
+   44280,
+   67800
+  ]
+ },
+ "angkor-wat": {
+  "file": "Angkor-Wat-Chunky.obj",
+  "objects": [
+   "Grounds",
+   "Terraces",
+   "Gallery_0",
+   "Gallery_1",
+   "Gallery_2",
+   "Gallery_3",
+   "Sanctuary_0_0",
+   "Sanctuary_-23_-23",
+   "Sanctuary_-23_23",
+   "Sanctuary_23_-23",
+   "Sanctuary_23_23",
+   "Sugar_palms"
+  ],
+  "verts": 3377,
+  "tris": 3802,
+  "min": [
+   -76.0,
+   -1.6,
+   -73.5
+  ],
+  "max": [
+   76.0,
+   68.643,
+   121.5
+  ],
+  "offsets": [
+   71720,
+   112244,
+   122376,
+   145188
+  ]
+ },
+ "borobudur": {
+  "file": "Borobudur-Chunky.obj",
+  "objects": [
+   "Stepped_galleries",
+   "Circular_terrace_1",
+   "Bell_stupas_1",
+   "Circular_terrace_2",
+   "Bell_stupas_2",
+   "Circular_terrace_3",
+   "Bell_stupas_3",
+   "Crowning_stupa",
+   "Cardinal_stairs"
+  ],
+  "verts": 3819,
+  "tris": 4140,
+  "min": [
+   -63.9,
+   0.0,
+   -63.9
+  ],
+  "max": [
+   63.9,
+   45.3,
+   63.9
+  ],
+  "offsets": [
+   148992,
+   194820,
+   206280,
+   231120
+  ]
+ },
+ "burj-khalifa": {
+  "file": "Burj-Khalifa-Chunky.obj",
+  "objects": [
+   "Podium",
+   "Central_core",
+   "Wing_1",
+   "Wing_2",
+   "Wing_3",
+   "Crown_and_spire"
+  ],
+  "verts": 2444,
+  "tris": 2476,
+  "min": [
+   -155.0,
+   0.0,
+   -152.645
+  ],
+  "max": [
+   155.0,
+   828.0,
+   152.645
+  ],
+  "offsets": [
+   235260,
+   264588,
+   271920,
+   286776
+  ]
+ },
+ "cn-tower": {
+  "file": "CN-Tower-Chunky.obj",
+  "objects": [
+   "Entrance",
+   "Concrete_shaft",
+   "Main_pod",
+   "Upper_shaft",
+   "SkyPod",
+   "Antenna"
+  ],
+  "verts": 2026,
+  "tris": 2330,
+  "min": [
+   -61.0,
+   0.0,
+   -60.073
+  ],
+  "max": [
+   61.0,
+   553.33,
+   60.073
+  ],
+  "offsets": [
+   289252,
+   313564,
+   319644,
+   333624
+  ]
+ },
+ "chichen-itza": {
+  "file": "Chichen-Itza-Chunky.obj",
+  "objects": [
+   "Nine_terraces",
+   "Stair_1",
+   "Stair_2",
+   "Stair_3",
+   "Stair_4",
+   "Serpent_heads",
+   "Temple"
+  ],
+  "verts": 3608,
+  "tris": 2952,
+  "min": [
+   -31.04,
+   0.0,
+   -31.04
+  ],
+  "max": [
+   31.04,
+   32.11,
+   34.225
+  ],
+  "offsets": [
+   335956,
+   379252,
+   390076,
+   407788
+  ]
+ },
+ "chinggis-khaan": {
+  "file": "Chinggis-Khaan-Chunky.obj",
+  "objects": [
+   "Visitor_centre",
+   "Horse",
+   "Bridle",
+   "Rider",
+   "Khaan",
+   "Headwear"
+  ],
+  "verts": 2139,
+  "tris": 3882,
+  "min": [
+   -23.0,
+   0.0,
+   -23.0
+  ],
+  "max": [
+   23.0,
+   50.6,
+   25.51
+  ],
+  "offsets": [
+   410740,
+   436408,
+   442828,
+   466120
+  ]
+ },
+ "christ-the-redeemer": {
+  "file": "Christ-the-Redeemer-Chunky.obj",
+  "objects": [
+   "Pedestal",
+   "Christ_the_Redeemer"
+  ],
+  "verts": 1448,
+  "tris": 2464,
+  "min": [
+   -16.606,
+   0.0,
+   -4.5
+  ],
+  "max": [
+   16.606,
+   38.0,
+   4.5
+  ],
+  "offsets": [
+   470004,
+   487380,
+   491724,
+   506508
+  ]
+ },
+ "colosseum": {
+  "file": "Colosseum-Chunky.obj",
+  "objects": [
+   "Travertine_base",
+   "Arcades",
+   "Third_order",
+   "Attic",
+   "Broken_ends",
+   "Cavea",
+   "Hypogeum"
+  ],
+  "verts": 5069,
+  "tris": 4686,
+  "min": [
+   -98.458,
+   -1.8,
+   -83.0
+  ],
+  "max": [
+   98.458,
+   48.0,
+   83.0
+  ],
+  "offsets": [
+   508972,
+   569800,
+   585008,
+   613124
+  ]
+ },
+ "dome-of-the-rock": {
+  "file": "Dome-of-the-Rock-Chunky.obj",
+  "objects": [
+   "Plinth",
+   "Octagonal_shrine",
+   "Turquoise_arcades",
+   "Four_portals",
+   "Drum",
+   "Golden_dome",
+   "Crescent"
+  ],
+  "verts": 3273,
+  "tris": 3186,
+  "min": [
+   -31.0,
+   0.0,
+   -31.0
+  ],
+  "max": [
+   31.0,
+   39.162,
+   31.0
+  ],
+  "offsets": [
+   617812,
+   657088,
+   666908,
+   686024
+  ]
+ },
+ "eiffel-tower": {
+  "file": "Eiffel-Tower-Chunky.obj",
+  "objects": [
+   "Stone_feet",
+   "Pier_1",
+   "Pier_2",
+   "Pier_3",
+   "Pier_4",
+   "Four_archways",
+   "Observation_decks",
+   "Lattice_shaft",
+   "Summit"
+  ],
+  "verts": 2718,
+  "tris": 3048,
+  "min": [
+   -66.0,
+   0.0,
+   -66.0
+  ],
+  "max": [
+   66.0,
+   330.0,
+   66.0
+  ],
+  "offsets": [
+   689212,
+   721828,
+   729984,
+   748272
+  ]
+ },
+ "forbidden-city": {
+  "file": "Forbidden-City-Chunky.obj",
+  "objects": [
+   "Imperial_courts",
+   "Meridian_Gate",
+   "Golden_Water",
+   "Gate_of_Supreme_Harmony",
+   "Three_Great_Halls",
+   "Inner_Court"
+  ],
+  "verts": 2055,
+  "tris": 2670,
+  "min": [
+   -76.26,
+   -1.3,
+   -102.16
+  ],
+  "max": [
+   76.26,
+   32.26,
+   110.8
+  ],
+  "offsets": [
+   751320,
+   775980,
+   782148,
+   798168
+  ]
+ },
+ "great-sphinx": {
+  "file": "Great-Sphinx-Chunky.obj",
+  "objects": [
+   "Limestone_body",
+   "Haunch_-1",
+   "Foreleg_-1",
+   "Haunch_1",
+   "Foreleg_1",
+   "Tail",
+   "Neck",
+   "Nemes",
+   "Portrait",
+   "Brow_band",
+   "Dream_stele"
+  ],
+  "verts": 1055,
+  "tris": 1834,
+  "min": [
+   -9.829,
+   0.0,
+   -36.55
+  ],
+  "max": [
+   9.716,
+   21.5,
+   36.447
+  ],
+  "offsets": [
+   800840,
+   813500,
+   816668,
+   827672
+  ]
+ },
+ "hagia-sophia": {
+  "file": "Hagia-Sophia-Chunky.obj",
+  "objects": [
+   "Plaza",
+   "Nave",
+   "Half_domes",
+   "Tympana_and_buttresses",
+   "Dome",
+   "Portico",
+   "Minaret_-1_-1",
+   "Minaret_-1_1",
+   "Minaret_1_-1",
+   "Minaret_1_1"
+  ],
+  "verts": 3024,
+  "tris": 3792,
+  "min": [
+   -41.0,
+   -1.4,
+   -51.5
+  ],
+  "max": [
+   41.0,
+   69.976,
+   51.5
+  ],
+  "offsets": [
+   829508,
+   865796,
+   874868,
+   897620
+  ]
+ },
+ "loch-ness-monster": {
+  "file": "Loch-Ness-Monster-Chunky.obj",
+  "objects": [
+   "Head_and_neck",
+   "Hump_1",
+   "Hump_2",
+   "Hump_3"
+  ],
+  "verts": 1564,
+  "tris": 2754,
+  "min": [
+   -7.999,
+   0.0,
+   -1.812
+  ],
+  "max": [
+   8.681,
+   8.81,
+   2.067
+  ],
+  "offsets": [
+   901412,
+   920180,
+   924872,
+   941396
+  ]
+ },
+ "moscow-kremlin": {
+  "file": "Moscow-Kremlin-Chunky.obj",
+  "objects": [
+   "Kremlin_hill",
+   "Curtain_wall_1",
+   "Corner_1",
+   "Curtain_wall_2",
+   "Corner_2",
+   "Curtain_wall_3",
+   "Corner_3",
+   "Spasskaya_clock_tower",
+   "Dormition_Cathedral",
+   "Archangel_Cathedral",
+   "Annunciation_Cathedral",
+   "Ivan_the_Great",
+   "Grand_Kremlin_Palace",
+   "Senate_and_Arsenal"
+  ],
+  "verts": 3942,
+  "tris": 4509,
+  "min": [
+   -120.0,
+   -2.8,
+   -126.0
+  ],
+  "max": [
+   118.0,
+   80.898,
+   79.0
+  ],
+  "offsets": [
+   944152,
+   991456,
+   1003284,
+   1030340
+  ]
+ },
+ "mount-rushmore": {
+  "file": "Mount-Rushmore-Chunky.obj",
+  "objects": [
+   "Granite_ridge",
+   "Pines",
+   "Washington",
+   "Jefferson",
+   "Roosevelt",
+   "Lincoln"
+  ],
+  "verts": 3613,
+  "tris": 4470,
+  "min": [
+   -60.808,
+   0.0,
+   -32.695
+  ],
+  "max": [
+   60.181,
+   45.201,
+   34.56
+  ],
+  "offsets": [
+   1034852,
+   1078208,
+   1089048,
+   1115868
+  ]
+ },
+ "neuschwanstein-castle": {
+  "file": "Neuschwanstein-Castle-Chunky.obj",
+  "objects": [
+   "Rocky_outcrop",
+   "Courtyards",
+   "Palas",
+   "Palas_spires",
+   "Knights_house",
+   "Bower",
+   "Square_Tower",
+   "Lower_walls",
+   "Gallery",
+   "Red_Gatehouse"
+  ],
+  "verts": 2771,
+  "tris": 2635,
+  "min": [
+   -37.189,
+   0.0,
+   -73.638
+  ],
+  "max": [
+   32.044,
+   82.34,
+   77.963
+  ],
+  "offsets": [
+   1120340,
+   1153592,
+   1161908,
+   1177720
+  ]
+ },
+ "petra-treasury": {
+  "file": "Petra-Treasury-Chunky.obj",
+  "objects": [
+   "Steps",
+   "Portico",
+   "Door_shadow",
+   "Six_columns",
+   "Entablature",
+   "Upper_colonnade",
+   "Tholos_and_urn"
+  ],
+  "verts": 2021,
+  "tris": 3370,
+  "min": [
+   -13.4,
+   0.0,
+   -3.0
+  ],
+  "max": [
+   13.4,
+   40.934,
+   8.0
+  ],
+  "offsets": [
+   1180356,
+   1204608,
+   1210672,
+   1230892
+  ]
+ },
+ "sagrada-familia": {
+  "file": "Sagrada-Familia-Chunky.obj",
+  "objects": [
+   "Basilica",
+   "Apse",
+   "Nativity",
+   "Passion",
+   "Glory",
+   "Evangelists",
+   "Mary_star",
+   "Central_cross"
+  ],
+  "verts": 3906,
+  "tris": 4580,
+  "min": [
+   -56.0,
+   -2.0,
+   -71.0
+  ],
+  "max": [
+   56.0,
+   172.5,
+   77.0
+  ],
+  "offsets": [
+   1234264,
+   1281136,
+   1292856,
+   1320336
+  ]
+ },
+ "santas-workshop-north-pole": {
+  "file": "Santas-Workshop-North-Pole-Chunky.obj",
+  "objects": [
+   "Workshop",
+   "Christmas_tree",
+   "Gift_1",
+   "Gift_2",
+   "Gift_3",
+   "Gift_4",
+   "Gift_5",
+   "Sleigh",
+   "Reindeer_1",
+   "Reindeer_2",
+   "North_Pole"
+  ],
+  "verts": 3841,
+  "tris": 6240,
+  "min": [
+   -7.18,
+   0.0,
+   -5.38
+  ],
+  "max": [
+   7.199,
+   7.78,
+   6.409
+  ],
+  "offsets": [
+   1324916,
+   1371008,
+   1382532,
+   1419972
+  ]
+ },
+ "scotts-hut": {
+  "file": "Scotts-Hut-Chunky.obj",
+  "objects": [
+   "Terra_Nova_hut",
+   "Pony_stables",
+   "Stores_and_door",
+   "Weathered_roof",
+   "Chimneys_and_vents",
+   "Windows",
+   "Supply_crates_and_drums",
+   "Removable_snow"
+  ],
+  "verts": 2871,
+  "tris": 3800,
+  "min": [
+   -9.123,
+   0.0,
+   -9.285
+  ],
+  "max": [
+   5.438,
+   6.423,
+   10.8
+  ],
+  "offsets": [
+   1426212,
+   1460664,
+   1469280,
+   1492080
+  ]
+ },
+ "statue-of-liberty": {
+  "file": "Statue-of-Liberty-Chunky.obj",
+  "objects": [
+   "Pedestal",
+   "Robes",
+   "Torch_arm",
+   "Torch",
+   "Tablet_arm",
+   "Portrait",
+   "Seven_rays"
+  ],
+  "verts": 2182,
+  "tris": 3422,
+  "min": [
+   -18.0,
+   0.0,
+   -18.0
+  ],
+  "max": [
+   18.0,
+   94.53,
+   18.0
+  ],
+  "offsets": [
+   1495880,
+   1522064,
+   1528612,
+   1549144
+  ]
+ },
+ "stirling-castle": {
+  "file": "Stirling-Castle-Chunky.obj",
+  "objects": [
+   "Removable_rock",
+   "Curtain_walls",
+   "Inner_and_outer_closes",
+   "Royal_Palace",
+   "Great_Hall",
+   "Chapel_Royal",
+   "Kings_Old_Building",
+   "Forework",
+   "Grand_battery",
+   "Queen_Anne_garden"
+  ],
+  "verts": 3158,
+  "tris": 3473,
+  "min": [
+   -66.822,
+   -31.0,
+   -90.846
+  ],
+  "max": [
+   66.881,
+   35.6,
+   93.569
+  ],
+  "offsets": [
+   1552568,
+   1590464,
+   1599940,
+   1620780
+  ]
+ },
+ "stonehenge": {
+  "file": "Stonehenge-Chunky.obj",
+  "objects": [
+   "Removable_turf",
+   "Outer_sarsens",
+   "Outer_lintels",
+   "Trilithons",
+   "Fallen_stones",
+   "Bluestones"
+  ],
+  "verts": 3240,
+  "tris": 2940,
+  "min": [
+   -22.0,
+   -1.12,
+   -22.0
+  ],
+  "max": [
+   22.0,
+   7.585,
+   22.0
+  ],
+  "offsets": [
+   1624256,
+   1663136,
+   1672856,
+   1690496
+  ]
+ },
+ "sydney-opera-house": {
+  "file": "Sydney-Opera-House-Chunky.obj",
+  "objects": [
+   "Bennelong_Point",
+   "Monumental_steps",
+   "Concert_Hall",
+   "Joan_Sutherland_Theatre",
+   "Portico",
+   "Restaurant"
+  ],
+  "verts": 2372,
+  "tris": 2820,
+  "min": [
+   -65.65,
+   0.0,
+   -93.93
+  ],
+  "max": [
+   60.6,
+   66.59,
+   95.72
+  ],
+  "offsets": [
+   1693436,
+   1721900,
+   1729016,
+   1745936
+  ]
+ },
+ "taj-mahal": {
+  "file": "Taj-Mahal-Chunky.obj",
+  "objects": [
+   "Terrace",
+   "Palace",
+   "Dome",
+   "Cupola_-1_-1",
+   "Tower_-1_-1",
+   "Cupola_-1_1",
+   "Tower_-1_1",
+   "Cupola_1_-1",
+   "Tower_1_-1",
+   "Cupola_1_1",
+   "Tower_1_1",
+   "Garden",
+   "Pool_rim",
+   "Water",
+   "Hedges_-1",
+   "Cypress_-1",
+   "Hedges_1",
+   "Cypress_1"
+  ],
+  "verts": 2190,
+  "tris": 3336,
+  "min": [
+   -52.0,
+   -1.0,
+   -55.0
+  ],
+  "max": [
+   52.0,
+   73.0,
+   185.0
+  ],
+  "offsets": [
+   1748756,
+   1775036,
+   1781608,
+   1801624
+  ]
+ },
+ "yellow-rubber-ducky": {
+  "file": "Yellow-Rubber-Ducky-Chunky.obj",
+  "objects": [
+   "Body",
+   "Head",
+   "Bill",
+   "Eye_-1",
+   "Wing_-1",
+   "Eye_1",
+   "Wing_1"
+  ],
+  "verts": 620,
+  "tris": 1188,
+  "min": [
+   -0.05,
+   0.0,
+   -0.074
+  ],
+  "max": [
+   0.05,
+   0.108,
+   0.088
+  ],
+  "offsets": [
+   1804960,
+   1812400,
+   1814260,
+   1821388
+  ]
+ }
+}
