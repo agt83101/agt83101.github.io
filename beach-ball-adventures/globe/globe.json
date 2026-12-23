@@ -1159,6 +1159,57 @@
     -0.088
    ],
    "secret": true
+  },
+  {
+   "id": "eldorado",
+   "name": "El Dorado",
+   "where": "Amazon Rainforest",
+   "lat": -1.8658,
+   "lon": -46.8884,
+   "real": [
+    -6.6,
+    -58.6
+   ],
+   "pole": [
+    -0.02681,
+    0.99576,
+    -0.088
+   ],
+   "secret": true
+  },
+  {
+   "id": "dragon",
+   "name": "\"Dinosaur\" Dig",
+   "where": "Gobi Desert",
+   "lat": 44.13,
+   "lon": 103.72,
+   "real": [
+    44.13,
+    103.72
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "secret": true
+  },
+  {
+   "id": "plug",
+   "name": "The Ocean's Plug",
+   "where": "Mariana Trench",
+   "lat": 11.35,
+   "lon": 142.2,
+   "real": [
+    11.35,
+    142.2
+   ],
+   "pole": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "secret": true
   }
  ],
  "starts": [

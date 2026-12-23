@@ -6,9 +6,9 @@
   <title>Beach Ball Adventures</title>
   <meta name="claude:search" content="Beach Ball Adventures: a 3D browser physics game. You're a ridiculously bouncy beach ball exploring 18 spectacular miniature worlds, from pyramid tunnels and a castle interior to a carnival roller coaster and a domed moon crater. Collect ten golden orbs however you can to complete each one." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fbf6ea'/%3E%3Cpath d='M32 2a30 30 0 0 1 0 60' fill='%23ef4a3c'/%3E%3Cpath d='M32 2a30 30 0 0 0-18 54' fill='%232f8fd8'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23000' stroke-opacity='.15' stroke-width='2'/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/main-BdQMaPnP.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/settings-CY0O5vyE.js">
-  <link rel="stylesheet" crossorigin href="./assets/settings-BZ6EK_Yy.css">
+  <script type="module" crossorigin src="./assets/main-HXbMNzSw.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/settings-DS1B3x1Y.js">
+  <link rel="stylesheet" crossorigin href="./assets/settings-CjIhDDhN.css">
 </head>
 <body>
   <div id="app"></div>
@@ -56,20 +56,18 @@
         <button class="mm-btn" id="settings-btn">Settings</button>
         <button class="mm-btn" id="exit-btn">Exit</button>
       </div>
-      <div id="menu-loading" role="progressbar" aria-label="Loading"><div id="menu-loadbar"></div></div>
     </div>
   </div>
 
   <!-- world select / loading -->
   <div id="title" class="screen">
     <div class="card title-card">
-      <button id="worlds-back" class="back-btn" aria-label="Back to the main menu">&larr; Back</button>
       <h1>Choose a world</h1>
-      <p class="sub">You're a ridiculously bouncy beach ball. Explore spectacular miniature worlds and collect ten golden orbs however you can to complete each one.</p>
+      <p class="sub">Explore spectacular miniature worlds and collect 10 golden orbs however you can to complete each one. Keyboard &amp; mouse or Xbox controller (D-pad to choose, A to play) &middot; best with sound on.</p>
       <div id="levels" class="levels"></div>
       <div id="loading"><div id="loadbar"></div></div>
       <div id="loadtext">Preparing the park&hellip;</div>
-      <p class="tiny">Keyboard &amp; mouse or Xbox controller (D-pad to choose, A to play) &middot; best with sound on</p>
+      <div class="row buttons" id="worlds-back-row"><button id="worlds-back" class="mm-btn small" aria-label="Back to the main menu">Back</button></div>
     </div>
   </div>
 
@@ -80,7 +78,6 @@
       <div class="menu-stack">
         <button id="resume" class="mm-btn">Resume</button>
         <button id="pause-settings-btn" class="mm-btn">Settings</button>
-        <button id="reset-btn" class="mm-btn">Back to safety</button>
         <button id="restart-btn" class="mm-btn">Restart</button>
         <button id="levels-btn" class="mm-btn">Choose another world</button>
       </div>
@@ -101,10 +98,10 @@
           <label>Render scale <span id="v-renderScale"></span>
             <input id="s-renderScale" type="range" min="0.5" max="1.5" step="0.05" />
           </label>
-          <label class="check"><input id="s-atmos" type="checkbox" /> Enhanced lighting &amp; atmosphere</label>
+          <label class="check"><input id="s-atmos" type="checkbox" /> Enhanced FX</label>
           <label class="check hidden"><input id="s-diagnostics" type="checkbox" /> Developer diagnostics (F3)</label>
-          <label class="check"><input id="s-ui" type="checkbox" /> UI on (HUD, map &amp; help)</label>
-          <label class="check"><input id="s-cinematic" type="checkbox" /> Cinematic mode (smoother streaming for recording, Globetrotter only)</label>
+          <label class="check"><input id="s-ui" type="checkbox" /> UI/HUD</label>
+          <label class="check"><input id="s-cinematic" type="checkbox" /> Cinematic mode (Globetrotter only)</label>
         </section>
         <section>
           <h3>Controls</h3>
@@ -200,7 +197,7 @@
   <pre id="diag" class="hidden"></pre>
   <div id="fade"></div>
   <!-- full-screen loader, shown whenever a world (or Globetrotter) is loading -->
-  <div id="loader" class="hidden" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+  <div id="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
     <div class="ld-box"><div class="ld-word">Loading...</div><div class="ld-track"><div id="ld-bar"></div></div></div>
   </div>
 </body>
