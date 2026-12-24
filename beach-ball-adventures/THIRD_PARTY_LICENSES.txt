@@ -10,8 +10,10 @@ Data and assets
   https://sketchfab.com/3d-models/sphynx-cat-hairless-cat-low-poly-5cc339b9efd9468fb6126d9b5814c2a1
   Licensed under Creative Commons Attribution (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
   Converted to the game's model format (textures resized to 1024 px).
-* Globetrotter wonder models (the imported OBJ landmarks, such as El Dorado, the
-  "Dinosaur" Dig dragon fossil and the "There Be Monsters!" signposts): generated
+* Imported OBJ models: the Globetrotter wonders (such as El Dorado, the
+  "Dinosaur" Dig dragon fossil and the "There Be Monsters!" signposts) and the
+  world props (such as the Apollo lander, the moon buggy, the garden gnome and
+  the bird bath): generated
   with AI (ChatGPT) and supplied by the game's creator, then converted to the
   game's model format.
 * Music and sound: original, synthesised live in the game.
