@@ -1,5 +1,24 @@
 <!doctype html><meta charset=utf-8><title>Inner Sanctum • The Cloud Sea</title>
 <style>body{margin:0;background:#213845;color:ivory;overflow:hidden}canvas{display:block}aside{position:fixed;bottom:0;left:0;right:0;padding:12vh 0 5vh;text-align:center;background:linear-gradient(transparent,#091425af);pointer-events:none;transition:opacity .6s;font:clamp(20px,3vw,44px) Georgia;letter-spacing:.22em;text-shadow:0 2px 9px #142735}small{display:block;margin:17px auto 0;font:12px Arial;letter-spacing:.12em}#aim{position:fixed;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);background:white;border-radius:50%;box-shadow:0 0 2px #12233499;pointer-events:none;z-index:3}body:has(aside[style*="opacity: 0"]) canvas{cursor:none}</style><i id="aim" aria-hidden="true"></i>
+<style>
+aside{padding:19vh 0 6vh;background:linear-gradient(transparent,#071421ed);font:clamp(25px,4vw,62px) Georgia;letter-spacing:.2em}
+aside small,.label,#action,#bearing,.controls{font:500 clamp(11px,1.05vw,16px) system-ui;letter-spacing:.13em;text-transform:uppercase}
+aside small{display:block;margin:1.4em auto;letter-spacing:.24em;color:#ffe4af}
+#stage{position:fixed;inset:0;pointer-events:none;text-align:center;z-index:5;color:#fff9e9;text-shadow:0 2px 6px #071722,0 0 12px #112739;font:clamp(17px,2vw,30px) Georgia}
+#veil,#panel{position:absolute;inset:0;display:grid;place-items:center}
+#panel{background:#061421ab;backdrop-filter:blur(5px)}
+#panel:empty,#action:empty,#bearing:empty,#line:empty{display:none}
+#action,#bearing,#line,#hint{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:89vw}
+#action,#bearing{background:#081925cc;border-radius:3em;padding:.75em 1.5em;top:57%}
+#bearing{top:6%;color:#ffe5ae}
+#line{bottom:12%;font-style:italic;line-height:1.4;padding:.55em 1.6em;background:radial-gradient(ellipse,#081a2aaa,transparent 72%)}
+#hint{bottom:4%;font:14px system-ui;letter-spacing:.06em}
+#aim.ready{width:15px;height:15px;background:transparent;border:2px solid #ffebb7;box-shadow:0 0 8px #693e16}
+.page{max-width:min(90vw,780px);max-height:90vh;overflow:auto;padding:3vh 4vw;box-sizing:border-box;color:#412c1c;text-shadow:none;background:radial-gradient(ellipse,#fff6dc,#e6cca0 86%,#c7a878);outline:1px solid #966b36;outline-offset:-10px;box-shadow:0 8px 55px #0006;font:clamp(15px,min(2.5vh,2.1vw),23px)/1.38 Georgia}
+.page h2{font-weight:normal;margin:.4em}.page p{margin:.58em 0}.page svg{width:2.2em;height:2.2em;vertical-align:middle;margin-right:.7em}.page section{display:flex;align-items:center;text-align:left;margin:1em 0}.page .label{color:#874422}
+.controls{margin-top:1.3em;line-height:2;color:#f7e4c1}.controls b{color:white}#stage svg{flex-shrink:0}
+</style>
+<div id="stage"><div id="veil"></div><div id="action"></div><div id="bearing"></div><div id="line"></div><div id="hint"></div><div id="panel"></div></div>
 <aside>INNER SANCTUM<small>CLICK TO ENTER　 ·　 WASD TO WALK　 ·　 SHIFT TO RUN　 ·　 MOUSE TO LOOK　 ·　 M TO MUTE</small></aside>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -364,10 +383,12 @@ float feather(vec2 pos,float angle,float size,out float strands,out float vein,o
  vein=(1.-smoothstep(.0,.058,x))*smoothstep(19.,56.,size);
  return exp(-3.12*q)*(1.-smoothstep(.48,.965,q));
 }`
-const foliageVertex=`uniform float t,px; attribute vec3 tone;varying vec3 H;varying float eyeZ;`+wind10+`
+const ascend={value:0};const foliageVertex=`uniform float t,px,ascend; attribute vec3 tone;varying vec3 H;varying float eyeZ;`+wind10+`
 void main(){
  float wind;
  vec3 P=bend(position,wind);
+ float lift=max(0.,ascend*1.4-fract(tone.y*5.)*.68);
+ P+=vec3(sin(tone.y+lift*6.)*5.,23.*lift,.8*cos(tone.y))*lift;
  H=tone;H.y+=.26*wind+.15*sin(t*2.3+tone.y);
  vec4 p=viewMatrix*vec4(P,1.);
  gl_Position=projectionMatrix*p;
@@ -378,7 +399,7 @@ void main(){
 // Composite at full resolution, after the sky and before bloom. Leaf alpha
 // never writes into the opaque depth used by the low resolution fog pass.
 const plumeLayer=new T.Scene()
-const plumeMaterial=new T.ShaderMaterial({uniforms:{t:time,px,opaqueZ:{value:null}},
+const plumeMaterial=new T.ShaderMaterial({uniforms:{t:time,px,ascend,opaqueZ:{value:null}},
  transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,vertexShader:foliageVertex,fragmentShader:
  `uniform sampler2D opaqueZ;varying vec3 H;varying float eyeZ;`+quill+`
  void main(){
@@ -535,13 +556,13 @@ gl_FragColor=vec4(mix(C,vec3(.55,.73,.75),.1+.6*(1.-smoothstep(64.,235.,P.y))),1
 }`)
 mat.vertexShader='attribute vec3 hue; varying vec3 pigment;'+mat.vertexShader.replace('G=normal;','pigment=hue;G=normal;')
 add(peak,mat)
-add(geo(lamps),shader(`void main(){gl_FragColor=vec4(1.,.814,.235,1.);}`))
+const windowLights=add(geo(lamps),shader(`void main(){gl_FragColor=vec4(1.,.814,.235,1.);}`))
 let lanterns=geo(glints);lanterns.setAttribute('width',new T.Float32BufferAttribute(lampSize,1))
-scene.add(new T.Points(lanterns,new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{px},
+const windowGlints=new T.Points(lanterns,new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{px},
 vertexShader:`uniform float px;attribute float width;void main(){
 vec4 p=viewMatrix*vec4(position,1.);p.z+=width*.044;
 gl_Position=projectionMatrix*p;gl_PointSize=clamp(px*width*.99/-p.z,3.,75.);}`,
-fragmentShader:`void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q);gl_FragColor=vec4(1.,.575,.072,.54*exp(-20.*d)+.25*exp(-68.*d));}`})))
+fragmentShader:`void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q);gl_FragColor=vec4(1.,.575,.072,.54*exp(-20.*d)+.25*exp(-68.*d));}` }));scene.add(windowGlints)
 // Integrate light through a moving 3D density field up to the first opaque surface.
 const vox=new T.Data3DTexture(new Uint8Array(64**3).map(()=>r()*256),64,64,64)
 vox.format=T.RedFormat;vox.minFilter=vox.magFilter=T.LinearFilter;vox.wrapR=vox.wrapS=vox.wrapT=T.RepeatWrapping;vox.needsUpdate=true
@@ -556,13 +577,13 @@ scene.traverse(obj=>{
 const world=new T.WebGLRenderTarget(1,1),air=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
 world.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
 const screenCam=new T.OrthographicCamera(-1,1,1,-1,0,2)
-let params={t:time,cloud:{value:vox},depthMap:{value:world.depthTexture},colorMap:{value:world.texture},fogMap:{value:air.texture},eye:{value:cam.position},inv:{value:cam.projectionMatrixInverse},basis:{value:cam.matrixWorld}}
+let params={ascend,t:time,cloud:{value:vox},depthMap:{value:world.depthTexture},colorMap:{value:world.texture},fogMap:{value:air.texture},eye:{value:cam.position},inv:{value:cam.projectionMatrixInverse},basis:{value:cam.matrixWorld}}
 function pass(body){
 let mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:params,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
 precision highp sampler3D;
 uniform sampler3D cloud;
 uniform sampler2D depthMap,colorMap,fogMap;
-uniform mat4 inv,basis;uniform vec3 eye;uniform float t;varying vec2 v;
+uniform float ascend;uniform mat4 inv,basis;uniform vec3 eye;uniform float t;varying vec2 v;
 vec3 sunDir=normalize(vec3(.794,.449,-1.));
 vec3 ray(){return mat3(basis)*normalize((inv*vec4(v*2.-1.,1.,1.)).xyz);}
 float noise3(vec3 p){return texture(cloud,p/64.).r;}
@@ -588,7 +609,7 @@ float density(vec3 p){
  // A break in the high ceiling leaves room for travelling cloud banks below.
  float basin=length(h.xy*vec2(.92,1.16));
  roof-=265.*(1.-smoothstep(225.,547.,basin))*smoothstep(300.,660.,h.z);
- float dist=max(max(min(shell,y-52.),bank),roof);
+ float dist=max(max(min(shell,y-52.),bank),roof)-ascend*290.*(1.-smoothstep(0.,550.,abs(p.x-135.)));
  dist-=162.*(1.-smoothstep(125.,310.,basin))*smoothstep(45.,218.,h.z);
  dist=max(dist,bank-140.*smoothstep(125.,232.,p.x));dist-=115.*(1.-smoothstep(176.,332.,length(p.xz)));float rag=0.;
  if(h.z>320. && h.z<920. && basin<545.){
@@ -722,8 +743,10 @@ gl_FragColor=vec4(res,1.);
 }`)
 const plate=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
 params.image5={value:plate.texture}
+const mood={value:0},reveal={value:0}
+params.mood=mood;params.reveal=reveal
 const finish=pass(`
-uniform sampler2D image5;
+uniform float mood,reveal;uniform sampler2D image5;
 vec3 readP(vec2 q){return texture2D(image5,q).rgb;}
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void main(){
@@ -747,12 +770,15 @@ for(int i=0;i<14;i++){
  bloom+=sampleC*smoothstep(.64,.995,lum(sampleC))*(1.-.045*k);
 }
 base+=bloom*.022*(1.-base*.7);
-gl_FragColor=vec4(base,1.);
+vec3 night=mix(base,vec3(lum(base)),.55)*vec3(.39,.53,.68);
+ base=mix(base,night,mood*(1.-smoothstep(.2,.51,base.r-base.b)));
+ base+=vec3(1.,.83,.45)*reveal*(.3+1.3*pow(lum(base),2.));
+ gl_FragColor=vec4(base,1.);
 }`)
-const flurries=new T.Scene()
+const snowClock={value:0};const flurries=new T.Scene()
 function snowfall(count,span,scale,opacity){
 let g=geo(Array.from({length:count*3},()=>r()*span))
-let material=new T.ShaderMaterial({uniforms:{t:time,px,depthMap:params.depthMap,span:{value:span},scale:{value:scale},opacity:{value:opacity}},transparent:true,depthTest:false,depthWrite:false,
+let material=new T.ShaderMaterial({uniforms:{t:snowClock,px,depthMap:params.depthMap,span:{value:span},scale:{value:scale},opacity:{value:opacity}},transparent:true,depthTest:false,depthWrite:false,
 vertexShader:`
 uniform float t,px,span,scale;
 varying float alpha,dist,soft;
@@ -784,15 +810,15 @@ snowfall(11200,62,.068,.69)
 snowfall(17800,156,.124,.48)
 
 // Barkhor lamp. One batched mesh per level, one shared hook per pendant.
-const shrine=(()=>{
+const bands={value:new T.Vector4(1,1,1,1)},roll={value:new T.Vector4()},sway={value:time.value};const shrine=(()=>{
 const X=42,Z=36-Math.sqrt(180**2-X**2),Y=height(X,Z),V=T.Vector3,pi=Math.PI
 const point=new T.PointLight(0xffa947,1.05,14,2)
 point.position.set(X,Y+5.5,Z);scene.add(point)
 U.lampPos={value:point.position};U.lampRange={value:point.distance};U.lampTint={value:point.color.clone().convertLinearToSRGB().multiplyScalar(point.intensity)}
 const letters=new T.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApEAAADgCAAAAAB+oWJaAAAu9ElEQVR4nO1dd2AVVdY/L42EgIReI02K9CoquoDIKgsqiIrKgroWWFHEtSGLWNaunwIrVhRsS1GRohSVooBSFJAmndAhBEiDBFLu98ebuf3O3Jl5L5OY+f3zZubeuefMvDO3nHsKQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQLQCHltILEmnMiPBCcBAnhGjVHzMxFCKHP+qBp+8xIgQOWXchFGzkuV/eYnQDlHs62IwdZmfnMUoFyj5SnE4VRLv3kKUI6RspMXSIR2pvjNVYDyi7dFgUToHb+5ClBukXpOJpHnLvSbrwBlHjHubrsnwThYMrhNm1uXGicJ90WCpQBlA12fWrY7K+/Augl9E+wrRx2/GL3iuPDpU8bpGn+5ClByuPInMjbuuzPWb3YqFoZZmWdemB8+L0z2k6vIo2a3v944uN+lVf3mo9Qh9Dw7X1ucErmmXd3VZE/4t7c5Xvf+IfzbbLd3lkoJWvS/tlM14/jwkm/nnvOVG0skdOrW9MILKp7Pyck5uG3broKoEwxNH8xd2XHliahTtcIlxqdxgXmhinHhUttbL20YVc4ihb8t4bWtr9fymycFWk/JYdeXyx9vEGWSz4ir2mVxUaZpjSsNNvCUtoJxoafdnXFbNl9gV8d/tPhBoknIHRfvN19SfCyyWrSwZzQpXlYseT3joknRFq0MLpqbF1oYF9rY3fkqQgt8nwbbYXi+5I0jhDa195szGdZIeV3eKXoUF8sInvK1p6lhcDHGvDDGuFDb5sZbihFCk6LMnUfEfiiXR4TQ2Tv8Zk6CTDmvxZMrRYlga5PE6dcGXffYdvPsX1Eip4f9xnfRJHza9HT4/KDNbf3PI4QQGhl1/jwgboZSIBFCb3g2KI006ip5TeseHYqPGO1vqAMAEDfVOF0cHWqamGJwcfhvAAD9jhinH1nf9UBBuFrhtSXBo0v810ogEfq8tE0me6p5LRgTle/n23DrZ4wdurh1xrmvivI++KkPLf7uMD65xuqeJgtwvaw6JcWoYwyzFkiE5peGHQoKI6yY/aJiFCjuCLf9gXl+s0GsJLQobUZ+uupgdmFexpZvXh7ImIn/LHv+X9Qthbr/r4BU3Ody8zL6qK+YlVGYW7p6yQmWzG6oF3mKJ8NNDzPPaxu0OkeeFIc+G5mHK1r5ENm8uOy8+PTnL5O3E2o57P0jTE1/J8FW+MpWIBH6olR9T4usmU2LvNWq0bX0N8/jDVJXRZwSj0+Exzv7XqpZOFJ8+PuFFqp3ve3p6RvO8BVzqkSdd5e4VEMgEXrLbzZppNkwm9El0hT96yPXSp4vf4IpTWM5NWnxWHJnbJM+w1/54jfVCPhm1Fl3C5sOx8S//eaTIEmmrWaQdXmESfo3j8ySPuCRW4zi64/Tl49fDwAAid3un7hgp2RIp5BdM+qsu0Rz27/XAL+t6x862DOb2yOyJA2zmjPGeBlrqOhzoz6/Viq6vjCmk8lj9pmX9o1JBoA6DywvUN1EYXy0OXeNlzS4RwghlHeJ36yaGKzBbe6VESIWXiaNNpr9rRYAQNwHxukCAACoE8VJdi/lEx7EH13zu8dNmjju7uYAAE0/kBqWCzgarb0E79ih9QAIIXSkvt+8Gnhah9uciAzcDaafqghAjSSnXrmx/6PbTCIPAADAvPVR0ssDwD/VT1gwWqgd/7T1UE1wY9Q49opmmk+AEEKrS4lacroWt5ned7kTx51BaDgAAMyRkUhPBgBoWoTQ59H6WidaPeIniWzl+ht0/8r/RYndCOAfmMnCecO71k6KqVi7y+CXfpR/au/6zW0Ymu/9xMUe6QzcixBCW0MAAB0LJRTCGr0JCCGU+2QFr48lhfW6c1V1um5zOx0ExuHqKnr+4z3MZEf6cvLgubK/4C6/2KQROnNk1hP92lZPiqlYq921oz/YVKR674080ZlkNDMUAAAeE9tfEAMA0CgvfLbV84PJYCNkO5qQqrUP2UqigTMR145FEKtMLv/GlzT8P0GpivLa+cEjh3ieiSo3fyzXkez0pOEYb7RyOOy38hHf+u/h1e6XxumPXmipYKvoOo7nJnE/akkjQqi49E4iAeCEyaZkN7juO0I/uaOUhjpK+vsqnlWEEPrVC7umjTZ6JXz+FCsd88KrVWzu8LT3pxBhr+jKNFdwz+mJI0Lnh1mS9BkVMJ+tZcXthb386SXNoTYunyt5+997UBjGmx1vsTF+XLaMNLxnaFjlUx9rqBX7yd5wq72A5fYGAICmCpNrAVlXR4PRiKEBZnQ1ZXlc6ZHnjaPQg2e5BxrhC59auOR78f1/6sE4Da/pTZtY6PTUsj05+QfXTbjWkPQK+JM9GhUruKc1RCy/HwDAN5oCuaxFNPiMHJoTVjMnXptaIbZK6lWj5uYRH2BosY59ory2PrJrh/67hH/gJfet3YIbOaCw3ahEvoHo6CG0FF3n/kYcE21wrDR6BDBooeB8LamSwKnEtkbD/jBSSHgyj38U0RhGF0nESOHEX2QVGlD+Ple4JmOFDQghlJ+2deOedIu9mPy+WgZc6Nc7o6OiiiTqKXg/QFcaxLqiTvGLWS1ctIx7lML+9jcp8C5ppfi9FL409iHqvez0wrMSofQFT1xdJzwfiGnc9+GZRxUiOVKlAcMoWDEuio5xkUMlBf9s7IA2e5jC0mNzIUNoeC77LLmuTcaYlW7m20w7DcbtpUs9mb8qp6ChBC6IQ6jLwL+nyuuqkbft902bfs1xzpcvKFT47VY7zZx9QZumZrXfH0WOvKPpJ+ye9rFuBxQ17fA9uy49uvbXtKzMwiopdTp1bcGIUVZqif3hoT5zZJsXIs4fWjf/vbFDrkgtVdbWttiueBxuBy5+Kl24opS7n8eOY/+zLW79qtWWNxyet28rgmg8mdeA0MhcN+OFEf071ix1LqR6+J/isXryFcfTpU/5wKkjdN/PPM0it/FQFuoJ5ImSDiVQe4KwggtjyfA2ZVQSTTyqeMe3CjXvpPqdAvtgRz6j6tfM47ztspnWetZdPihp60+RLGZml3Jlow5ai4+FEEJotFj1euqz3FNKdxMpPMaM3A+7bOVZHYH80Zduqd13PB/uFV2lCb/KX7JMsfwXyonIJnBCaUCPY9TzFLnUAcXLPK84ZDaNLOPaGLCXZWRGGR+ww1B440+V1e2UQSqUavuRMOrS1hfZLveaLjwhvBsOxddFlm0HSHyW1Zu/7BsnEUTcRulr/qe0cmuioc2oW8KMukDCB9QTpbkMhtktR3w7DEZFlmlnaPkTw8twP3mJFLrKtFv/VVRudhBXWVQWhoj7qZXJzy630P4iN7408VhkOXaK0H3ZFDP7/GUmQrhVdKZUmyc0xkbNZ0ttTAQaf6EG3Y721aVoe0Atj/lDIsquG1xImTw94TczkcEALuzBwX4WlbFIlhKnGzs0wY6DK123Ue0LlUBuKg1G9YD3Tc/8WRIa1HyX6ia3PZRoWblRWCSLvfpVlRSqmM5Tgzw00v8PmTye+lcp8c5sZhghuVW7lkJUGfzhks2Hdq/57GH7jz4skgtLgKvIIDbswpXmaesz9salvEb6j9GlJ7x83LOFCKHiP4GC3BWaHEII/dVvLhxgVBGKQHC62vdM22YoW4oOfP241A3EP3Tfj9C3fjPhG5ofjZIvaLRwfW6EgtOF6rW95NL2jUvJYM2g6peodHvQRBWt0u/1mwVn6Hx0ot8sRB83+82An2ib5DcHDnFhkOM3QIAAAQIECOAdyv3YNzgjuqIOWwBgoW0mmgNG7N9totL4knXh38deVdzb5wfmdGkvO2IAC6gtFZFkpw0OKFY+7UlJ98YjoE9M8nYAAGDYp+K1sS8oSQEAVHanW8xqXBw+0Ho3My3zwkhx7xf48HdFPOi0Dk4a5E3hPgAAiLHPrWEE46suRg06Y1rT11U46xxkvXLicuXVGFDBz0WSObFOKPaR19EFtkjTIFZNFVOJiu6FsUCoxRi/XeOO3UUO2IXQKecEKCl8XlHlPzLBU7lmVeR24s+MBwBoa6/HWhX+uVzsfNcUGgdHv5ff+mkxc9pRJ308tT8rklxd5ISiR7f3VeaBBrHuiqHp6F7xWkiMobOKPnEZ0XkFpqnxbto43yI+RLlofqKoI72ukshunHvQa0cBtP40Q0QkNcl7/Fh+K8egTvTg8+vIsUiSiKsORW/Rincfd0BMRWqV5FqbFAtS4PpDwhKp825cSP1P1PHO1dIqv+ySXVVJJPecmW/KrkqQvVl6PwAtH3OyZLeu3W7JghTr86zqkz9Yg2JsNw16alCdtT0x1aPJLHKsPjQASHAXo/88CR2j8W5cSCTDpFzo5VdVEsl9xZOyZVcl+CXc11cQQycUkxx1+V8IpSAyqNNnUc8tkiwin6YGxQ7eAvZTnNgSS1CFdZVJpPgamFpd3Knn1+XjQ41346IfXkGfzDwnqXFuppP2YlhT4exqAADQ0H4+azgvXyGWbKSalxSjc9VYFprYE0NogFWbvzmiOEqHnhotHRC7XNFGrsyTWgx1zMQme9wdu7QTiu27aeS8/VPsTFlmUzlL8rCg7CPbsbZF75wCAK3O2xgoLQdtgJV7xPL5p9hzre+SmnhZDdo6FL0tbDLoQc6OmIrU6kLxWn1Bc8KQ8rywAY1342bQRsypbIBWzF8VEskOFUWTw7/2f1rhGtn9AMCNNRK1G7/w0hm0d5ywqu+MoreFDbsmsSGmIqU3jWRIhdxlqilmGrF7Ny4kcgV7uihdqJHuLEM8GzxyjnF1i21nbSx9QyfFIiaKVWNBIZfOhyTeqjE2fEiqS0jWd0KxsQY5C7AuTzbEVD6mfST/hJiAniHVxh27vzthF6Q249bg43y8KdR4Q/KwAJp9pJErtWorRSMExlfeqppQcuAgfbZvBV/+vwL2vKqOowDVqYgk0w47oegxUxXbvVkTa1mDLw2jSJaf3Gap7Vn3A2D7bmo6T4ic9xt3QVQ9qpSUcom8kOnQdhnbSSq9LgVjMLAbtCWTCP6CRMVu2ahIklPu2VD0JpH53D9gSUxF6vdc8VplwdefJRWBaSTYvRsXUr+a619gw2buwqaNilvlEsny8Ln0qhTqhQ0nH1/ksedbNliyIEc6pWK1mW/ZUvS2sFl33gExFSmZfvwyYdOaJeWSba5/sH433qeRIAq9Yl0TaYnce1RZk3sHOV+z5wKDOn0W/RfajG52FFO8eYrwaxJLYt4WNkwtl7a3+w6z59bvJiIS+XkRc1qkTEYojyXIvLM1u8O/FezTdRkiUrexUJK1hbvw8e0Mg59zxQldbYkxf45IMov3frGkqDVJ0OLEllitZrqNgK0GITKDts27GRYLEJp9ET7fOfSsHYEdwpVj3/WlTxcfU90qlcgqbeizL43fS+wDc6g3tX8p5i78cJheCn93lCvubO0nHYalNvJnRxS9TSORsCaxIKYilXZEvBYnbG2ypH7oCHDTv8l53iD+RUohVLJ8N38AwAgikLt6SRi1x8eMRCoHbblExt0B0B0Hplxg/B4dCtCVRBpCXK9SOCoHvgsfbh8KAHA1nS5kI0+j+PPHqTNh4ZU+VGTrcWqWXzj8PMB6cr59KMBgJggdq+Cwo7j4DytqE38VuaFx9jR/xYLYzqEAMJra85y2BAAAuJEUAAASRwA0YMK87GdIHT8OQBcPd+k5bvNvQB1CZLc7gYS5hbSszVPWU+IRU29EB1IPEavJU5fxyRAncy38hS4UY1O3okozdXpEuIR2W79NLL8ZRZBiTSr02zYXcZKtiYWOk9L9Njlx4pk427v54upUCA73YRxs3g3RTx9WWN/a4wj9GC7uf8O89z3q4p24xVOdIYVTmBdzk5pk2hRUEi2dyp/1vh5PtLZYnDtDLYYdjxSfoJoSUsnqwJJYF6r1AXYtMZ++IJHDSdlWrQ/bBbs4Tyc63UZyrx5+ox9DXU359eN5BZWYttKL5lFmn98gs+8vzK5IaEr7fPr8zDbruJkjSLFm8tuxAxrg4yva8houSN9uo8p1QDF0Hzn+boG6nktiVBCMhXPsWlolzbFlgjgmn78936KeDSzZxY4P567jV6gAUKNp/eTkpHN56Yd3nbGgoDXDtcAyU5qbk2svmtcyw8vutpyTAxfV9EPrHssFhlItStxD3kMRo3gVaajYfbegBH67qMhe7XSdVR+ZQgbtJyPPZxiDMAl+dp9w9bNLKTOxop1TblHOQeiIqm5G7U2m8JEFTF1zQpPfw7jSk42zW8iaKNL2XZGRyNgdpEVJvMq7IieRk0lDLibhdkgi2XZVm2kU6lhJ5BBcstFtVhA7xOG3/gpbcOX7Ev+b7HdF3R8AAPzHo0QeMm5dSi69ZVwqIqHebmO52chs0PeIuERS7x8h0Xianp57pEjC5yINj0inuBo3fl7x96mYESRylllQZK8udgn8oS+k91NC160WxREhhFDBBKnx8/16Eqn8rkzDBZJ1saEZ3ubBr/C16a3G0Te1f4KWA0H/4godLu3cNLV6UnxWZubu9b8fqYcLblzLV92eHamQcV3IhHXjMoBaHdo3alC/ZlJSUnF+/skjh7dvWu9OBWKgJz76UCc08a8NlEUJ2F35fUpDFUqulBAXHx86l38u/4zE6NIRYsYYB4eHUiredu8p0/jEPXT9QMl/73EeGWsK8xh86SPjypa+1IImxFoH5zMWO1SuKZc9VosJB5EKEh3hEuSZYhjPkXYeHfLJIYE2Qn9MutL9Ns8K3J000qk+jqLL9ZE9zOsZdVO79r977MQZy7cdyqaty4qPb1w4ZXQv0RpLF2Zm7UJKlxL/khgdm8YZiV//ZXQF52xUNG/F+a6aUMqck1N7mX9HRTYHzCr6b1pErruSj2azVX7NCCFUlCLc8ApV7EkieV2rFHsec+mak4in3xJbWQmup4hyEoknZ7YZfPdO7utOObTBaCD96W7mn1tnhRUlhBDKF+c6jG+EczZSzFuxjfJkluR+cye03mHm+t1UI2+Syy7kI/SYTdazAcItt1OlXiQy7ozdGw8j4xFXqwm8d6C5jKf/S04iVXM5KXLfvkhOwApXUw0cePkiAIAOR5QkyKtpxDeUSBc756O2eav5zmoIGTqXGWF1uzAlGZQ56n3ksnP5SJxj99CvCPfQSxsvEtnZ/o0b2Ogmc/iT5t3zNW+gtGysRFbRy+WLUfSl4y2XuWwDc7tAZ4mHgIgfhJboXDhOuQC40LzVjPvxjEgz09DcsgtuKiUbUfU7l4/E5bbPvEi4KZb6OLxI5EidVx5G3j+cN/+NebPuMn4locdK5AB9Rg1k3+OM10b8dKB4tn2oHYQQQjfxTdFp4pwxAQBwkXlr7fB5ksw3JG9AuHACwzExw6lLrjqVj9BM+0eWGDRR0Yq8SOQUvXcehhAoyhbpxp28lbIS7xNqrEROlnJkjVm8R5MlXnVBIYyNfFNrqEI1QdU8CFueGebpg2W+IYmzrloJAPBoJ2oZFnqnk2nSfvSMTugeKUbeYl+ndsP9/KWtOmaV9nA03RobO8a+Eo2GNY2DCanNm6Q2qFW1alJC3LmzeRkHDu76dafszxIMk0y4CbZ9c9JNMod+BdxH+mjfdR174YS8niY6msJsZPxbJfkIEEKHw6GpajOrG2LY9Du+5rDHamSVVx5jm6Cno/zpvfSRapWTFA7jkN9k3ndO0lbWwpGpwh3XknKmj0x1xqeJbxzore52RwIhcZ4/lSpTE1RFWcE9eziIRyuFW3C98JB1/Cba02c8NrUXDFV08bxW7JCLVzbnrmxzS5BBhXr2dWhMdtYz49qyLAcXXPvWgZW3cEOXqo90s6wCgH6P29cxMV0aFQgAIG/lOw/e1L31RQ2atO8x4i1JFIIe3HmGPlUJOpnCHNbMv6n6Ds4ZHzSzRTTXbIVMQpz1WE2s9JA0jnAi2ZQUeegj22lSx9jsaGq21L7BQ/cwXUWI5JdnPvLQdIs2LFDgYCwWHcYRQggV3ca5FHRdyFfJ57o7OiCMk/cVBvZMD0fPXMNTwzDn9Z/TF80ky2TN6kw+9KfTh9gpXwwZ7d1LZEjIZ2+LR+xbJc1rrVV/Y0YlEk6BHXYSfnDMKkIIoc36cXlbK5pYK6wR7uBVUdz0gzaEcfC+DDQzbw2bODU6jBQwTcwr7aQu7ja+n/74ijP52C/SUdJnvfGIFbF7iXSg+zFx3MYOnEZzvSaLnqG6GKKb5SZClX+zaMICDqa+qv2ZecJsdBhXg4tW158qUpNTzSOxA284NWBan5OKiqmGfV/uLdQCrqkRxDxNTdgK7Rz4fKYurk6fup65EtR90b4Oj1oStyAV2utVi3l6SW18onysnL6SCZwGntTfbHpLsTK/TvjmP+FC+XC9qN5aWyWRWAANLfi2vpKACwBA5q8b6Vx7/w6vDQTtjB4cucW3/IbunyIgka+6MSByIJHaBsA9V2FTNfVjpV8jBnnSQOOB2lVnJtbsMGD0uz9m8gVPComeJ7CnnDcoF/zOKfDOrvlJX5WPpCB+OLOoq5+FL+Epk6Mx1JGCGqF51Gc1Al91O2p30F1VsaijTeAr/UaPmMlrifpHlM1O2W74XSq0Y4um983KYNo4weskElh7AC6WfXWqSE1F2XmfMDdAhxmz9qWDvyrek54RSqrSoB49Lya+Lfd2JqkGhvx3DQDAYVcpIUUX+/M5cclKVq97jSwspKGtHeFFC2VdcX4+VJavq3toR4x14CRRd0n3sH2q1WCz/sZvEwAATh47duzosazs7OysvILCgoLiuNjYxIrJydVr1riwUdMm3GP1bHBIn48w9ux5P6bX3QOJBVGNqVxSkfMHmRTC3EzvNO9Q7Qx4KzWjsnkp1dSfVer1NvkuKRnoQhnrhH0F8arVUY9Fb4CigkX3dakIAFChed+HZ8sD3ZF5Ogm657KP7CQlgLIXPHdzh9oxAAAV6vQYMeU4X2GSLoFER8YR+8J9LzYOlPSRADdPGze4U2VJAYWU3q/uYFp2oh5gGnqC6ij5BdJPNIUCfkF/mpS5IDwV3/ycrLguVjvQHu1jKX5uZFpxJB+0euQ71r8w1G3iUfF/K8DeevFFrigSzBJbR5kf9OA76Jie37N1RLMPBTpKCFhgQ9gGE3+JXibKPenUOMtdN1N5nPkHbeTNNn6mWRf0+lRP44IsEa5zHWXliWZ8bNojM4bSFOyMByq3jiP5oHbXPhCXXvdK/rfjeD/xkCuKGKliD5Y5Xr7U6cv019rThdsEAtaYDgAA2C7a29LtRsJzgQcPkNqfIYTSJ4haA2Z0m8aXUsbdLojeSO7eJ3XzmGSUMjGvGlGukg8CwAPmiSP5IBbzGyWTtreQBGvNHYSfXVHEeFFoeW5dVd2mu6hq2ltkibNl/FvgAQCAeeaZR2VCiwO4XVdxEUz0+uQGybw+mTFdu5svppxOXJCkN/F3yzzzpxqFrNM45VF9vBIV+MSRfJzGbQyRlMqNPkyzTLyv5koiY/kpQeEDFrXbkM09pO+8H/secoRzXQHgXfxfuHksmme8HH7ZvrJT9Kb5LhY+ZUrL4KZ12t0p8w6huIY5l+D0njPIXeMoxyRH8kG2bGqKhXUUK4O7wsXY1caVRPbnW73dsvp4UtGJx99zPBVrbE+kKHlWuN5jtrTMa0si3qDZFgO0UiEl1G2oNOQAdFS4KtN+5IL61PnG1OtwCtoRJN74o9X4Qk2kmQcFEjX/LYot2cnhMCGevFZhGH/B2groQ6IDzrOoxmP8SD6SoCVaPCcPnOYOH200Djp5C5kpQSxjNv6eUJ7prfl/cF/q70+0xeLbfDxxteAXmb3IXOIVqGYeOuqxyLAmes9V2IMLJ1GDJkJoR2UA4svpqo9MFswybcy8N+GKzr69m/IRQlmbFk97adSQft1bN6hxQVJMfOUajS8b+ND7q4ScuYXdoK957H1TaqDZlE7wAkdgfCyOi/8d5eXrpvlaor9lztovP3x7yvQVx+iLgiKOGO6cqRMyh1hH8kE8xkSrKWLStDvUhUzTETJWpdi3x41E3io8MrI2QfwW13NomXnZ7d0UGRsA4ruP41KnbInDwdS8S2ScOR/rb1/XGRgLsVFiORV2x1X7tj65YdzJ35ewAZf9H9ajOZIP4g0q9PxXkH5xHEBtKsYcCk8lsYOQG4mcgQRY77Z9jes5yxdkiy4fM9Pl0Q3NI5VErkqzgmkX9kxaWlqaubbJSEtLE7amPeAGmuN9EnNkEuzRnUTeibTAm3EDtMJSc6aWuU/gTD6wTVkRN33tRGYL51MBoCIRCYRQbguAZOSKIgAAxMksF2+0uoP0CpohMPXRktYSZWLfUIVE1rP8j3D647V8ibvI+lJUoJVhUt0SpVF0RSFJK/G8zBjqQVz6qqkedCYfo3ED2VSkRQiNpKw9wjmjYt5FFDZUAMh1RREAAHrKHvBYI/UNSWTK90/n5OwwmNqum2I6Oyskko0vzGO2UasiHxvlgLw1V3iKbliaiqEPKXdH4gXLpzQgCeMIIWzgnmvGXHAmH1Wpyf1n5lyyyjB6dpWRYlxmdNpvkFyrLiTyJekTbktR3nATqRUZJ0gWdcimXJG5j6WQyAnICuYedi++YHrkmG1F24YdlIYZ6kYquKORotNJioM2ANTJ4Ks5lA/mezs6/51XJn6+ltVDkh1V2n2juDfeqnIhkeysFGOdamirsB3XORmV4I2J/xOYUUikgnUDZhizp/gCK/2/M8TRy5pCuYVrS1LDJZVHLR8TIYTQN/I7hUWrQ/lI3CsjRmEKVXk0df1QVbN/di6RKbR2oZgKJZIhifQFAKF3SBV1NgxvmIQ4yCUy2TJUWZ65yljEl0hNFlzhebrZR+V1GpAaLqnEChNhHsWqR+LNUp3KR5c8KT0TK5mVHO0YM/NTlxS5DZuF19KWu3MlIdUr0lGtezumpglmnoxUEnkVsoIZWDwmiyvI1ncAs0EP+mv+UFEphVRxS6elnSO/Ml1FLW7cdiwfQ6zCzy2vylZ+gCpzP49kppE3MKH/UPGcW9nQfElDaPe0yARvlSH0KWIgl0hhOGZgOg615wu+ixSXTAiJ5Spf4VhSxzWlm6xN/PeozUS5cdu5fNyijtX3iaDrGi1Wck6RNjc9GAtxnJPs2cUv39axUbW4xJpNrn54eg5Tdp19626RsJKhJJfIxZZ/k6l0FJwsn44Qj7G0C/qvajM3MvC5p/U4/xA0cqwM9Nlx28U6o7tiLnlCFt1LnPI6phhLO4m8CABJGq7+Ycxx/nT6qJlGk5JKpDAcMyg2RxRhnRSpucbLVJvblHtRdKp7D8QsRPJsH6sb2XHbzQ5K5QmSyeT5yVWllYVxyzHFtvTdnQAAKmqK5N7qdm17QntaryKVyPaW7OEUNAe4gkKXMYJ5DKba3G5lm0L6GC/k7lKtMTJtvjBm3HZnP1v3Ve4lbnlEYp8WBm9r65giHXLB0PvHvWn5Vxs46i0Tsj3oabJUIu9X8oYQ2YoV4lb9JmvLOTpQg8uW2lY1N+N6ngi23co/CUIIoU1STSQNetx2HWGi87+mrtl/uuDM4S3L3ry9qVVNTknsmCId4AaH9brJPiTKDkuuIgIq3LBUIkW1JQ3TxE7wp9D2VrNELWpWsd5iyAZ609UbyfjRoqo85yn74Ev0uB2hfDZWCH3EcOiYIh0Nn2yn13zXxndwiusYmfqoRgJ/SyXSOiqN6bMshD/ViNFpjwqUTf8yG2doMgvySrXSPzcyj7L/Wa2ZEzVul4BEQiyTycQxRUolnkN/bm2/slA/r/GWmFsXJFuDTCIbqPlDCOE8Mhv5kvqSthyD0k7NssvAjsNdu4kgwCD3nXcuvKbLxY0uqFSYe2TXumVr9WR8xs2WhjORRtGQSvLNFS3Up7Zil9PhMDcPqj/8H9I/7/y3k5a7J+gE86ZLsjdjVGETSdchOdkg7VscUzPmx5VQk+4Wj3g3TE+tPfDv+GT569w+wqbzXHWrRJ4lAzJul0QfCVCR0t05pUgZpkisTds9uvg028HsmTbUVcAOd6hhhizQsNgNUW/hBNvlVKSVvJ6Nf2PHKCLvhJEnqI2nRqyPdIv0ByJoXKKBs/1/bGdfSw7a31I009206XWo1bJ5zUqVktG5s+lH927NdkvIFTKad+7cuXNTLdcYdN8GLAs1rma8Ts6uUwRLdoOWH4upKWms47tIOKvRanQlEmas6typU2f9KE1ekXnNSrcrXypiTbbcRSE9/SeXbUcAWUuXAlyg9y63TXwMHw9i/aCWRU4ie39tE9hFdEZ04h4XVdTp95SQ3CRaaPzRxvOuRm0qasr3UeGsBFGdhGU6yJb0JU/pcdS+TRbXn4Hox0MSGqvbjXIfGcaxb78tCTIAALDvH5DQtlPHTo5Hbyog2+pIMlSiaNIstUpSQe6h+djPvEGbLXSF1d7ikxHc9aFdQ+hn4VKp6SP9QGyKs/rxlNoxku5QJYeEwbMEQ2kkrNL+iEwf2cMmZyVCaKt41780+kh1BIEyjqJMZ/UbUqaCQuLuMoD4h/fPuFmmJebSYK+JCLWmX9lvkIjTSK0+8k8rkU5BudMf9pacyhdcvP4NxZrnMvZ0fSSoxczQ2CEJJNIbqJyq2ukKSw96r1MaBjZitaYRebiRXTQqSSRSJ1xXIJEGKO+uzf5x4RLdv7HYXG/FnG30vKUMUFdLjyFJ8aCTjzGQSANUNqAt6lqlE3VnizF2CDowZzn7vNP7j1YwVEmvHUikA5RliXy7llXp66zLhfenq/N3+zoAIImDG4zaDkBMKYp3+siGG/QcYFlc8esR9KlEKeMQo+xMfMKQ7Prr9JEloiEvCyABYffrh8stHXjKpjz2neT/I2eeZ8mJpoD/KOluh6TgQ4kG3UFe73KPJKLZXeg3Lw5xkUZKqLGkemevGvIbzPuvkRRSviXDxVLiyqRuPhi1w6BiZntP0lSyGKSxL/jCaHzoLo8iBWzzKjOvpGJ7SKJcBfNIfVDq5QikVixRyLoqAW9il+JMj+kJ47ABhUy+dpClvMSAqkC8JCCQyDCo1WoZk8hQZ/s6APAuFiSPnWQ7bGsvjX+2yTw4IMmcJxhMShBIZBiUREZAYVeSuFAvU1LsTDPqoccvrgM+kvodppkHshhlgUTqg7iBozT/uHAD3Si5FecaNT32kST2mDSyPjat/0xSqCORgfYnDCKRx8uYER+jHc9evu1kXmLVhq3aiGHAa8/vngvgWSIvxke9TIezmu0apcTmntq9Iwcgybi2+hfhTj2JDBAG8fEsa+a6VJa10/dhOazQW5IabU4IgMpm4W743oCbyzAHWDP5Q9HaZxt+bqEaghgN7U+AMIgn8Sy/WXGIOzDneR3o61xuW4QQQv8GoIKtaEsks4TZR5ozFktJlEK0yIjXPVfeEg7B6OgRyyVIxO/X/WbFIW7AnL9GX46Rhewu+isAxJsCpCmRDeek03ncqXYNR7i2IqEMRXpTHI/U+XOWNxBj/4f8ZsUh8CCMetKXeyMZTqYCgOn7oCWR8WPOILSfspqgczj3BQAmKYgp+Sq/EBxV0M2Tli+QNGYl5jUZIZBw8xfTlz+RSiRaGUeyBelIZM9tCCGE/iCaHjprzY4KAABPCFTGq5rDjkBun7b8gARnuNS+cqlCLPaEpV2xW2NHtplM4iP0AsAP2hKZ/Jl52zocapLJCvESAMAUQSI3yWN8AuBk0WqagT4SAADiiYGVt+SzJY8irBzoQS4mTcOObOO6MqYjY66GY9ptn8GvpcsccxlPv5/cRQCMX7GBtnMVjmE624gBAABqkO9bks+vdANHFz6Gh9YLFuDHWQYQy0TWPFTtNe0+EiqR+fUMw6DjWdJUZtir7AgSoUjKh4Psen7qPzua4Fd50m9WHKMhVqlsuAgAAEIDdxLR+CsAwEg68cWXj+hLJLQk0THeDF+5gbyqsP9XMpJhiLQ5M01mIJF2aI/fZJlzaQCYi5kvmD/ugX9/dJASjPnhKoPo0N2mplJrrT2I3Pc4AADUNZVH6UbYkA5SicyW7jHicM0ReOw/N67Ab3KJ36w4xxVSkUAIIZRjzvF6ZouFevrI13H94qEAgPPPHjF9HBVJQpfKzDZxUFXPD/1nxzX4RUqTnpZyvKcSyGIS27TLCaFUTyLjyHbkuV4AAA8hhBA6iNczYxXEJTbk8FsgkZogSt4JfrPiAhfwaUFMjKMqtT7Kl2ru2TQgsnz6YgCodhYhtJcMylPzD+1OlwRKOyXxkMSh8T09b3kAMVcYa1+59KGzZExGqOhBplKzg1y57r72NWTfem8tAJiE0E5qE6d2LABAUvMhE7g0mtPEpnB/6+45yxGG49d4r9+suMIlx5CAo3xqvCZcSgdtSwsS9hGtSQKof3arYtu68Wv0p1EshuBdHkikJh7Gr3GA36y4Qx0mTwVC6Px/Rdvyxkw+O32JjF1BbpoZArhLmeYKanxAGQKJJpJLAonUBJmdy3OVlwF0nkYlR9z2hDT3ViOml9S3j0ylDH7ssnv2PkTqCglzcPJT9f0Rirha1vEc9sJvucNPPjwhvmPHJtUT806f2rI6Q1GlyU9UGpQ9F2k3PeBrfIhutbIg7Xrb5R3Jrteei7ltwwV9jYNA7mzwGv6s1QPSnwLNqS0/Jzbkb5HbzqqdH/vxSZwe4CrMD0ZtTeCciMWx9pXLNC5OdyWRiVRyzEOK2KmVZyMexyqyVb4OJFIT75tvKtNvTqKODqfdSCR0oDSOv0hDUVX7VRBIhMawdb4MJFITH5tvynMMktKPbjluJBIeo+TsY1mFbhKBRGfYvJGzAonUxHTzTUUo5XSpRkrvx2fsKnYqkTFLKUF7XFKhskwiUSaTfBy/Zy/8lwvg0eQHvzkpKVTp+chr9rVopFKpxosGSCrI9zK30QGpsU26B87LB+aZb+oLvzkpxbiDkrPcjmL5IqlEMi6SeHakphJ4NQAAADbCz/SRidKOj4lSEpLn1RPK5dkk4SHK66HYnkogkQAQSKQehqeT4wbfVOKLFfGk40na0EAitYElMstPLko7TtBmKB1n8KpbRR8JQ1PwYZE9kUAiAQAAv9xAIq0wbyp10u+/XKkq5n7i9fgw6CN1gSUy00cmygAeosOU/vNJtjBbFgYaAICkNQ76SF1gicy2qhUg5w56lfziMLZUNWyT0AYaWp9AIgGACqMZSKQ1fpxIn035G1OoGrbr441wjVE7iGgKAFQfmeMnF2UBT17bkpzEf9VvKVVm9JGZv588WVijHRVQrbEZRkNDIgMAAMBmU3Pb3G9OSj26FtDq71zawvlyhNC+J9ob426bhbjWYLPGG8GejSbMcGFI4UASgOA5Zkcm91pSkoL2D6JUQiEz3i5xXnotkEhNYOs/Qe0bgEf8ekYkC+4gRc9VZmpWNSPO4ZicrwYSqQlTIosDa3t7tM5nRBK9oLRy/sWogU3JXwn2tTVhCuLZ4OO1x9Zx7PnY76RuZkBeK14vBhpyXZivLtdXLsoK3ljGnl+16VZpvepGrCpHEhkAAADuPh0eTMpYBjq/kHoacVggU1JMNUtx3OJLt9iO2gHCqDWtGCGEfvebjzKCwbxEoqKZHbg6Ce/iwhR8Mfbeo4FEauKKTQihn/3moqxAFo5t6wvdEnGFavfgeLroOH1n8jO5lhIZrC0x4kY9U/mHPn5zUUaQuLq97HLRrq0Z2Tkxleq2akvtBs4ZyFSq85+7YgO500K9mXP8ZqHMoFmWpJdU4H7+5tYL/GC5TKK+fZUAYVxXbC+KBpr6zWuAcoHxugK5wm9OA5QPhGbZCyNCCKGhfnMaoJwgUZIwWYJDifZNBQgQCdTYYS+PCN3lN5sByg8a7LEXyPXBRnWAkkPDNDuBzL3YvpUAASKGehtsJPLvfnMYoJyh8gJLgXzEb/4ClDuEnixQymPxw35zF6A84tLNCoFMv8Zv1gKUT8Q9fEoij8XTxfBpAQKUDCqN3svJ47nZHdw1FVgFBYgMOl/Xs0318GHxrg3fzXYb0yuQyACRQ516lSudz8o6eNZvRgIECBAgQIAAAQIECBAgQIAAAQIECBAgQIAAAQIECPAnwv8DbfRYwRrN+f8AAAAASUVORK5CYII=')
 letters.wrapS=T.RepeatWrapping
-const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:time,N:U.N,writing:{value:letters},bulb:{value:point.position}},vertexShader:`
-attribute vec3 hook;
+const material=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:sway,bands,roll,N:U.N,writing:{value:letters},bulb:{value:point.position}},vertexShader:`
+uniform vec4 bands,roll;attribute vec3 hook;
 attribute float metal;
 varying vec3 norm,pos,local;
 varying vec2 st;
@@ -800,6 +826,10 @@ varying float kind;
 uniform float t;
 void main(){
  vec3 p=position,n=normal;
+ int drum=clamp(int((p.y-1.68)/.9),0,3);
+ if(p.y>1.745&&p.y<5.21&&length(p.xz)<.235){
+ float w=roll[drum];mat2 m=mat2(cos(w),-sin(w),sin(w),cos(w));p.xz=m*p.xz;n.xz=m*n.xz;
+ }
  if(hook.y>0.){
  float phase=dot(hook.xz,vec2(4.1,2.4));
  float gust=.58+.22*sin(.41*t)+.19*sin(.87*t+.6);
@@ -814,7 +844,7 @@ void main(){
  norm=n;st=uv;kind=metal;
  gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
 }`,fragmentShader:`
-uniform sampler2D writing,N;
+uniform vec4 bands;uniform sampler2D writing,N;
 uniform vec3 bulb;
 varying vec3 norm,pos,local;
 varying vec2 st;
@@ -861,6 +891,7 @@ void main(){
  }
  color=mix(color,vec3(.55,.72,.79),haze);
  }
+ if(kind>3.5&&length(local.xz)<.24&&local.y<5.21)color*=bands[clamp(int((local.y-1.68)/.9),0,3)];
  gl_FragColor=vec4(color,1.);
 }`})
 const centers=[],anchors=[],widths=[]
@@ -970,14 +1001,14 @@ mesh.position.set(X,Y,Z)
 const halos=new T.BufferGeometry()
 for(let [k,ar,n] of [['position',centers,3],['hook',anchors,3],['radius',widths,1]])halos.setAttribute(k,new T.Float32BufferAttribute(ar,n))
 const halo=new T.Points(halos,new T.ShaderMaterial({
- uniforms:{t:time,px},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ uniforms:{t:sway,px,bands,roll},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:'attribute float radius;uniform float px; varying float fade;'+material.vertexShader.split(' local=position;')[0]+`
  vec4 eye=modelViewMatrix*vec4(p,1.);
  float d=-eye.z;
  eye.xyz-=normalize(eye.xyz)*radius*1.13;
  gl_Position=projectionMatrix*eye;
  gl_PointSize=clamp(px*radius*5.8/max(.05,d),4.5,225.);
- fade=mix(.4,.12,smoothstep(18.,165.,d));
+ fade=mix(.4,.12,smoothstep(18.,165.,d))*(length(position.xz)<.24&&position.y<5.21?bands[drum]:1.);
  }`,fragmentShader:`varying float fade;
  void main(){vec2 p=gl_PointCoord-.5;
  float a=exp(-dot(p,p*vec2(17.,34.)));
@@ -1198,14 +1229,16 @@ async function valleyAudio(ac,assets,seed12){
  }
  }
  function mute(off){bus.gain.setTargetAtTime(off?0:.86,ac.currentTime,.055)}
- return {ac,tick,mute,bus,zero,stats:()=>({steps,strikes,exert})}
+ return {ac,tick,play,mute,bus,zero,stats:()=>({steps,strikes,exert})}
 }
 let valley=null,pendingSound=false,silent=false
+let gameAudio
 async function enableSound(){
+ if(gameAudio?.state==='suspended')gameAudio.resume().catch(()=>{})
  if(pendingSound||valley)return
  pendingSound=true
  try{
- let ac=new AudioContext();await ac.resume()
+ let ac=gameAudio=new AudioContext();await ac.resume()
  valley=await valleyAudio(ac,recordings,1+Math.floor(Math.random()*1000000))
  if(silent||document.hidden)valley.mute(true)
  }catch(error){console.warn('Sound unavailable',error)}
@@ -1218,19 +1251,245 @@ function syncAudio(){
  else valley.ac.resume().catch(()=>{})
 }
 document.addEventListener('visibilitychange',syncAudio)
-addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat){silent=!silent;syncAudio()}})
-
-let keys={},yaw=0,pitch=.206,x=0,z=36,drag=false
-c.onmousedown=()=>{enableSound();drag=true;ui.style.opacity=0;try{c.requestPointerLock()?.catch(()=>{})}catch{}}
+const chapter=(()=>{
+const $=i=>document.getElementById(i),aim=$('aim'),panel=$('panel'),line=$('line'),hint=$('hint'),action=$('action'),bearing=$('bearing'),veil=$('veil')
+const vec=(...a)=>new T.Vector3(...a),pi=Math.PI,TAU=pi*2,dist=(X,Z)=>Math.hypot(x-X,z-Z)
+let keys={},yaw=0,pitch=.206,x=0,z=36,bob=0,last=performance.now(),drag=false,mode='title',before='play',pad=false,prev=[],connected=false,clock=0,entered=0,until=0,guide=0,quiet=0,read=false,carry=false,selected=null,finalTime=0,change=-1,seen=false,chosen=0,notice=0,runner=false
+const done=[false,false,false],bindings=[false,false,false],angles=[2,1,3],spins=[1,3,2,1],targets=[],lights=[],mirrors=[],wheelMarks=[],beams=[],ribbons=[],stakes=[],buds=[]
+const X=shrine.X,Z=shrine.Z,H=shrine.Y,complete=()=>done.every(Boolean)
+const shapes=['M12 82H88L81 67H19ZM24 60H76L69 45H31ZM37 38H63L57 21H43Z','M18 73Q30 66 30 42Q30 21 50 21Q70 21 70 42Q70 66 82 73ZM44 80Q50 92 56 80M50 21V11','M50 80Q26 52 50 15Q74 52 50 80ZM50 80Q14 74 12 34Q32 40 38 54M50 80Q86 74 88 34Q68 40 62 54M19 84H81','M6 50Q50 -3 94 50Q50 103 6 50ZM65 50A15 15 0 1 1 35 50A15 15 0 1 1 65 50']
+const glyph=i=>'<svg viewBox="0 0 100 100"><path d="'+shapes[i]+'" stroke="currentColor" stroke-width="5" fill="none" stroke-linejoin="round"/></svg>'
+function make(g,color,P,parent=scene){
+ let m=new T.Mesh(g,color.isMaterial?color:new T.MeshStandardMaterial({color:new T.Color(color).convertLinearToSRGB(),roughness:.65,metalness:.19}))
+ m.position.copy(P);parent.add(m);return m
+}
+scene.add(new T.HemisphereLight(0xfff6ea,0xa9bee0,1.48))
+let sun=new T.DirectionalLight(0xffdb95,1.81);sun.position.set(8,6,-10);scene.add(sun)
+const brass=0xc28a3b,wooden=0x54271e,blue=0x253342,scarlet=0xbc1534
+const lit=color=>new T.MeshBasicMaterial({color,side:T.DoubleSide})
+const gold=lit(0xffdc80),ice=lit(0xb7f8ff)
+function group(a,b,y=0){let o=new T.Group();o.position.set(a,height(a,b)+y,b);scene.add(o);return o}
+function box(o,w,h,d,y,col){return make(new T.BoxGeometry(w,h,d),col,vec(0,y,0),o)}
+function cyl(o,r,h,y,col,rt=r){return make(new T.CylinderGeometry(rt,r,h,28),col,vec(0,y,0),o)}
+function oval(o,w,h,d,p,col){let m=make(new T.SphereGeometry(1,14,10),col,p,o);m.scale.set(w,h,d);return m}
+function link(a,b,r,col,o=scene){let v=b.clone().sub(a),m=make(new T.CylinderGeometry(r,r,v.length(),8),col,a.clone().lerp(b,.5),o);m.quaternion.setFromUnitVectors(vec(0,1,0),v.normalize());return m}
+function seal(i,size,o,p){
+ let a=document.createElement('canvas');a.width=a.height=160;let ctx=a.getContext('2d');ctx.scale(1.6,1.6);ctx.fillStyle='#2d1b18';ctx.beginPath();ctx.arc(50,50,49,0,TAU);ctx.fill();ctx.strokeStyle='#ffdc88';ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=5;ctx.stroke(new Path2D(shapes[i]))
+ return make(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map:new T.CanvasTexture(a),transparent:true,alphaTest:.3}),p,o)
+}
+let a=document.createElement('canvas');a.width=a.height=128;let ctx=a.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);[ [0,'#fff'],[.11,'#ffffffae'],[.35,'#ffffff41'],[1,'#ffffff00'] ].forEach(v=>grad.addColorStop(...v));ctx.fillStyle=grad;ctx.fillRect(0,0,128,128)
+const flare=new T.CanvasTexture(a)
+function spark(o,y,s,color=0xffb641){let m=new T.Sprite(new T.SpriteMaterial({map:flare,color,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.scale.setScalar(s);m.position.y=y;o.add(m);lights.push(m);return m}
+function target(o,y,name,active,fn,range=3.6){
+ let p=o.position.clone();p.y+=y;let t={p,name,active,fn,range};targets.push(t);return t
+}
+function say(msg,d=4){line.textContent=msg;until=clock+d}
+function sound(id,rate=1,g=.6,lag=0,pan=0){if(valley&&!silent)valley.play(id,valley.ac.currentTime+lag,rate,g,pan,false,valley.ac.destination)}
+function gong(rate=1){sound('bell',rate,.86);sound('bell',rate*.996,.29,.71,-.55)}
+function heart(){if(!valley||silent)return;let ac=valley.ac
+ for(let d of [0,.23]){let q=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;q.frequency.setValueAtTime(81,t);q.frequency.exponentialRampToValueAtTime(38,t+.21);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(d?.085:.14,t+.026);g.gain.exponentialRampToValueAtTime(.001,t+.25);q.connect(g).connect(ac.destination);q.start(t);q.stop(t+.27)}}
+const chest=group(X-1.36,Z+1.02)
+box(chest,.92,.44,.56,.15,wooden)
+for(let y of [.04,.36])box(chest,.95,.035,.59,y,brass)
+let lid=box(chest,.96,.1,.61,.43,wooden)
+let scroll=box(chest,.77,.03,.46,.38,0xffdf91)
+seal(3,.2,chest,vec(0,.21,.293))
+let glow=spark(chest,.56,1.65)
+const book=target(chest,.38,'Open the scripture box',()=>!read,()=>{read=true;lid.rotation.x=-1.29;lid.position.set(0,.67,-.25);scroll.visible=false;glow.visible=false;gong(.66);manuscript()})
+const cairn=group(11,19.6),stone=group(20,16.4)
+function rock(o,r,y){let m=make(new T.DodecahedronGeometry(r,1),0x485464,vec(0,y,0),o);m.scale.set(1.12,.43,.83);m.rotation.y=y*2;return m}
+for(let [r,y] of [[.72,.16],[.57,.62],[.46,.98],[.34,1.27]]){rock(cairn,r,y);cyl(cairn,r*.73,.024,y+r*.35,brass)}
+seal(0,.31,cairn,vec(0,.64,.46));spark(cairn,1.57,1.3)
+rock(stone,.35,.12);seal(0,.32,stone,vec(0,.263,0)).rotation.x=-pi/2;spark(stone,.3,1.2)
+const loose=target(stone,.23,'Take the engraved stone',()=>read&&!carry&&!done[0],()=>{stone.visible=false;carry=true;sound('s2');say('The broken cairn is waiting for its crown.')})
+const mound=target(cairn,.89,()=>carry?'Place the engraved stone':'Examine the cairn',()=>read&&!done[0],()=>{if(!carry){say('One stone is missing. A glint in the snow beyond the eastern rocks…');guide=clock+10;return}
+ stone.position.copy(cairn.position);stone.position.y+=1.36;stone.visible=true;solve(0)})
+const mandala=group(11,19.6)
+for(let j=0;j<12;j++){let q=j*TAU/12,u=make(new T.TorusGeometry(.77,.017,5,40),gold,vec(.8*sin(q),.16,.8*cos(q)),mandala);u.rotation.x=pi/2}
+mandala.visible=false
+const belfry=group(-53.6,13),bell=new T.Group();belfry.add(bell);bell.position.y=2.65
+link(vec(-56,height(-56,12)+2.4,12),belfry.position.clone().add(vec(0,2.9,0)),.088,wooden)
+cyl(bell,.025,.42,.08,brass);cyl(bell,.48,.72,-.45,brass,.255)
+for(let y of [-.14,-.61,-.79])cyl(bell,.32-y*.27,.05,y,blue)
+oval(bell,.12,.16,.12,vec(0,-.91,0),brass);seal(1,.34,bell,vec(0,-.47,.4));spark(belfry,2.05,1.5)
+for(let [i,[u,v]] of [[-52,16],[-57,15],[-51,10]].entries()){
+ let o=group(u,v);cyl(o,.077,.84,.34,wooden);cyl(o,.102,.13,.68,scarlet);cyl(o,.1,.14,.83,brass,.02);spark(o,.83,.85)
+ let rib=link(o.position.clone().add(vec(0,.68,0)),belfry.position.clone().add(vec(0,1.98,0)),.036,scarlet);ribbons.push(rib)
+ stakes.push(target(o,.7,'Untie the red ribbon',()=>read&&!bindings[i],()=>{bindings[i]=true;rib.visible=false;o.children.at(-1).visible=false;sound('s3',1.4);if(bindings.every(Boolean))solve(1);else say(bindings.filter(Boolean).length+' of 3 ribbons released',2)}))
+}
+const lotus=group(-48,-39)
+cyl(lotus,.67,.72,.27,blue,.53);cyl(lotus,.61,.09,.66,brass)
+for(let i=0;i<16;i++){let u=i*2.4,m=oval(lotus,.113,.31,.099,vec(.17*sin(u),.95,.17*cos(u)),lit(i%2?0xffbde5:0xfff2c1));m.rotation.order='YXZ';m.rotation.y=u;buds.push(m)}
+const glaze=make(new T.IcosahedronGeometry(.61,1),new T.MeshPhysicalMaterial({color:0x7ae2ff,transparent:true,opacity:.67,roughness:.18,flatShading:true}),vec(0,1,0),lotus)
+spark(lotus,1,2.3,0x8aeaff)
+const mirrorsAt=[[-53,-35],[-47,-32],[-43,-37]]
+let ray=lit(0xffeea4)
+for(let [i,[u,v]] of mirrorsAt.entries()){
+ let o=group(u,v);cyl(o,.39,1.22,.53,blue,.2);cyl(o,.27,.1,1.16,brass)
+ let disc=new T.Group();o.add(disc);disc.position.y=1.62
+ make(new T.TorusGeometry(.46,.052,8,36),brass,vec(),disc)
+ make(new T.CircleGeometry(.445,36),new T.MeshStandardMaterial({color:0xa0d9e2,side:T.DoubleSide,metalness:.3,roughness:.22}),vec(),disc)
+ link(vec(0,0,0),vec(0,0,.54),.026,gold,disc);spark(disc,0,.8)
+ let t=target(o,1.58,'Turn the bronze mirror',()=>read&&!done[2],()=>{angles[i]=(angles[i]+1)%4;sound('bell',1.51,.24);reflect()})
+ mirrors.push({...t,disc})
+}
+let source=mirrors[0].p.clone().add(vec(14,16,-19))
+function reflect(){
+ beams.forEach(m=>{scene.remove(m);m.geometry.dispose()});beams.length=0
+ let active=true
+ function shine(a,b){beams.push(link(a,b,.022,ray),link(a,b,.079,new T.MeshBasicMaterial({color:0xffbb4a,transparent:true,opacity:.16,depthWrite:false})))}
+ shine(source,mirrors[0].p)
+ mirrors.forEach(({disc,p},i)=>{
+ let end=i===2?lotus.position.clone().add(vec(0,1,0)):mirrors[i+1].p
+ let v=end.clone().sub(p).applyAxisAngle(vec(0,1,0),angles[i]*pi/2)
+ disc.rotation.y=Math.atan2(v.x,v.z)
+ if(active)shine(p,angles[i]?p.clone().add(v.normalize().multiplyScalar(3.6)):end)
+ active=active&&!angles[i]
+ })
+ if(active&&!done[2])solve(2)
+}
+reflect()
+const pilgrim=group(0,0)
+cyl(pilgrim,.41,1.64,.81,0x520b18,.205);oval(pilgrim,.325,.3,.245,vec(0,1.48,0),0x640b20);oval(pilgrim,.197,.274,.22,vec(0,1.79,0),0x320b13);oval(pilgrim,.132,.195,.12,vec(0,1.78,.13),0x100e15);pilgrim.visible=false
+const tracks=new T.Group();scene.add(tracks);tracks.visible=false
+for(let j=0;j<27;j++){
+ let u=X-1.8+sin(j*.37)*.26+(j%2)*.21,v=Z+1.8+j*.65
+ oval(tracks,.058,.018,.128,vec(u,height(u,v)+.021,v),0x52657c)
+ for(let k=0;k<5;k++){let a=u+.049-.024*k,b=v-.143+.008*k;oval(tracks,.013,.013,.021,vec(a,height(a,b)+.023,b),0x61748d)}
+}
+const ash=new T.BufferGeometry(),coords=[]
+for(let i=0;i<950;i++)coords.push((Math.random()-.5)*20,Math.random()*13-3,(Math.random()-.5)*20)
+ash.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+let drift=new T.Points(ash,new T.PointsMaterial({map:flare,size:.18,transparent:true,depthWrite:false,color:0xffdd88,blending:T.AdditiveBlending}));scene.add(drift);drift.visible=false
+function solve(i){
+ done[i]=true;gong([.62,1.22,.91][i]);say(['The earth remembers.','The wind remembers.','The light remembers.'][i])
+ if(i===0)mandala.visible=true
+ if(i===1)quiet=clock+5
+ drift.position.copy([cairn,belfry,lotus][i].position);drift.visible=true;notice=clock+6
+ if(complete()){
+ change=clock;tracks.visible=true;windowLights.visible=false;windowGlints.visible=false
+ let u=x+sin(yaw)*16,v=z+cos(yaw)*16
+ pilgrim.position.set(u,height(u,v),v);pilgrim.visible=true
+ }
+}
+const names=['Earth','Wind','Light','The eye']
+for(let i=0;i<4;i++){
+ let o=new T.Group();scene.add(o);o.position.set(X,H+2.127+i*.9,Z)
+ let m=seal(i,.245,o,vec(0,.105,.222));wheelMarks.push(o)
+}
+const ritual=target({position:vec(X,H,Z)},2.4,'Examine the four wheels',()=>complete(),()=>{
+ mode='ritual';selected=null;until=0;x=X;z=Z+4.04;yaw=0;pitch=Math.atan2(H+3.44-height(x,z)-1.67,4.04);chosen=spins.findIndex(Boolean);guide=0;until=0
+},5.6)
+function turn(){
+ if(!spins[chosen])return
+ spins[chosen]=(spins[chosen]+1)%4
+ if(spins[chosen])sound('s1',.71,.43)
+ else{gong(.63+chosen*.153);chosen=spins.findIndex(Boolean)
+ if(chosen<0){mode='end';finalTime=clock;hint.textContent='';pilgrim.visible=false;drift.visible=true;drift.position.set(X,H,Z);quiet=Infinity}}
+}
+function manuscript(){
+ mode='book';guide=until=0
+ panel.innerHTML='<div class="page"><div class="label">I &nbsp; ✦ &nbsp; The forgotten scripture</div><h2>Three awakenings</h2>'+
+ ['Where the body rests, awaken the earth.|Crown the cairn by the rocks near your first footprints.',
+ 'Where the breath wanders, awaken the wind.|Free the silent bell beneath the western tree.',
+ 'Where the mind dreams, awaken the light.|Lead the sun through three mirrors to the frozen lotus.'].map((s,i)=>'<section>'+glyph(i)+'<div><em>'+s.split('|')[0]+'</em><br><small>'+(done[i]?'Awakened':s.split('|')[1])+'</small></div></section>').join('')+
+ '<p>Return to the lamp. Turn each sign to face the valley.</p><div class="label">'+key('E','A')+' &nbsp; Fold scripture &nbsp; · &nbsp; '+key('Q','Y')+' &nbsp; Seek a clue</div></div>'
+}
+function key(k,b){return pad?b:k}
+function title(end=false){
+ ui.style.opacity=1;ui.innerHTML='<small>'+(end?'Chapter I &nbsp; ✦ &nbsp; Complete':'Chapter I &nbsp; ✦ &nbsp; The Sound of Silence')+'</small>INNER SANCTUM<div class="controls">'+(end?'Press Enter or A to begin again':'Click to enter &nbsp; · &nbsp; Press A on Xbox')+'<br><span style="font-size:.86em">WASD / Left stick &nbsp; Walk &nbsp; · &nbsp; Mouse / Right stick &nbsp; Look &nbsp; · &nbsp; Shift / RT &nbsp; Run<br>E / A &nbsp; Interact &nbsp; · &nbsp; Q / Y &nbsp; Seek &nbsp; · &nbsp; Tab / X &nbsp; Scripture &nbsp; · &nbsp; Esc / Menu &nbsp; Pause</span></div>'
+}
+function pause(){
+ if(mode==='title'||mode==='credits')return
+ if(mode==='pause'){mode=before;panel.innerHTML='';if(mode==='book')manuscript();syncAudio();return}
+ before=mode;mode='pause';keys={};valley?.ac.suspend()
+ panel.innerHTML='<div>INNER &nbsp; SANCTUM<div class="controls">The valley is still<br><br>WASD / Left stick · Walk &nbsp; &nbsp; Mouse / Right stick · Look<br>Shift / RT · Sprint &nbsp; &nbsp; E / A · Interact<br>Q / Y · Seek a clue &nbsp; &nbsp; Tab / X · Scripture<br>M / View · Sound &nbsp; &nbsp; Esc / Menu · Pause<br><br>Click or press A to resume</div></div>'
+}
+function next(){
+ if(!read)return book
+ if(complete())return ritual
+ let list=[]
+ if(!done[0])list.push(carry?mound:loose)
+ if(!done[1])list.push(...stakes.filter(t=>t.active()))
+ if(!done[2])list.push(mirrors[angles.findIndex(Boolean)])
+ return list.sort((a,b)=>a.p.distanceTo(cam.position)-b.p.distanceTo(cam.position))[0]
+}
+function input(k){
+ if(k==='mute'){silent=!silent;syncAudio();say(silent?'Sound off':'Sound on',1.6);return}
+ if(mode==='title'||mode==='credits'){
+ if(k!=='use')return
+ if(mode==='credits'){location.reload();return}
+ enableSound();mode='wake';entered=clock;ui.style.opacity=0;return}
+ if(k==='pause'||mode==='pause'){if(k==='pause'||k==='use'||k==='back')pause();return}
+ if(mode==='book'&&['up','down'].includes(k))return
+ if(mode==='book'){panel.innerHTML='';mode='play';if(k!=='seek'){say('Three wheels have gone dark.   '+key('Q','Y')+'  ·  Seek a clue');return}}
+ if(mode==='ritual'){
+ if(k==='back'){mode='play';pitch=.05}
+ else if(k==='use')turn()
+ else if(k==='up'||k==='down'){do{chosen=(chosen+(k==='up'?1:3))%4}while(!spins[chosen])}
+ return}
+ if(mode!=='play')return
+ if(k==='use'&&selected?.active()){selected.fn();selected=null;guide=0}
+ if(k==='read'&&read)manuscript()
+ if(k==='seek')guide=clock+12
+}
+function poll(dt){
+ let g;try{g=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected&&p.mapping==='standard')}catch{}
+ if(!g){if(connected&&pad&&mode!=='pause')pause();connected=false;prev=[];runner=false;return [0,0]}
+ connected=true
+ let b=g.buttons.map(v=>v.pressed),axis=i=>{let v=g.axes[i]||0;return Math.sign(v)*max(0,(abs(v)-.16)/.84)}
+ let u=axis(0),v=-axis(1),h=axis(2),j=axis(3)
+ if(u||v||h||j||b.some(Boolean))pad=true
+ for(let [i,k] of [[0,'use'],[1,'back'],[2,'read'],[3,'seek'],[8,'mute'],[9,'pause'],[12,'up'],[13,'down']])if(b[i]&&!prev[i])input(k)
+ prev=b;runner=(g.buttons[7]?.value||0)>.25||b[10]
+ if(mode==='play'||mode==='end'){yaw-=h*abs(h)*dt*2.57;pitch=clamp(pitch-j*abs(j)*dt*1.83,-1.53,1.53)}
+ return [u,v]
+}
+c.onmousedown=()=>{pad=false;drag=true;if(mode==='title'||mode==='pause'||mode==='credits')input('use');enableSound();try{c.requestPointerLock()?.catch(()=>{})}catch{}}
 onmouseup=()=>drag=false
-onmousemove=e=>{if(document.pointerLockElement||drag){yaw-=e.movementX*.002;pitch=clamp(pitch-e.movementY*.002,-1.54,1.54)}}
-onkeydown=e=>{if(/^Key[WASD]$/.test(e.code))enableSound();keys[e.code]=1;ui.style.opacity=0};onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};drag=false}
-document.onpointerlockchange=()=>{if(!document.pointerLockElement){keys={};ui.style.opacity=1}}
-let last=performance.now(),bob=0
-function frame(now){
-let dt=min(.1,(now-last)*.001);last=now;time.value=now*.001
-let a=(keys.KeyD||0)-(keys.KeyA||0),b=(keys.KeyW||0)-(keys.KeyS||0),step=dt*(keys.ShiftLeft||keys.ShiftRight?6.4:2.35)/max(1,Math.hypot(a,b))
-const oldX=x,oldZ=z; x+=step*(a*cos(yaw)-b*sin(yaw));z-=step*(a*sin(yaw)+b*cos(yaw))
+onmousemove=e=>{if((document.pointerLockElement||drag)&&(mode==='play'||mode==='end')){pad=false;yaw-=e.movementX*.002;pitch=clamp(pitch-e.movementY*.002,-1.53,1.53)}}
+onkeydown=e=>{if(e.code==='Tab')e.preventDefault();if(e.repeat)return;pad=false;keys[e.code]=1;enableSound()
+ let k={KeyE:'use',Enter:'use',KeyQ:'seek',Tab:'read',KeyM:'mute',ArrowUp:'up',ArrowDown:'down',KeyW:'up',KeyS:'down',Escape:mode==='book'||mode==='ritual'?'back':'pause',Backspace:'back'}[e.code]
+ if(k)input(k)}
+onkeyup=e=>keys[e.code]=0
+onblur=()=>{keys={};if(mode!=='pause')pause()}
+document.onpointerlockchange=()=>{if(!document.pointerLockElement&&mode==='play'&&!pad)pause()}
+function focus(){
+ let dir=cam.getWorldDirection(vec()),best=Infinity
+ selected=null
+ for(let t of targets){
+ if(!t.active())continue
+ let delta=t.p.clone().sub(cam.position),d=delta.length(),angle=1-dir.dot(delta.normalize())
+ if(d<t.range&&angle<min(.68,.065+.22/d)&&angle+.012*d<best){selected=t;best=angle+.012*d}
+ }
+ aim.classList.toggle('ready',!!selected)
+ if(selected)action.textContent=key('E','A')+'   ·   '+(typeof selected.name==='function'?selected.name():selected.name)
+ let near=dist(X,Z)<10
+ if(!read&&near&&!selected)hint.textContent='Look down beside the lamp   ·   '+key('Q','Y')+'  Seek'
+ if(read&&!complete()){
+ if(dist(11,19)<13&&!done[0])hint.textContent=carry?'Return the stone to the cairn':'Find the engraved stone near the rocks'
+ if(dist(-54,13)<10&&!done[1])hint.textContent='Follow each ribbon to its stake   ·   '+bindings.filter(Boolean).length+' / 3'
+ if(dist(-48,-36)<13&&!done[2])hint.textContent='Turn the mirrors to carry sunlight from one disc to the next, then to the lotus'
+ }
+ if(complete()&&near)hint.textContent='Look up at the four wheels'
+ if(guide>clock){
+ let t=next(),u=t.p.x-x,v=t.p.z-z,d=Math.hypot(u,v),diff=Math.atan2(u,-v)+yaw
+ let arrow=['↑','↗','→','↘','↓','↙','←','↖'][((Math.round(diff*4/pi)%8)+8)%8]
+ let name=t===book?'Scripture box':t===loose?'Engraved stone':t===mound?'Cairn':t===ritual?'Prayer wheels':stakes.includes(t)?'Ribbon stake':'Sunlit mirror'
+ bearing.textContent=(d<2?'Look '+(t.p.y<cam.position.y?'down':'up'):arrow+'   '+Math.round(d)+' m')+'   ·   '+name
+ }
+}
+
+function update(dt){
+ let [u,v]=poll(dt)
+ if(mode==='pause')return
+ clock+=dt
+ let ending=mode==='end',f=ending?clock-finalTime:0,age=change<0?-1:clock-change
+ if(mode==='play'&&age<0&&read&&floor(clock/7)!==floor((clock-dt)/7)&&dist(X,Z)<14)sound('bell',1.79,.27)
+ let awake=mode==='wake',elapsed=clock-entered
+ let moving=mode==='play'||ending,walk=moving&&!ending
+ let a=walk?u+(keys.KeyD||0)-(keys.KeyA||0):0,b=walk?v+(keys.KeyW||0)-(keys.KeyS||0):0,run=runner||keys.ShiftLeft||keys.ShiftRight,step=dt*(run?6.4:2.35)/max(1,Math.hypot(a,b))
+ const oldX=x,oldZ=z; x+=step*(a*cos(yaw)-b*sin(yaw));z-=step*(a*sin(yaw)+b*cos(yaw))
 let radius=Math.hypot(x,z);if(radius>150){x*=150/radius;z*=150/radius}
 let dx=x-shrine.X,dz=z-shrine.Z;x=shrine.X+dx;z=shrine.Z+dz
 if(abs(dx)<.91&&abs(dz)<.91){if(abs(dx)>abs(dz))x=shrine.X+Math.sign(dx||1)*.91;else z=shrine.Z+Math.sign(dz||1)*.91}
@@ -1238,10 +1497,86 @@ for(let [cx,cz,r,w,a] of outcrops){
  let dx=x-cx,dz=z-cz,cs=cos(a),sn=sin(a),u=(dx*cs+dz*sn)/(r+.13),v=(dz*cs-dx*sn)/(w+.13),d=Math.hypot(u,v)
  if(d<1&&d>.0001){x=cx+dx/d;z=cz+dz/d}
 }
-const moved=Math.hypot(x-oldX,z-oldZ),sprinting=!!(keys.ShiftLeft||keys.ShiftRight)&&moved>.0001
- if(valley)valley.tick(valley.ac.currentTime,moved,sprinting)
- bob+=moved*3.14159265/(sprinting?1.89:1.22)
-cam.position.set(x,height(x,z)+1.67+.024*sin(bob),z);cam.rotation.set(pitch,yaw,0,'YXZ');
-draw();requestAnimationFrame(frame)}
+
+ const moved=Math.hypot(x-oldX,z-oldZ),sprinting=!!run&&moved>.0001
+ if(valley){
+ let volume=clock<quiet||silent||document.hidden?0:age>=0?.2:dist(X,Z)<12?.47:.86
+ valley.bus.gain.setTargetAtTime(volume,valley.ac.currentTime,.32)
+ valley.tick(valley.ac.currentTime,moved,sprinting)
+ }
+ bob+=moved*pi/(sprinting?1.89:1.22)
+ if(awake){
+ let t=clamp((elapsed-1.8)/5,0,1);pitch=-1.21+1.39*t*t*(3-2*t)
+ if(floor(elapsed)!=floor(elapsed-dt)&&elapsed<5)heart()
+ if(elapsed>=5&&elapsed-dt<5){say('“You have been here before.”',4);sound('breath',.83,.35)}
+ if(elapsed>7.4)mode='play'
+ }
+ cam.position.set(x,height(x,z)+1.67+.024*sin(bob),z);cam.rotation.set(pitch,yaw,0,'YXZ')
+ let cross=(t,n)=>t>=n&&t-dt<n
+ if(age>=0){
+ if(cross(age,5.3)){gong(.46);sound('bell',.477,.4);say('Behind you, a second set of footsteps.',4.5);for(let j=0;j<5;j++)sound('s'+j,.8,.57,j*.77,.42-j*.17)}
+ if(cross(age,11))say('The light calls you back to the prayer wheels.',5)
+ let d=pilgrim.position.clone().sub(cam.position),look=d.clone().normalize().dot(cam.getWorldDirection(vec()))
+ if(look>.88)seen=true
+ if(d.length()<5||seen&&look<.51||age>40)pilgrim.visible=false
+ pilgrim.lookAt(x,pilgrim.position.y,z)
+ }
+ mood.value=clamp(age/8,0,1)*(1-clamp(f/7,0,1))
+ reveal.value=clamp((f-3)/12,0,1)
+ ascend.value=reveal.value;time.value+=dt*(1+mood.value*.89)
+ if(!ending)sway.value+=dt
+ snowClock.value+=dt*(ending?(f<4?0:-2.3):1)
+ if(ending){
+ if(cross(f,3)){windowLights.visible=windowGlints.visible=true;gong(.85);say('The snow hangs still.',3)}
+ if(cross(f,7))for(let j=0;j<4;j++)sound('s'+j,.84,.4+j*.08,j*.85,-.37)
+ if(cross(f,11)){say('“How many times must you return before you remember?”',6);sound('breath',.76,.45)}
+ if(cross(f,17))gong(.63)
+ if(cross(f,20))heart()
+ if(f>22){mode='credits';title(true);document.exitPointerLock?.()}
+ }
+ veil.style.background=awake?'rgba(0,4,9,'+clamp(1.3-elapsed*.34,0,1)+')':ending&&f<19?'rgba(255,255,255,'+clamp((f-13)/5,0,1)+')':ending||mode==='credits'?'#040912':'transparent'
+ if(mode==='credits'){veil.style.background='transparent';c.style.opacity=0;document.body.style.background='#040912'}
+ aim.style.display=mode==='play'?'':'none'
+ action.style.cssText='';action.textContent=bearing.textContent=hint.textContent=''
+ if(clock>until||mode==='book')line.textContent=''
+ if(mode==='play'){
+ focus()
+ if(!read&&elapsed>10&&elapsed<21&&!hint.textContent)hint.textContent='Follow the amber light     ·     '+key('Q','Y')+'  Seek a clue'
+ if(read&&elapsed>20&&clock%44<6&&!hint.textContent)hint.textContent=key('Tab','X')+'  Scripture     ·     '+key('Q','Y')+'  Seek'
+ }
+ if(mode==='ritual'){
+ cam.updateMatrixWorld()
+ let spot=wheelMarks[chosen].position.clone().project(cam)
+ action.style.cssText='left:calc(50% + 34px);transform:translateY(-50%);top:'+clamp((1-spot.y)*50,17,82)+'%;'
+ line.textContent=''
+ action.textContent='‹   '+names[chosen]+'    ·    '+key('E','A')+'  Turn'
+ hint.textContent=key('W / S','D-pad ↑ ↓')+'  Select wheel     ·     '+key('Esc','B')+'  Step back'
+ bearing.textContent='Face each seal towards you   ·   '+spins.filter(t=>!t).length+' / 4'
+ }
+ for(let i=0;i<4;i++){
+ bands.value.setComponent(i,!read||i===3||done[i]?1:0.09)
+ let goal=complete()?spins[i]*pi/2:0
+ let angle=roll.value.getComponent(i);angle+=Math.atan2(sin(goal-angle),cos(goal-angle))*min(1,dt*8)
+ roll.value.setComponent(i,angle)
+ let o=wheelMarks[i];o.visible=complete();o.rotation.y=angle
+ o.children[0].scale.setScalar(mode==='ritual'&&i===chosen?1.34:1)
+ }
+ if(done[1])bell.rotation.z=.31*sin(clock*2.62)
+ if(done[2]){glaze.scale.multiplyScalar(exp(-dt*1.35));buds.forEach((p,i)=>p.rotation.x+=((i%2?.86:1.32)-p.rotation.x)*dt*2)}
+ for(let m of lights)m.material.opacity=.82+.15*sin(clock*2.1+m.id)
+ glow.scale.setScalar(1.6+.39*sin(clock*2))
+ if(complete()){shrine.mesh.material.uniforms.bulb.value.y=H+5.5;U.lampTint.value.setRGB(1,.66,.28).multiplyScalar(ending?1.6:1.14+.35*sin(clock*2.6))}
+ drift.visible=ending||notice>clock
+ if(drift.visible){drift.position.y+=dt*.88;drift.rotation.y+=dt*.16;drift.material.size=ending?.31:.115}
+}
+title()
+function frame(now){
+ let dt=clamp((now-last)/1000,0,.1);last=now;update(dt)
+ if(mode!=='pause'&&mode!=='credits')draw()
+ requestAnimationFrame(frame)
+}
 frame(last)
+return {update,input,targets,get state(){return [mode,read,...done,carry,chosen,...spins]},get camera(){return [x,z,yaw,pitch]}}
+})()
+
 </script>
