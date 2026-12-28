@@ -125,8 +125,8 @@ footer{justify-content:space-between}
 
 @media(max-width:1120px){#placeinfo{display:none}
 }
-#tabs #centre svg{display:block}
-#tabs #centre{padding:6px}
+#tabs #center svg{display:block}
+#tabs #center{padding:6px}
 #tabs #stop svg{width:12px}
 #tabs{flex-wrap:wrap}
 #objective{pointer-events:none}

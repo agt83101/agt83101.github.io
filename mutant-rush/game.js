@@ -348,7 +348,7 @@ function createCombatAudio(ctx2, destination = ctx2.destination) {
 function burst(effect2, a) {
   const scale = a.t === "goliath" ? 2.3 : a.t === "big" ? 1.5 : a.t === "dash" ? 0.9 : 1;
   const pieces = [], r = Math.random;
-  const colours2 = ["#701127", "#980e25", "#ae1725", "#cf2330", "#ec3931"];
+  const colors2 = ["#701127", "#980e25", "#ae1725", "#cf2330", "#ec3931"];
   const skin = { rot: "#9eb94a", big: "#d77740", goliath: "#75aa50", dash: "#d4962b", spit: "#bbca43" }[a.t];
   for (let i = 0; i < Math.round(46 * scale); i++) {
     const angle = i * 2.39996 + r() * 0.8, chunk = i % 6 === 0;
@@ -362,7 +362,7 @@ function burst(effect2, a) {
       chunk,
       angle,
       spin: 6 * r() - 3,
-      colour: colours2[i % 5],
+      color: colors2[i % 5],
       tip: i % 18 === 0 ? skin : i % 12 === 0 ? "#ffba94" : "#f04b42"
     });
   }
@@ -410,14 +410,14 @@ function drawBurst(c, z, time, V2, w, h, ground2) {
       c.lineTo(0.6, 1);
       c.lineTo(-0.75, 0.66);
       c.fill();
-      c.fillStyle = p.colour;
+      c.fillStyle = p.color;
       c.fillRect(-0.75, -0.51, 1.42, 0.84);
       c.fillStyle = p.tip;
       c.fillRect(-0.54, -0.72, 0.86, 0.47);
       c.restore();
     } else {
       const tilt = ground2 ? p.angle : Math.atan2(0.69 * p.dy + 0.72 * z.scale - 4 * p.lift * (1 - 2 * t), p.dx);
-      c.fillStyle = p.colour;
+      c.fillStyle = p.color;
       c.beginPath();
       c.ellipse(X, Y, size * (ground2 ? 1.45 : 2.2), size * (ground2 ? 0.63 : 0.78), tilt, 0, Math.PI * 2);
       c.fill();
@@ -427,16 +427,16 @@ function drawBurst(c, z, time, V2, w, h, ground2) {
 }
 
 // party.js
-var colours = ["#ff386f", "#ffbc19", "#2bd6ff", "#a678ff", "#35ed96", "#ff7231", "#ff66dd"];
+var colors = ["#ff386f", "#ffbc19", "#2bd6ff", "#a678ff", "#35ed96", "#ff7231", "#ff66dd"];
 var tau = 2 * Math.PI;
 function celebrate(effect2, a) {
   const big = a.t === "big" || a.t === "goliath", count = big ? 7 : 4;
-  const start2 = Math.floor(Math.random() * colours.length);
+  const start2 = Math.floor(Math.random() * colors.length);
   for (let i = 0; i < count; ++i) {
     const side = (i + 0.5) / count * 2 - 1;
     effect2("balloon", a, 1.55 + Math.random() * 0.65, {
       height: big ? 1.1 : 0.7,
-      color: colours[(start2 + i) % colours.length],
+      color: colors[(start2 + i) % colors.length],
       dx: side * (big ? 4.4 : 3.4),
       rise: 2.9 + Math.random() * 2.1 - Math.abs(side) * 0.85,
       phase: Math.random() * tau,
@@ -448,7 +448,7 @@ function celebrate(effect2, a) {
     const angle = tau * (i + Math.random()) / pieces, speed2 = 1.6 + Math.random() * 2.8;
     effect2("confetti", a, 0.8 + Math.random() * 0.68, {
       height: 0.8,
-      color: colours[(start2 + i) % colours.length],
+      color: colors[(start2 + i) % colors.length],
       dx: Math.cos(angle) * speed2,
       dy: Math.sin(angle) * speed2 * 0.55 - 1.34,
       phase: Math.random() * tau,
@@ -523,8 +523,8 @@ var tunnels = [
   [5, 3, [21, -46], [24, -41]],
   [2, 6, [23, -14], [25, -17]]
 ].map(([a, b, ...via]) => {
-  const center = (i) => chambers[i].slice(1, 3);
-  let pts = [center(a), ...via, center(b)];
+  const center2 = (i) => chambers[i].slice(1, 3);
+  let pts = [center2(a), ...via, center2(b)];
   for (let k = 0; k < 2; k++) {
     const next = [pts[0]];
     for (let i = 1; i < pts.length; i++) for (const t of [0.25, 0.75]) next.push(pts[i].map((x, j) => x * t + pts[i - 1][j] * (1 - t)));
@@ -684,7 +684,7 @@ var WIDTH = 2 * MID + 1;
 var CELLS = WIDTH * WIDTH;
 var steps = [1, -1, WIDTH, -WIDTH, WIDTH - 1, 1 - WIDTH, WIDTH + 1, -WIDTH - 1];
 var blocked = (a, type, goal) => a && a !== goal && (a.prop || !type && (a.t !== "gate" || a.plan));
-var prepTime = (wave) => wave === 0 ? 600 : 240;
+var rules = Object.freeze({ daySeconds: 600, wood: 240, scrap: 600, rackScrap: 1200 });
 var axeGap = 2 * 0.3048;
 var closeEnough = (a, b) => dist(a, b) <= a.r + b.r + axeGap + 1e-8;
 var guns = [[7, 27, 0.43], [8, 30, 0.2], [9, 25, 0.1], [6, 81, 0.27]];
@@ -725,8 +725,8 @@ var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 var metalCost = (t) => t === "wall" || t === "spike" ? Math.round(defs[t][1] / 10) : 0;
 var tiers = [
   [],
-  ["cargo", "plating", "vest", "ak", "steel", "eco", "bear"],
-  ["mg", "lens"],
+  ["cargo", "plating", "vest"],
+  ["ak", "steel", "eco", "bear", "mg", "lens"],
   ["barbs", "mini"],
   ["volt"]
 ];
@@ -734,10 +734,10 @@ var tech = {
   bear: ["Large Bear Trap", 90, "Refits spikes. Snaps for 85 damage, holds one enemy for 2.2s and resets in 3s. Required for mines."],
   ak: ["AK-47", 105, "Rapid fire \u2022 8 tiles."],
   mini: ["Minigun", 180, "Requires AK-47. Heavy fire \u2022 9 tiles."],
-  vest: ["Body armour", 75, "Raises driver health by 160."],
-  plating: ["Truck armour", 135, "Adds 650 hull points."],
+  vest: ["Body Armor", 75, "Raises driver health by 160."],
+  plating: ["Truck Armor", 135, "Adds 650 hull points."],
   lens: ["Floodlights", 65, "Tower sight and lighting extend from 11 to 16."],
-  cargo: ["Cargo racks", 85, "Store 1,200 scrap."],
+  cargo: ["Cargo Racks", 85, `Raise scrap capacity from ${rules.scrap} to ${rules.rackScrap.toLocaleString("en-US")} to keep more of each 50% salvage refund.`],
   eco: ["Fuel efficiency", 60, "Double boost duration. Normal driving is unlimited."],
   mg: ["MG turret", 145, "Refit all rifle turrets with twin barrels \u2022 12 damage at 4.8 shots per second."],
   steel: ["Steel walls", 50, "Reinforce every wood barrier to 790 HP."],
@@ -757,14 +757,14 @@ var Game = class {
       wave,
       random,
       fronts: [],
-      wood: last?.wood ?? 80,
+      wood: Math.min(rules.wood, last?.wood ?? 80),
       repairCredit: last?.repairCredit ?? 0,
       round: 0,
       rest: 0,
       kits: last?.kits || 0,
       orders: [],
       time: 0,
-      left: prepTime(wave),
+      left: rules.daySeconds,
       day: true,
       n: 0,
       rev: 0,
@@ -906,6 +906,8 @@ var Game = class {
       const wreck = supplies.filter((z) => z.t && z.site === "car" && !this.o.some((u) => u.cache === z)).sort((a, b) => dist(a, { x: 35, y: 52 }) - dist(b, { x: 35, y: 52 }))[0];
       wreck.part = "Car";
     }
+    if (this.jam) for (const x of [-14, 14]) for (const y of [-3.5, 0, 3.5])
+      this.prop("cliff", x, -28 + y, 2.14);
     for (let i = 0; i < 520; i++) {
       const x = this.rand() * 234 - 117, y = this.rand() * 234 - 117;
       if (Math.max(Math.abs(x), Math.abs(y)) > 99 && room({ x, y }, 1, 2)) this.prop("pine", x, y, 1);
@@ -1037,12 +1039,12 @@ var Game = class {
     return true;
   }
   get woodCap() {
-    return this.wave === 0 ? 240 : Infinity;
+    return rules.wood;
   }
   get supplyLimits() {
     return { scrap: this.cap, wood: this.woodCap };
   }
-  // Record each full load independently. Spending it on defences never resets a milestone.
+  // Record each full load independently. Spending it on defenses never resets a milestone.
   recordSupplies() {
     if (!this.prep || this.prep.full.size === 2) return;
     for (const [key, max] of Object.entries(this.supplyLimits))
@@ -1059,7 +1061,7 @@ var Game = class {
     return 0;
   }
   get cap() {
-    return this.tech.cargo ? 1200 : 600;
+    return this.tech.cargo ? rules.rackScrap : rules.scrap;
   }
   get actor() {
     return this.driving ? this.hq : this.hero;
@@ -1373,7 +1375,7 @@ var Game = class {
     const site = p.res ? p : this.o.find((a) => a.res && dist(a, p) < 1.5);
     const reach = kind === "attack" ? this.attackReach(target, unit) : site && kind === "move" && (this.driving || site.site === "car") ? this.driving ? site.site === "forest" ? 8.5 : 5 : 2.22 : kind === "board" || kind === "return" ? 3.25 : kind === "chop" ? target.r + 1.05 : kind === "repair" ? target.r + 1.4 : 0;
     const path = route(this, start2, goal, reach, unit);
-    if (!path) return this.driving && this.exit ? "Route blocked \u2022 Select a defence and press DEL to open a gap" : "No clear route";
+    if (!path) return this.driving && this.exit ? "Route blocked \u2022 Select a defense and press DEL to open a gap" : "No clear route";
     return { path, goal, kind, target, reach };
   }
   get firearm() {
@@ -2323,12 +2325,12 @@ var Vector2 = class _Vector2 {
     this.y = attribute.getY(index);
     return this;
   }
-  rotateAround(center, angle) {
+  rotateAround(center2, angle) {
     const c = Math.cos(angle), s = Math.sin(angle);
-    const x = this.x - center.x;
-    const y = this.y - center.y;
-    this.x = x * c - y * s + center.x;
-    this.y = x * s + y * c + center.y;
+    const x = this.x - center2.x;
+    const y = this.y - center2.y;
+    this.x = x * c - y * s + center2.x;
+    this.y = x * s + y * c + center2.y;
     return this;
   }
   random() {
@@ -3908,10 +3910,10 @@ var Box3 = class {
     }
     return this;
   }
-  setFromCenterAndSize(center, size) {
+  setFromCenterAndSize(center2, size) {
     const halfSize = _vector$b.copy(size).multiplyScalar(0.5);
-    this.min.copy(center).sub(halfSize);
-    this.max.copy(center).add(halfSize);
+    this.min.copy(center2).sub(halfSize);
+    this.max.copy(center2).add(halfSize);
     return this;
   }
   setFromObject(object, precise = false) {
@@ -4176,26 +4178,26 @@ var _box$3 = /* @__PURE__ */ new Box3();
 var _v1$6 = /* @__PURE__ */ new Vector3();
 var _v2$3 = /* @__PURE__ */ new Vector3();
 var Sphere = class {
-  constructor(center = new Vector3(), radius = -1) {
+  constructor(center2 = new Vector3(), radius = -1) {
     this.isSphere = true;
-    this.center = center;
+    this.center = center2;
     this.radius = radius;
   }
-  set(center, radius) {
-    this.center.copy(center);
+  set(center2, radius) {
+    this.center.copy(center2);
     this.radius = radius;
     return this;
   }
   setFromPoints(points, optionalCenter) {
-    const center = this.center;
+    const center2 = this.center;
     if (optionalCenter !== void 0) {
-      center.copy(optionalCenter);
+      center2.copy(optionalCenter);
     } else {
-      _box$3.setFromPoints(points).getCenter(center);
+      _box$3.setFromPoints(points).getCenter(center2);
     }
     let maxRadiusSq = 0;
     for (let i = 0, il = points.length; i < il; i++) {
-      maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(points[i]));
+      maxRadiusSq = Math.max(maxRadiusSq, center2.distanceToSquared(points[i]));
     }
     this.radius = Math.sqrt(maxRadiusSq);
     return this;
@@ -6751,7 +6753,7 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
       return;
     }
     if (position) {
-      const center = this.boundingSphere.center;
+      const center2 = this.boundingSphere.center;
       _box$2.setFromBufferAttribute(position);
       if (morphAttributesPosition) {
         for (let i = 0, il = morphAttributesPosition.length; i < il; i++) {
@@ -6768,11 +6770,11 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
           }
         }
       }
-      _box$2.getCenter(center);
+      _box$2.getCenter(center2);
       let maxRadiusSq = 0;
       for (let i = 0, il = position.count; i < il; i++) {
         _vector$8.fromBufferAttribute(position, i);
-        maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(_vector$8));
+        maxRadiusSq = Math.max(maxRadiusSq, center2.distanceToSquared(_vector$8));
       }
       if (morphAttributesPosition) {
         for (let i = 0, il = morphAttributesPosition.length; i < il; i++) {
@@ -6784,7 +6786,7 @@ var BufferGeometry = class _BufferGeometry extends EventDispatcher {
               _offset.fromBufferAttribute(position, j);
               _vector$8.add(_offset);
             }
-            maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(_vector$8));
+            maxRadiusSq = Math.max(maxRadiusSq, center2.distanceToSquared(_vector$8));
           }
         }
       }
@@ -10609,8 +10611,8 @@ function terrain(g2) {
   const ochre = g2.wave === 0;
   for (let n = 0; n < 6600; n++) {
     const x = r() * 256 - 128, y = r() * 256 - 128;
-    const colors = ochre ? ["#fece733b", "#9c512021", "#eb87412a", "#a0864129"] : ["#cee75236", "#3b722937", "#c5a14232", "#2d675831"];
-    patch(x, y, 1.6 + r() * 3, 1.4 + r() * 2.2, colors[n % 4]);
+    const colors2 = ochre ? ["#fece733b", "#9c512021", "#eb87412a", "#a0864129"] : ["#cee75236", "#3b722937", "#c5a14232", "#2d675831"];
+    patch(x, y, 1.6 + r() * 3, 1.4 + r() * 2.2, colors2[n % 4]);
   }
   for (let i = 0; i < 35e3; i++) {
     let x = r() * 256 - 128, y = r() * 256 - 128;
@@ -10694,8 +10696,8 @@ function terrain(g2) {
   if (g2.jam) {
     c.save();
     c.translate(0, -28);
-    for (let i = 0; i < 4; i++) {
-      c.rotate(Math.PI / 2);
+    for (let i = 0; i < 2; i++) {
+      c.rotate(Math.PI);
       for (let j = 0; j < 9; j++) line(c, -4.3 + j * 0.08, 10 + j * 1.24, 4.3 - j * 0.08, 10 + j * 1.24, j % 2 ? "#cda667" : "#d8b574", 1.32);
       for (const side of [-1, 1]) {
         line(c, side * 3.8, 10, side * 3.1, 20, "#88653788", 0.24);
@@ -10835,8 +10837,8 @@ function mapInit(g2) {
         if (Math.min(Math.abs(x), Math.abs(x - 30)) < 5.8) continue;
         deco.push({ t: "bank", x, y: -20 + side * (3 + r() * 0.31), r: 0.62, v: r(), prop: true });
       }
-      for (const centre2 of [0, 30]) for (let j = -2; j <= 2; j++)
-        deco.push({ t: "post", x: centre2 + 4.8 * side, y: -20 + j * 1.94, r: 0.24, v: 0, prop: true });
+      for (const center2 of [0, 30]) for (let j = -2; j <= 2; j++)
+        deco.push({ t: "post", x: center2 + 4.8 * side, y: -20 + j * 1.94, r: 0.24, v: 0, prop: true });
     }
   }
   for (let i = 0; i < 760; i++) {
@@ -11849,7 +11851,7 @@ function sniperLine() {
     speakingUnit = null;
     set("speaker", "HANK");
     cam.zoom = zoom;
-    centre();
+    center();
     pool = 0;
     prev = performance.now();
     toast("Sniper joined the convoy \u2022 Press 2 to select");
@@ -11918,7 +11920,7 @@ function updateFinale(dt) {
         if (!g.command(g.exit)) break;
       }
       if (!g.orders.length) Object.assign(g.hq, { x: 93, y: 0 });
-      centre();
+      center();
       stage("highway");
     }
   } else if (f.phase === "drive" || f.phase === "highway") {
@@ -11954,7 +11956,7 @@ var mill = [
   "Mission 02",
   "Mill Creek",
   "The only road east is buried under fallen timber.",
-  "The canyon walls rule out a detour. Right-click the timber to put Hank\u2019s axe to work. You can stop and come back, even after dawn. The plateau north of the highway has four ramps to defend. You can drive at night. Survive until dawn, clear the pass and board the truck to leave. Watch for green acid and close in on the Spitters."
+  "The canyon walls rule out a detour. Right-click the timber to put Hank\u2019s axe to work. You can stop and come back, even after dawn. The plateau north of the highway has two ramps to defend, one north and one south. You can drive at night. Survive until dawn, clear the pass and board the truck to leave. Watch for green acid and close in on the Spitters."
 ];
 opening.oncancel = (e) => e.preventDefault();
 function showBriefing() {
@@ -11996,7 +11998,7 @@ function finishBriefing() {
   opening.close();
   opening.classList.remove("talking");
   cam.zoom = 0.81;
-  centre();
+  center();
   pointer = null;
   keys = {};
   pool = 0;
@@ -12080,7 +12082,7 @@ function hud() {
   $("skip").style.display = g.day && !g.exit ? "" : "none";
   set("wood", g.wood);
   set("scrap", g.scrap);
-  $("wallet").title = "Capacity \u2022 " + g.cap + " scrap" + (g.wave ? "" : " / " + g.woodCap + " wood") + " \u2022 Prepaid repairs remaining: " + g.repairCredit + " wood";
+  $("wallet").title = "Capacity \u2022 " + g.cap + " scrap / " + g.woodCap + " wood \u2022 Prepaid repairs remaining: " + g.repairCredit + " wood";
   set("hp", Math.ceil(g.hq.hp) + " / " + g.hq.max);
   set("health", Math.ceil(g.hero.hp) + " / " + g.hero.max);
   $("life").style.width = g.hero.hp / g.hero.max * 100 + "%";
@@ -12242,7 +12244,7 @@ function panel(type) {
     return;
   }
   set("title", g.end || (type === "guide" ? "Field guide" : type === "reset" ? "Restart route?" : "Paused"));
-  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass and Mill Creek. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. At subsequent stops, move, build or start night to begin. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. From Black Pine onwards, park before nightfall. Hank departs automatically after the final wave.</p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Once the night is over and the pass is open, board the truck to leave. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank or the Sniper in close.</p><p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. Upgrades begin at Mill Creek. From Black Pine, search guarded sites on foot for mine plans. Upgrade Spikes to Large Bear Trap at Mill Creek or later. Owning both the trap upgrade and the plans unlocks Mines \xD75. Existing bear traps stay in place. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. Redstone Pass holds 240 wood. Each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank and the recruited Sniper automatically engage visible enemies in range while stationary, even when unselected. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritise without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Look for the Sniper in a side chamber off the Timber Gallery. Scavengers first appear in Mill Creek.</b> Click a unit or press 1 for Hank and 2 for the Sniper. Drag a box, Shift-click or press 3 to select both. Right-click to move or attack. The Sniper holds position unless ordered to move or pursue a target. He boards with Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
+  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass and Mill Creek. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Once the night is over and the pass is open, board the truck to leave. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank or the Sniper in close.</p><p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank and the recruited Sniper automatically engage visible enemies in range while stationary, even when unselected. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Look for the Sniper in a side chamber off the Timber Gallery. Scavengers first appear in Mill Creek.</b> Click a unit or press 1 for Hank and 2 for the Sniper. Drag a box, Shift-click or press 3 to select both. Right-click to move or attack. The Sniper holds position unless ordered to move or pursue a target. He boards with Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
   set("resume", g.end ? "Retry mission" : "Resume");
   set("restart", type === "reset" ? "Confirm restart" : "Restart mission");
   $("restart").style.display = g.end ? "none" : "";
@@ -12274,7 +12276,7 @@ $("fixTruck").onclick = () => {
 $("ride").onclick = () => {
   if (!g.driving && (g.sniperSelected || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3)) {
     cancel();
-    centre();
+    center();
     return order(g.hq, "return", g.hq);
   }
   return ride();
@@ -12358,7 +12360,7 @@ window.onkeydown = (e) => {
   if (k === "1" || k === "2") return choose(k === "1" ? g.hero : g.sniper, e.shiftKey);
   keys[k] = true;
   if (k === "c") $("aid").click();
-  if (k === "home") centre();
+  if (k === "home") center();
   if (k === "x") $("stop").click();
   if (k === "e") board();
   if (k === "q") cycle();
@@ -12383,11 +12385,11 @@ function order(p, kind = "move", target = null, queue = false) {
 }
 function board() {
   if (g.sniperSelected || g.viewingCave) {
-    centre();
+    center();
     return order(g.hq, "return", g.hq);
   }
   if (g.broken) {
-    centre();
+    center();
     return order(g.hq, "return", g.hq);
   }
   selected = null;
@@ -12399,17 +12401,17 @@ function choose(unit, extend = false) {
   if (paused || !(unit === "both" ? g.selectBoth() : g.selectUnit(unit, extend))) return;
   selected = null;
   cancel();
-  centre();
+  center();
   hud();
 }
 $("hank").onclick = (e) => choose(g.hero, e.shiftKey);
 $("survivors").onclick = (e) => choose(g.sniper, e.shiftKey);
-function centre() {
+function center() {
   scout = null;
   cam.x = g.controlled.x;
   cam.y = g.controlled.y;
 }
-$("centre").onclick = centre;
+$("center").onclick = center;
 $("stop").onclick = () => {
   g.stopSelected();
   cancel();
@@ -12428,7 +12430,7 @@ function mapClick(e) {
     const room = g.rooms.find((r) => r.visited && Math.hypot(x - r.x, y - r.y) < r.radius) || { x, y };
     if (e.button === 2) {
       cancel();
-      centre();
+      center();
       return order(room, "move", null, e.shiftKey);
     }
     if (e.button === 0) {
@@ -12556,7 +12558,7 @@ function worldClick(e) {
   if (g.rooms && !g.viewingCave && dist(p, g.cave) < 5.7) {
     if (g.driving) return toast("Exit the truck to enter the cave");
     if (e.button === 2) {
-      centre();
+      center();
       return order(g.cave, "move", null, e.shiftKey);
     }
     return;
@@ -12564,7 +12566,7 @@ function worldClick(e) {
   if (g.viewingCave && e.button === 2 && !a?.bad) {
     const room = g.rooms.find((r) => dist(r, p) < 2.25);
     if (room) {
-      centre();
+      center();
       return order(room, "move", null, e.shiftKey);
     }
   }
@@ -12578,14 +12580,14 @@ function worldClick(e) {
     if (tree(a) || a?.t === "jam") return order(a, "chop", a, e.shiftKey);
     if (a?.bad) {
       if (g.driving) return toast("Exit the pickup to attack");
-      centre();
+      center();
       order(a, "attack", a, e.shiftKey);
       effect("ring", a, 0.48, { color: "#ff7c62" });
       return;
     }
     if (a === g.hq && !g.driving && (g.broken || !g.day && !g.jam) && g.truckRepairCost) return order(a, "repair", a, e.shiftKey);
     if (a === g.hq && g.broken) {
-      centre();
+      center();
       return order(g.hq, "return", g.hq);
     }
     if (a === g.hq && (g.day || g.jam)) return board();
@@ -12594,7 +12596,7 @@ function worldClick(e) {
   } else if (e.button === 0) {
     if (tree(a) || a?.t === "jam") return;
     if (a === g.controlled) {
-      centre();
+      center();
       return;
     }
     if (a === g.hq && (g.day || g.jam)) {
@@ -12683,7 +12685,7 @@ function frame(ms) {
     let ghost = pointer && place ? point(pointer) : null;
     const hover = pointer && !place ? pick(point(pointer)) : null;
     canvas2.style.cursor = place ? "crosshair" : hover ? "pointer" : "default";
-    $("centre").classList.toggle("on", !scout);
+    $("center").classList.toggle("on", !scout);
     fx = fx.filter((z) => z.at + z.life > g.time);
     draw(ctx, g, cam, w, h, finale ? [] : selected?.hp > 0 ? [selected] : g.selection, ghost, fx, ms / 1e3, hover, pool);
     if (drag && Math.hypot(drag.x - drag.left, drag.y - drag.top) >= 6) {
@@ -12774,7 +12776,7 @@ function launchMission(id) {
   front.hidden = true;
   $("playfield").hidden = false;
   const c = id === 1 && checkpoint;
-  const last = c ? { ...c, wave: 0, cap: 600, hq: { hp: c.hp, max: defs.hq[2] }, hero: { max: defs.driver[2] }, friends: c.sniper ? [{ t: "rifle", hp: 1 }] : [] } : null;
+  const last = c ? { ...c, wave: 0, cap: rules.scrap, hq: { hp: c.hp, max: defs.hq[2] }, hero: { max: defs.driver[2] }, friends: c.sniper ? [{ t: "rifle", hp: 1 }] : [] } : null;
   start(last, id);
 }
 var lockArt = '<svg viewBox="0 0 36 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M8 18V13a10 10 0 1 1 20 0v5"/><rect x="3" y="18" width="30" height="21" rx="4"/><path d="M18 26v6" stroke-linecap="round"/></svg>';
