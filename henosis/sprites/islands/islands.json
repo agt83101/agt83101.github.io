@@ -1,0 +1,263 @@
+[
+ {
+  "template": 0,
+  "file": "island_00.png",
+  "anchorX": 154.0,
+  "anchorY": 139.0,
+  "sx": 2.9935,
+  "sy": 2.3728,
+  "normal": "island_00_n.png"
+ },
+ {
+  "template": 1,
+  "file": "island_01.png",
+  "anchorX": 164.0,
+  "anchorY": 176.0,
+  "sx": 3.1748,
+  "sy": 2.7219,
+  "normal": "island_01_n.png"
+ },
+ {
+  "template": 2,
+  "file": "island_02.png",
+  "anchorX": 162.0,
+  "anchorY": 150.0,
+  "sx": 2.8261,
+  "sy": 2.6129,
+  "normal": "island_02_n.png"
+ },
+ {
+  "template": 3,
+  "file": "island_03.png",
+  "anchorX": 171.0,
+  "anchorY": 156.0,
+  "sx": 3.156,
+  "sy": 2.5016,
+  "normal": "island_03_n.png"
+ },
+ {
+  "template": 4,
+  "file": "island_04.png",
+  "anchorX": 188.0,
+  "anchorY": 152.0,
+  "sx": 2.8809,
+  "sy": 2.8809,
+  "normal": "island_04_n.png"
+ },
+ {
+  "template": 5,
+  "file": "island_05.png",
+  "anchorX": 110.0,
+  "anchorY": 176.0,
+  "sx": 3.0124,
+  "sy": 2.5827,
+  "normal": "island_05_n.png"
+ },
+ {
+  "template": 6,
+  "file": "island_06.png",
+  "anchorX": 156.0,
+  "anchorY": 144.0,
+  "sx": 3.0715,
+  "sy": 2.6333,
+  "normal": "island_06_n.png"
+ },
+ {
+  "template": 7,
+  "file": "island_07.png",
+  "anchorX": 150.0,
+  "anchorY": 145.0,
+  "sx": 3.0169,
+  "sy": 2.5788,
+  "normal": "island_07_n.png"
+ },
+ {
+  "template": 8,
+  "file": "island_08.png",
+  "anchorX": 209.0,
+  "anchorY": 123.0,
+  "sx": 3.2487,
+  "sy": 2.7852,
+  "normal": "island_08_n.png"
+ },
+ {
+  "template": 9,
+  "file": "island_09.png",
+  "anchorX": 136.0,
+  "anchorY": 101.0,
+  "sx": 3.0658,
+  "sy": 2.8345,
+  "normal": "island_09_n.png"
+ },
+ {
+  "template": 10,
+  "file": "island_10.png",
+  "anchorX": 110.0,
+  "anchorY": 202.0,
+  "sx": 3.6789,
+  "sy": 3.1448,
+  "normal": "island_10_n.png"
+ },
+ {
+  "template": 11,
+  "file": "island_11.png",
+  "anchorX": 233.0,
+  "anchorY": 140.0,
+  "sx": 3.1995,
+  "sy": 2.9581,
+  "normal": "island_11_n.png"
+ },
+ {
+  "template": 12,
+  "file": "island_12.png",
+  "anchorX": 311.56,
+  "anchorY": 208.16,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_12_n.png"
+ },
+ {
+  "template": 13,
+  "file": "island_13.png",
+  "anchorX": 352.08,
+  "anchorY": 190.05,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_13_n.png"
+ },
+ {
+  "template": 14,
+  "file": "island_14.png",
+  "anchorX": 272.2,
+  "anchorY": 250.41,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_14_n.png"
+ },
+ {
+  "template": 15,
+  "file": "island_15.png",
+  "anchorX": 208.75,
+  "anchorY": 237.51,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_15_n.png"
+ },
+ {
+  "template": 16,
+  "file": "island_16.png",
+  "anchorX": 258.71,
+  "anchorY": 226.72,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_16_n.png"
+ },
+ {
+  "template": 17,
+  "file": "island_17.png",
+  "anchorX": 200.69,
+  "anchorY": 252.94,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_17_n.png"
+ },
+ {
+  "template": 18,
+  "file": "island_18.png",
+  "anchorX": 298.0,
+  "anchorY": 194.83,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_18_n.png"
+ },
+ {
+  "template": 19,
+  "file": "island_19.png",
+  "anchorX": 160.81,
+  "anchorY": 279.77,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_19_n.png"
+ },
+ {
+  "template": 20,
+  "file": "island_20.png",
+  "anchorX": 185.79,
+  "anchorY": 252.15,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_20_n.png"
+ },
+ {
+  "template": 21,
+  "file": "island_21.png",
+  "anchorX": 292.96,
+  "anchorY": 228.0,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_21_n.png"
+ },
+ {
+  "template": 22,
+  "file": "island_22.png",
+  "anchorX": 339.2,
+  "anchorY": 244.65,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_22_n.png"
+ },
+ {
+  "template": 23,
+  "file": "island_23.png",
+  "anchorX": 301.99,
+  "anchorY": 231.35,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_23_n.png"
+ },
+ {
+  "template": 24,
+  "file": "island_24.png",
+  "anchorX": 269.12,
+  "anchorY": 249.22,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_24_n.png"
+ },
+ {
+  "template": 25,
+  "file": "island_25.png",
+  "anchorX": 342.61,
+  "anchorY": 277.59,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_25_n.png"
+ },
+ {
+  "template": 26,
+  "file": "island_26.png",
+  "anchorX": 305.51,
+  "anchorY": 260.34,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_26_n.png"
+ },
+ {
+  "template": 27,
+  "file": "island_27.png",
+  "anchorX": 197.95,
+  "anchorY": 258.71,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_27_n.png"
+ },
+ {
+  "template": 28,
+  "file": "island_28.png",
+  "anchorX": 436.87,
+  "anchorY": 303.99,
+  "sx": 2,
+  "sy": 2,
+  "normal": "island_28_n.png"
+ }
+]
