@@ -54,7 +54,7 @@ svg{width:19px;height:19px;stroke-width:2.3}
 #survivors{font-size:13px;color:#b7d6da}
 #toast,#tip{display:none;left:50%;transform:translateX(-50%);bottom:195px;pointer-events:none;max-width:580px;text-align:center}
 #tip{max-width:320px;color:#fff3c4}
-#overlay{display:none;position:absolute;inset:0;background:#0e1a22a8;place-items:center}
+#overlay{z-index:50;display:none;position:absolute;inset:0;background:#0e1a22a8;place-items:center}
 #panel{width:min(575px,94vw);padding:24px;max-height:93vh;overflow:auto}
 h1{margin:0;color:var(--gold);font:italic 800 36px Cond;text-transform:uppercase}
 p{line-height:1.4}
@@ -387,3 +387,15 @@ button#aid{color:#ffb4bc}
  #missionGrid strong,#missionGrid button:disabled strong{font-size:3.5vw}
 }
 #selectAgain[hidden]{display:none}
+
+#toMain[hidden]{display:none}
+#panel.pauseMenu{display:grid;gap:clamp(8px,1.6vh,12px);padding:clamp(16px,3.5vh,26px)}
+.pauseMenu #body{display:none}
+.pauseMenu #title{text-align:center;margin-bottom:5px;line-height:1.05}
+.pauseMenu footer{display:contents}
+#panel.pauseMenu button{width:100%;height:clamp(39px,7vh,50px);font-size:20px;margin:0;letter-spacing:.02em}
+.pauseMenu button:focus-visible{outline:2px solid #fff2bf;outline-offset:3px}
+#pine li[hidden],#toRadio[hidden]{display:none}
+#radioSites{grid-column:2/-1;white-space:pre-line;color:#f6d185;font:600 14px/1.4 Barlow}
+#radioSites:empty{display:none}
+#toRadio{width:100%;margin-bottom:10px}

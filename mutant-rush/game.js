@@ -349,7 +349,7 @@ function burst(effect2, a) {
   const scale = a.t === "goliath" ? 2.3 : a.t === "big" ? 1.5 : a.t === "dash" ? 0.9 : 1;
   const pieces = [], r = Math.random;
   const colors2 = ["#701127", "#980e25", "#ae1725", "#cf2330", "#ec3931"];
-  const skin = { rot: "#9eb94a", big: "#d77740", goliath: "#75aa50", dash: "#d4962b", spit: "#bbca43" }[a.t];
+  const skin = { bearWild: "#442746", deer: "#ac865a", squirrel: "#7b4457", rot: "#9eb94a", big: "#d77740", goliath: "#75aa50", dash: "#d4962b", spit: "#bbca43" }[a.t];
   for (let i = 0; i < Math.round(46 * scale); i++) {
     const angle = i * 2.39996 + r() * 0.8, chunk = i % 6 === 0;
     const radius = (chunk ? 0.55 + 1.45 * r() : 0.15 + 2.6 * r() ** 2) * scale;
@@ -502,9 +502,52 @@ function paintParty(c, z, x, y, s, u) {
   c.restore();
 }
 
+// mill-road.js
+function highway() {
+  let points = [
+    [-124, 82],
+    [-73, 82],
+    [-61, 71],
+    [-64, 52],
+    [-50, 46],
+    [-30, 52],
+    [-22, 41],
+    [-32, 23],
+    [-12, 18],
+    [0, -2],
+    [16, 3],
+    [36, -5],
+    [54, 0],
+    [76, 0],
+    [124, 0]
+  ];
+  for (let pass = 0; pass < 3; pass++) {
+    const next = [points[0]];
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i - 1], [u, v] = points[i];
+      for (const f of [0.25, 0.75]) next.push([x + (u - x) * f, y + (v - y) * f]);
+    }
+    points = [...next, points.at(-1)];
+  }
+  return points;
+}
+var millRoad = highway();
+function byRoad(x, y, r) {
+  for (let i = 1; i < millRoad.length; i++) {
+    const [a, b] = millRoad[i - 1], [u, v] = millRoad[i], dx = u - a, dy = v - b;
+    const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy)));
+    if ((x - a - t * dx) ** 2 + (y - b - t * dy) ** 2 < r * r) return true;
+  }
+  return false;
+}
+
 // blackpine.js
 var trails = [
   [[-120, 0], [120, 0]],
+  [[-82, -82], [-73, -69], [-61, -52], [-52, -33], [-32, -34]],
+  [[-52, -33], [-42, -14], [-32, 0]],
+  [[32, 0], [43, 16], [53, 22], [76, 35], [81, 66], [90, 70], [91, 0]],
+  [[-76, 24], [-54, 39], [-34, 32]],
   [[-4, 0], [-8, -16], [-25, -23], [-32, -34], [-23, -47], [-4, -46], [6, -59], [24, -55], [35, -69], [51, -65], [62, -49], [76, -47], [88, -27], [76, 0]],
   [[-32, -34], [-52, -33], [-61, -52], [-49, -72], [-20, -80], [6, -59]],
   [[-52, -33], [-76, -18], [-66, 0], [-76, 24], [-54, 39], [-34, 32], [-28, 17], [-6, 12], [0, 0]],
@@ -519,13 +562,19 @@ function near(x, y, pad) {
     if (!j) return false;
     const dx = line2[j - 1][0] - a, dy = line2[j - 1][1] - b;
     const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy)));
-    return (a + t * dx - x) ** 2 + (b + t * dy - y) ** 2 < (pad + (i ? 2.2 : 3.6)) ** 2;
+    return (a + t * dx - x) ** 2 + (b + t * dy - y) ** 2 < (pad + (i > 4 ? 2.2 : 3.6)) ** 2;
   }));
 }
 function forest(g2) {
   const s = g2.sniper;
-  Object.assign(s, { lost: true, x: 62, y: -49, face: -0.8 });
-  g2.signal = { x: -32, y: -34 };
+  Object.assign(s, { lost: true, x: 78, y: 66, face: -0.8 });
+  g2.signal = { x: 80, y: 66 };
+  Object.assign(g2.hq, { x: -82, y: -82, face: 0.6 });
+  Object.assign(g2.hero, { x: -85, y: -81 });
+  g2.hardware = [{ x: -54, y: 39, name: "Power regulator", area: "western logging camp" }, { x: 62, y: -49, name: "Radio module", area: "northeast outpost" }];
+  g2.explored = new Uint8Array(192 * 192);
+  g2.sources = [];
+  g2.components = 0;
   g2.mist = [[-14, -14, 4], [-25, -54, 5], [9, -37, 4], [37, -31, 4], [56, -56, 5], [72, -42, 4], [-64, -41, 6], [19, 16, 5], [-16, 33, 6], [52, 34, 5], [-52, 51, 5], [8, 56, 5], [-45, 6, 5], [46, -6, 5], [-76, 17, 4]].map(([x, y, r]) => ({ x, y, r }));
   const camps = [[-32, -34], [62, -49], [-54, 39], [53, 22], [-49, -72], [8, 49], [27, -40], [-28, 17], [17, -14], [-76, -18], [81, 66], [-28, 58], [35, -69], [76, -47], [33, 15], [-25, -23], [-8, -16]];
   function prop(t, x, y, r, skin) {
@@ -535,14 +584,16 @@ function forest(g2) {
     return a;
   }
   camps.forEach(([x, y], i) => {
-    const mill2 = i === 1 || i === 2 || i === 3;
+    const mill2 = i === 10 || i === 2 || i === 3;
     const X = x + (i % 2 ? 4 : -4), Y = y - 3;
-    prop(mill2 ? "barn" : "house", X, Y, 2.35, mill2 ? "sawmill" : null);
-    g2.o.push({ x: X, y: Y, site: mill2 ? "barn" : "house", res: true, hp: i === 4 || i === 7 || i === 13 ? 1 : 130, t: i === 4 || i === 7 || i === 13 ? "kit" : "scrap", r: 0.8 });
+    prop(mill2 ? "barn" : i === 1 ? "ruin" : "house", X, Y, 2.35, mill2 ? "sawmill" : null);
+    g2.o.push({ x: X, y: Y, site: mill2 ? "barn" : i === 1 ? "ruin" : "house", res: true, hp: i === 4 || i === 7 || i === 13 ? 1 : 130, t: i === 4 || i === 7 || i === 13 ? "kit" : "scrap", r: 0.8 });
     if (i < 6) prop("hideout", x + (i % 2 ? -4 : 4), y - 3, 1.2);
   });
-  prop("radio", -32, -34, 0.68).walkIn = true;
-  const clear = (x, y, r) => Math.hypot(x, y - 2) > 13 + r && !near(x, y, r) && camps.every(([a, b]) => (a - x) ** 2 + (b - y) ** 2 > (6 + r) ** 2) && g2.mist.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > (r + p.r * 0.65) ** 2);
+  g2.transmitter = prop("radio", 80, 66, 0.83);
+  prop("radio", 66, -54, 0.6);
+  for (const part2 of g2.hardware) part2.model = prop("hardware", part2.x, part2.y, 0.62);
+  const clear = (x, y, r) => Math.hypot(x + 82, y + 82) > 10 + r && Math.hypot(x - 80, y - 66) > 16 + r && Math.hypot(x, y - 2) > 13 + r && !near(x, y, r) && camps.every(([a, b]) => (a - x) ** 2 + (b - y) ** 2 > (6 + r) ** 2) && g2.mist.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > (r + p.r * 0.65) ** 2);
   for (let y = -91; y <= 94; y += 8) for (let x = -92; x <= 94; x += 8) {
     const X = x + g2.rand(), Y = y + g2.rand();
     if (clear(X, Y, 5.2) && g2.rand() > 0.31) prop("cliff", X, Y, 5.1, "shelf");
@@ -553,23 +604,70 @@ function forest(g2) {
     if (!clear(X, Y, 1) || shelves.some((p) => (p.x - X) ** 2 + (p.y - Y) ** 2 < 33)) continue;
     prop("pine", X, Y, 1.14 + g2.rand() * 0.45, g2.rand() < 0.93 ? "blackpine" : null);
   }
+  function pack(type, x, y, count = 1, site = null) {
+    for (let i = 0; i < count; i++) {
+      const a = g2.add(type, x + i * 1.25, y + i % 2 * 1.1);
+      a.local = { x: a.x, y: a.y, site };
+      a.wild = ["bearWild", "deer", "squirrel"].includes(type);
+    }
+  }
+  pack("bearWild", -51, 39, 1, g2.hardware[0]);
+  pack("squirrel", -58, 40, 3, g2.hardware[0]);
+  pack("big", 60, -49, 1, g2.hardware[1]);
+  pack("rot", 63, -47, 2, g2.hardware[1]);
+  for (const [x, y] of [[-73, -69], [-25, -23], [33, 15], [-34, 32], [76, 35]]) pack("squirrel", x, y, 3);
+  for (const [x, y] of [[-52, -33], [-7, 31], [34, -26], [47, 41]]) pack("deer", x, y);
+  for (const [x, y] of [[-28, 58], [6, -59], [53, 22]]) pack("bearWild", x, y);
+  survey(g2);
+}
+function survey(g2) {
+  const sources = [{ x: g2.hq.x, y: g2.hq.y, r: 17 }];
+  for (const a of g2.o) if (a.hp > 0 && !a.hidden && !a.lost && !a.plan && (a.unit || a.t === "tower"))
+    sources.push({ x: a.x, y: a.y, r: a.t === "tower" ? a.range : a === g2.sniper ? 16 : 15 });
+  g2.sources = sources;
+  const key = sources.map((a) => [Math.round(a.x * 2), Math.round(a.y * 2), a.r].join(",")).join("/");
+  if (g2.surveyKey === key) return;
+  g2.surveyKey = key;
+  for (const { x, y, r } of sources) {
+    for (let j = Math.max(0, Math.floor(y + 96 - r)); j <= Math.min(191, y + 96 + r); j++)
+      for (let i = Math.max(0, Math.floor(x + 96 - r)); i <= Math.min(191, x + 96 + r); i++)
+        if ((i - 95.5 - x) ** 2 + (j - 95.5 - y) ** 2 <= r * r) g2.explored[j * 192 + i] = 1;
+  }
 }
 function rescueStep(g2, dt) {
   const u = g2.sniper, h = g2.hero, nearby = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
-  if (!g2.driving) {
-    if (!g2.investigated && nearby(h, g2.signal, 3)) {
-      g2.investigated = true;
-      g2.event("radio");
-    } else if (g2.investigated && u.lost && nearby(h, u, 3.6)) {
-      u.lost = false;
-      g2.stop();
-      g2.selectBoth();
-      g2.add("rot", 55, -30);
-      g2.add("rot", 54, -32);
-      g2.event("found", u);
-    } else if (!g2.escorted && g2.available && nearby(h, g2.hq, 6) && nearby(u, g2.hq, 6)) {
-      g2.escorted = true;
-      g2.event("escorted");
+  survey(g2);
+  if (u.lost && nearby(g2.actor, g2.signal, 5.7)) {
+    if (g2.driving) g2.ride();
+    g2.investigated = true;
+    u.lost = false;
+    g2.stop();
+    g2.selectBoth();
+    survey(g2);
+    g2.event("found", u);
+  }
+  if (g2.investigated && !g2.fixing) {
+    for (const p of g2.hardware) {
+      if (p.taken || ![h, u].some((a) => !a.hidden && a.hp > 0 && nearby(a, p, 2.75))) continue;
+      if (g2.o.some((a) => a.hp > 0 && a.local?.site === p)) {
+        if (!(g2.warnUntil > g2.time)) {
+          g2.event("held", p);
+          g2.warnUntil = g2.time + 4;
+        }
+        continue;
+      }
+      p.taken = true;
+      p.model.hp = 0;
+      g2.rev++;
+      g2.components++;
+      g2.event("partFound", p);
+    }
+    if (g2.components === 2 && !u.hidden && u.hp > 0 && nearby(u, g2.signal, 3.1)) {
+      g2.fixing = true;
+      g2.stop(u);
+      g2.sniperSelected = g2.both = false;
+      u.face = Math.atan2(g2.signal.x - u.x, g2.signal.y - u.y);
+      g2.event("fixing");
     }
   }
   g2.exposure = (g2.exposure || 0) + dt;
@@ -771,7 +869,7 @@ var guns = [[7, 27, 0.43], [8, 30, 0.2], [9, 25, 0.1], [6, 81, 0.27]];
 var turn = (angle) => (angle + Math.PI / 2) % (2 * Math.PI);
 var stops = [
   ["Redstone Pass", "A long desert highway with scattered sandstone outcrops."],
-  ["Mill Creek", "A fallen forest seals the eastern pass. Hold the mesa and cut a path through."],
+  ["Mill Creek", "Scavengers have barricaded the eastern pass. Hold the mesa and cut a path through."],
   ["Black Pine", "Old logging roads cut through pockets of woodland."],
   ["Twin Bridges", "Two wide bridges cross the river. Both ends can be skirted."],
   ["Cape Approach", "The last stretch of open country before the launch site."]
@@ -789,6 +887,9 @@ var defs = {
   volt: ["Arc fence", 120, 1060, 0.77, 0, 0, 0, "Shocks and slows on contact."],
   spike: ["Spikes", 25, 300, 0.72, 1.18, 17, 0.55, "Walkable. Damages groups repeatedly."],
   mine: ["Mines \xD75", 65, 1, 0.29, 0.74, 155, 1, "Five separate blasts. Friendly safe."],
+  bearWild: ["Infected black bear", 0, 540, 0.87, 1.1, 28, 1.45],
+  deer: ["Infected deer", 0, 225, 0.6, 0.83, 15, 1.1],
+  squirrel: ["Infected squirrel", 0, 62, 0.27, 0.45, 5, 0.83],
   guard: ["Raider", 0, 270, 0.45, 7.25, 9, 1.15, "Guards supplies."],
   rot: ["Shambler", 0, 354, 0.44, 1, 10, 1.1, "Slow and persistent."],
   dash: ["Runner", 0, 270, 0.38, 1, 8, 0.68, "Fast enough to exploit gaps."],
@@ -895,7 +996,7 @@ var Game = class {
         for (let y = 7; y < 103; y += 4.5) this.prop("cliff", 76, sign * y, 3.3);
       }
       this.prop("jam", 76, 0, 4.65);
-      this.jam = Object.assign(this.o.at(-1), { hp: 4800, max: 4800, name: "Fallen timber" });
+      this.jam = Object.assign(this.o.at(-1), { hp: 3e3, max: 3e3, name: "Fallen timber" });
       this.prop("house", -18, 11, 2.32);
       this.shotgunHouse = this.o.at(-1);
     }
@@ -1000,9 +1101,14 @@ var Game = class {
     }
     if (this.jam) for (const x of [-14, 14]) for (const y of [-3.5, 0, 3.5])
       this.prop("cliff", x, -28 + y, 2.14);
+    if (this.jam) {
+      Object.assign(this.hq, { x: -84, y: 81.5, face: 1.68 });
+      Object.assign(this.hero, { x: -85, y: 84.5 });
+      this.o = this.o.filter((a) => !a.prop || a === this.jam || a.t === "cliff" || !byRoad(a.x, a.y, a.r + 3.3) && dist(a, this.hq) > a.r + 7);
+    }
     for (let i = 0; i < 520; i++) {
       const x = this.rand() * 234 - 117, y = this.rand() * 234 - 117;
-      if (Math.max(Math.abs(x), Math.abs(y)) > 99 && room({ x, y }, 1, 2)) this.prop("pine", x, y, 1);
+      if ((!this.jam || !byRoad(x, y, 4.3)) && Math.max(Math.abs(x), Math.abs(y)) > 99 && room({ x, y }, 1, 2)) this.prop("pine", x, y, 1);
     }
   }
   get availableUpgrades() {
@@ -1019,7 +1125,7 @@ var Game = class {
   }
   get available() {
     const u = this.sniper;
-    return !!u && !u.lost && !u.hidden && u.hp > 0;
+    return !this.fixing && !!u && !u.lost && !u.hidden && u.hp > 0;
   }
   get controlled() {
     return this.sniperSelected && this.available ? this.sniper : this.actor;
@@ -1243,6 +1349,7 @@ var Game = class {
     return (t === "tower" || t === "gun") && !this.bench;
   }
   check(t, p) {
+    if (this.signal && [this.signal, ...this.hardware.filter((a) => !a.taken)].some((a) => dist(p, a) < 4)) return "Keep the equipment accessible";
     if (this.jam && p.x > 61 && Math.abs(p.y) < 6) return "Keep the canyon road clear";
     if (this.needsBench(t)) return "Finish a workbench first";
     if (this.driving) return "Exit the pickup to build";
@@ -1356,11 +1463,12 @@ var Game = class {
   }
   firstAid() {
     if (!this.kits) return "Collect a first aid kit first";
-    const heal = Math.min(120, this.hero.max - this.hero.hp);
-    if (heal <= 0) return "Driver already at full health";
+    const patient = this.signal && this.sniperSelected && this.available ? this.sniper : this.hero;
+    const heal = Math.min(120, patient.max - patient.hp);
+    if (heal <= 0) return patient.name + " already at full health";
     this.kits--;
-    this.hero.hp += heal;
-    this.event("aid", this.hero, heal);
+    patient.hp += heal;
+    this.event("aid", patient, heal);
     return "";
   }
   buy(k) {
@@ -1454,10 +1562,10 @@ var Game = class {
       return this.jam.hp ? "Fallen timber blocks the highway" : !this.exit ? "Hold Mill Creek until dawn" : "Board the truck to cross the pass";
     }
     if (kind === "attack") {
-      if (this.driving) return "Exit the pickup to attack";
+      if (this.driving && owner === this) return "Exit the pickup to attack";
       if (!target?.bad || target.hp <= 0 || !this.o.includes(target) || !this.seen(target)) return "Target unavailable";
     }
-    if (kind === "board" && this.signal && !this.escorted) return "Escort the Sniper back first";
+    if (this.fixing && owner === this.sniper) return "Sniper repairing transmitter";
     if (kind === "board" && this.broken) return "Engine failure \u2022 Repairs finish at dawn";
     if (kind === "board" && (!this.day && !this.jam || this.driving)) return "Truck unavailable";
     if (kind === "chop" && (!(tree(target) || target?.t === "jam" && target.hp > 0) || this.driving)) return "Exit the pickup to chop trees";
@@ -1477,7 +1585,33 @@ var Game = class {
   attackReach(target, unit = this.actor) {
     return Math.min((unit === this.sniper ? unit.range : this.firearm[0]) + target.r, target.den ? 3.6 : Infinity) - 0.12;
   }
+  localStep(a, dt) {
+    const home = a.local;
+    const target = this.nearest(a, [this.hero, this.sniper, this.hq], (b) => !b.hidden && !b.lost && b.hp > 0 && dist(b, home) < 14 && dist(a, b) < (a.alert > this.time ? 15 : 9));
+    if (target) a.alert = this.time + 4;
+    const goal = target || home, d = dist(a, goal);
+    if (target && d <= target.r + a.range) {
+      this.hit(a, target);
+      return;
+    }
+    if (d < 0.25) return;
+    if (a.t === "deer" && target && d > 3 && !(a.nextRush > this.time)) {
+      a.rush = this.time + 1.2;
+      a.nextRush = this.time + 5;
+    }
+    const speed2 = a.t === "deer" && target && a.rush > this.time ? 7 : { squirrel: 4.8, deer: 2.8, bearWild: 1.6, big: 1.05, rot: 1.32 }[a.t];
+    const face = Math.atan2(goal.x - a.x, goal.y - a.y);
+    for (const turn2 of [0, 0.65, -0.65, 1.3, -1.3]) {
+      const step = Math.min(d, speed2 * dt);
+      const p = { x: a.x + step * Math.sin(face + turn2), y: a.y + step * Math.cos(face + turn2) };
+      if (!this.can(p, a.r, { unit: true })) continue;
+      Object.assign(a, p, { moving: true, face: face + turn2 });
+      a.walk += step * 4;
+      break;
+    }
+  }
   monsterGoal(a) {
+    if (this.fixing && a.millAttack && this.sniper.hp > 0) return this.sniper;
     return !this.hero.hidden && this.hero.hp > 0 && dist(a, this.hero) < dist(a, this.hq) ? this.hero : this.hq;
   }
   advance(dt, speed2, owner = this) {
@@ -1485,7 +1619,7 @@ var Game = class {
     if (!o) return;
     if (o.kind === "attack") {
       const b = o.target;
-      if (b.hp <= 0 || this.driving || owner.focus && owner.focus !== b) {
+      if (b.hp <= 0 || this.driving && owner === this || owner.focus && owner.focus !== b) {
         if (owner.focus === b) owner.focus = null;
         owner.orders.shift();
         return;
@@ -1572,16 +1706,19 @@ var Game = class {
     if (o.kind === "board" && (this.day || this.jam) && !this.driving) this.ride();
   }
   ride() {
-    if (this.signal && !this.escorted) return "Escort the Sniper back first";
     if (this.broken) return "Engine failure \u2022 Repairs finish at dawn";
     if (!this.day && !this.jam) return "Truck locked down for the night";
     if (!this.driving && dist(this.hero, this.hq) > 4.3) return "Move closer to the truck";
     this.both = false;
     this.sniperSelected = false;
-    if (this.sniper) this.stop(this.sniper);
     this.stop();
     this.driving = !this.driving;
     for (let a of [this.hero, ...this.friends.filter((a2) => !a2.lost && a2.hp > 0)]) {
+      if (a === this.sniper) {
+        if (this.signal && this.driving && !this.exit && (this.fixing || dist(a, this.hq) > 5)) continue;
+        if (!this.driving && !a.hidden) continue;
+        this.stop(a);
+      }
       if (this.driving) a.hidden = true;
       else this.unfold(a);
     }
@@ -1590,10 +1727,8 @@ var Game = class {
   }
   planPatrols() {
     const roll = this.patrolRoll, count = roll() < 0.5 ? 2 : 3;
-    const canyon = Math.floor(roll() * count);
     this.patrols = Array.from({ length: count }, (_, i) => ({
       at: rules.daySeconds * (i + 0.32 + 0.34 * roll()) / count,
-      canyon: i === canyon,
       sign: roll() < 0.5 ? -1 : 1
     }));
   }
@@ -1601,12 +1736,11 @@ var Game = class {
     const roll = this.patrolRoll;
     for (let attempt = 0; attempt < 10; attempt++) {
       const sign = attempt % 2 ? -job.sign : job.sign;
-      const vertical = attempt < 6 ? job.canyon : !job.canyon;
-      const lane = vertical ? 66 + roll() * 2.8 : (roll() - 0.5) * 4;
-      const length = 35 + roll() * 21;
+      const lane = this.jam.x - 7.3 + roll() * 1.3;
+      const length = 23 + roll() * 9;
       const pair = [-0.85, 0.85].map((offset) => {
-        const start2 = vertical ? { x: lane + offset, y: sign * length } : { x: sign < 0 ? -89 : 57, y: lane + offset };
-        const goal = vertical ? { x: start2.x, y: -start2.y } : { x: sign < 0 ? -14 : 12, y: start2.y };
+        const start2 = { x: lane + offset, y: this.jam.y + sign * length };
+        const goal = { x: start2.x, y: this.jam.y - sign * length };
         return { start: start2, goal };
       });
       if (pair.some(({ start: start2 }) => !this.can(start2, 0.5) || this.o.some((u) => !u.hidden && !u.lost && ((u.unit || u.b) && dist(start2, u) < 18 || u.bad && dist(start2, u) < 4)))) continue;
@@ -1656,7 +1790,7 @@ var Game = class {
   }
   night() {
     if (!this.day || this.exit || this.end) return;
-    if (this.signal && !this.escorted) {
+    if (this.signal && !this.fixing) {
       this.end = "Rescue failed";
       return;
     }
@@ -1693,7 +1827,21 @@ var Game = class {
     this.event("night");
   }
   // Keep attack travel time close to the original on a larger map.
-  approach(side) {
+  approach(side, anchor = this.hq) {
+    if (this.signal && this.fixing) {
+      const field = this.field(anchor, 1);
+      for (let i = 0; i < 200; i++) {
+        const f = side * Math.PI / 2 + (this.random() - 0.5) * (i < 22 ? 1.5 : 6.28);
+        const r = 19 + this.random() * 8;
+        const p = { x: anchor.x + Math.sin(f) * r, y: anchor.y - Math.cos(f) * r };
+        if (!this.can(p, 0.9) || dist(p, this.hq) <= 10 || dist(p, this.sniper) <= 10) continue;
+        let cell = this.idx(p);
+        for (let j = 0; j < 54 && cell >= 0; j++) {
+          if (cell === this.idx(anchor)) return p;
+          cell = field[cell];
+        }
+      }
+    }
     const cross = side % 2 ? "y" : "x", along = side % 2 ? "x" : "y", sign = side === 0 || side === 3 ? -1 : 1;
     const clamp2 = (v) => Math.max(-EDGE, Math.min(EDGE, v));
     for (let i = 0; i < 40; i++) {
@@ -1839,6 +1987,7 @@ var Game = class {
     }
     a.wait = a.cd;
     this.event("shot", a, b);
+    if (this.fixing && b === this.sniper) this.sniper.counter = a;
     if (a.t === "spit") {
       this.acid.push({
         x: a.x + 1.15 * Math.sin(aim),
@@ -1855,6 +2004,7 @@ var Game = class {
     this.damage(b, a.dmg);
   }
   seen(p, observer = this.controlled) {
+    if (this.signal) return !!this.exit || this.sources.some((a) => (p.x - a.x) ** 2 + (p.y - a.y) ** 2 <= a.r * a.r);
     if (p.den) return this.roomFor(observer) === p.den;
     if (this.available && !this.below(this.sniper) && dist(this.sniper, p) < 7.8) return true;
     return this.day || p.t === "spit" && p.strikeAt != null || dist(p, this.hero) < 7.8 || dist(p, this.hq) < 5 || this.o.some((a) => a.t === "tower" && !a.plan && a.hp > 0 && dist(p, a) < a.range);
@@ -1966,17 +2116,17 @@ var Game = class {
       this.night();
       if (this.end) return;
     }
-    if (this.jam && this.day && !this.exit && this.patrols.length && rules.daySeconds - this.left >= this.patrols[0].at)
+    if (this.jam?.hp && this.day && !this.exit && this.patrols.length && rules.daySeconds - this.left >= this.patrols[0].at)
       this.spawnPatrol(this.patrols.shift());
     if (this.rest) {
       this.rest = Math.max(0, this.rest - dt);
       if (this.rest < 1e-7) this.nextWave();
     }
     if (!this.day && !this.rest) while (this.sent < this.count && this.sent * 0.76 <= -this.left) {
-      const n = this.sent++, side = this.fronts[n % this.fronts.length], spawn = this.approach(side);
+      const n = this.sent++, side = this.fronts[n % this.fronts.length], millAttack = this.fixing && n % 3 === 1 && !(this.round === 5 && n === this.count - 1), spawn = this.approach(side, millAttack ? this.sniper : this.hq);
       let t = this.wave >= 2 && n % 12 === 5 ? "big" : this.wave >= 1 && n % (this.wave === 1 ? 18 : 9) === 2 ? "spit" : (this.wave || this.round >= 4) && n % 4 === 1 ? "dash" : "rot";
       if (this.round === 5 && n === this.count - 1) t = "goliath";
-      this.add(t, spawn.x, spawn.y);
+      this.add(t, spawn.x, spawn.y).millAttack = millAttack;
       if (t === "goliath") this.event("goliath");
     }
     const allies = this.o.filter((a) => a.ally && !a.lost && !a.hidden), enemies = this.o.filter((a) => a.bad);
@@ -1993,6 +2143,10 @@ var Game = class {
       }
       if (a.bad) {
         a.moving = false;
+        if (a.local) {
+          this.localStep(a, dt);
+          continue;
+        }
         if (a.patrol) {
           this.patrolStep(a, allies, dt);
           continue;
@@ -2006,7 +2160,7 @@ var Game = class {
         const canHit = goal === this.hero && a.t !== "spit" ? closeEnough(a, goal) : dist(a, goal) <= a.range + goal.r + 0.17;
         if (canHit) this.hit(a, goal);
         else {
-          const obstruction = this.nearest(a, allies, (b2) => b2 !== this.hq && b2 !== this.hero && !trap(b2) && dist(a, b2) <= a.range + b2.r + 0.17);
+          const obstruction = this.signal && a.t === "spit" ? null : this.nearest(a, allies, (b2) => b2 !== this.hq && b2 !== this.hero && !trap(b2) && dist(a, b2) <= a.range + b2.r + 0.17);
           if (obstruction) this.hit(a, obstruction);
           else this.move(a, goal, dt);
         }
@@ -2061,7 +2215,8 @@ var Game = class {
       const undergroundUnit = (a === this.hero || a === this.sniper) && this.below(a);
       const valid = (b2) => b2.hp > 0 && !!b2.den === undergroundUnit && (a.axe ? closeEnough(a, b2) : dist(a, b2) <= a.range + b2.r) && this.seen(b2, a);
       const priority = a === this.hero ? this.focus : a === this.sniper ? a.focus : null;
-      const b = priority && valid(priority) ? priority : this.nearest(a, enemies, valid);
+      const counter = a === this.sniper && this.fixing && a.counter;
+      const b = counter && counter.hp > 0 && dist(a, counter) <= 16 ? counter : priority && valid(priority) ? priority : this.nearest(a, enemies, valid);
       if (b) {
         this.hit(a, b);
       }
@@ -2099,9 +2254,13 @@ var Game = class {
     this.recordSupplies();
     if (this.hq.hp <= 0) this.end = "Truck destroyed";
     else if (this.signal && this.sniper.hp <= 0) this.end = "Sniper killed";
-    else if (!this.day && !this.rest && !this.acid.length && this.sent === this.count && !this.o.some((a) => a.bad && !a.cache && !a.den)) {
+    else if (!this.day && !this.rest && !this.acid.length && this.sent === this.count && !this.o.some((a) => a.bad && !a.local && !a.cache && !a.den)) {
       if (this.round === 5) {
         this.nightsSurvived++;
+        if (this.signal) {
+          this.transmitted = true;
+          this.fixing = false;
+        }
         this.day = true;
         this.fronts = [];
         this.rev++;
@@ -2121,6 +2280,59 @@ var Game = class {
     }
   }
 };
+
+// visibility.js
+var masks = /* @__PURE__ */ new WeakMap();
+function cover(c, g2, V2, w, h) {
+  if (!g2.signal || g2.exit) return;
+  let state = masks.get(g2);
+  if (!state) {
+    state = {};
+    masks.set(g2, state);
+  }
+  const mini2 = !V2, slot = mini2 ? "map" : "world", sy2 = 0.692;
+  let layer = state[slot];
+  if (!layer) {
+    const img2 = document.createElement("canvas");
+    img2.width = img2.height = 384;
+    const ctx3 = img2.getContext("2d");
+    layer = state[slot] = { img: img2, ctx: ctx3 };
+  }
+  const { img, ctx: ctx2 } = layer;
+  if (layer.key !== g2.surveyKey) {
+    layer.key = g2.surveyKey;
+    ctx2.globalCompositeOperation = "source-over";
+    ctx2.fillStyle = "#0b0913";
+    ctx2.fillRect(0, 0, 384, 384);
+    ctx2.globalCompositeOperation = "destination-out";
+    ctx2.fillStyle = "#0005";
+    const proj = (x2, y2) => mini2 ? y2 : (V2.y(y2, x2) - V2.Y) / V2.s / sy2;
+    for (let i = 0; i < g2.explored.length; i++) if (g2.explored[i]) {
+      const x2 = i % 192 - 95.5, y2 = Math.floor(i / 192) - 95.5;
+      ctx2.fillRect(2 * (x2 + 96) - 1, Math.round(2 * (proj(x2, y2) + 96)) - 1, 2, 2);
+    }
+    for (const a of g2.sources) {
+      const x2 = 2 * (96 + a.x), y2 = 2 * (96 + proj(a.x, a.y)), r = 2 * a.r;
+      const light = ctx2.createRadialGradient(x2, y2, r * 0.77, x2, y2, r * 1.08);
+      light.addColorStop(0, "#000");
+      light.addColorStop(1, "#0000");
+      ctx2.fillStyle = light;
+      ctx2.fillRect(x2 - r * 1.1, y2 - r * 1.1, r * 2.2, r * 2.2);
+    }
+  }
+  const x = mini2 ? 0 : V2.x(-96), y = mini2 ? 0 : V2.Y - 96 * V2.s * sy2;
+  const W = mini2 ? w : 192 * V2.s, H = mini2 ? h : W * sy2;
+  c.save();
+  c.fillStyle = "#0b0913";
+  if (!mini2) {
+    c.fillRect(0, 0, w, Math.max(0, y));
+    c.fillRect(0, y + H, w, Math.max(0, h - y - H));
+    c.fillRect(0, 0, Math.max(0, x), h);
+    c.fillRect(x + W, 0, Math.max(0, w - x - W), h);
+  }
+  c.drawImage(img, x, y, W, H);
+  c.restore();
+}
 
 // ../v46/node_modules/three/build/three.module.js
 var REVISION = "170";
@@ -9793,7 +10005,7 @@ function mutant(type, frame2) {
   g2.computeVertexNormals();
   return g2;
 }
-function eyeLight(ids, w, h, canvas3, acid) {
+function eyeLight(ids, w, h, canvas3, acid, violet = false) {
   const groups = Array.from({ length: 5 }, () => [0, 0, 0]);
   for (let i = 0; i < ids.length; i++) if (ids[i]) {
     const p = groups[ids[i]];
@@ -9810,10 +10022,10 @@ function eyeLight(ids, w, h, canvas3, acid) {
     }
     const x = sx / count, y = sy2 / count, r = Math.min(10, 3 + Math.sqrt(count) * 1.28);
     const halo = c.createRadialGradient(x, y, 0, x, y, r);
-    halo.addColorStop(0, acid ? "#bbff51" : "#ff6452");
-    halo.addColorStop(0.19, acid ? "#68ff00fa" : "#ff0900fa");
-    halo.addColorStop(0.36, acid ? "#70ff0078" : "#ff000078");
-    halo.addColorStop(1, acid ? "#60ff0000" : "#e8000000");
+    halo.addColorStop(0, violet ? "#fff3ff" : acid ? "#bbff51" : "#ff6452");
+    halo.addColorStop(0.19, violet ? "#ec71fffa" : acid ? "#68ff00fa" : "#ff0900fa");
+    halo.addColorStop(0.36, violet ? "#bf13ffad" : acid ? "#70ff0078" : "#ff000078");
+    halo.addColorStop(1, violet ? "#9a10ff00" : acid ? "#60ff0000" : "#e8000000");
     c.fillStyle = halo;
     c.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
@@ -10174,6 +10386,49 @@ function shrub(v) {
   }
   if (v === 1) for (let i = 0; i < 6; i++) D(16744498, rand() * 1.2 - 0.6, 0.69 + rand() * 0.22, 0.51, 0.086, 0.09, 0.09);
 }
+function infected(t, v) {
+  const buck = t === "deer", bear = t === "bearWild", small = t === "squirrel";
+  const fur = bear ? 2235180 : buck ? 8413778 : 5653585;
+  const belly = bear ? 4338497 : buck ? 11313795 : 9663593;
+  const sore = 9454445, claw = 13876630;
+  const step = [0, 1, 0, -1][v] || 0, lunge = v >= 4 ? Math.sin((v - 4) * 0.52) : 0;
+  const y = buck ? 1.05 : bear ? 0.78 : 0.39, w = bear ? 0.59 : buck ? 0.33 : 0.22, z = bear ? 0.9 : buck ? 0.72 : 0.39;
+  const headY = y + (buck ? 0.56 : bear ? 0.19 : 0.15) - lunge * 0.18, headZ = z + lunge * 0.2;
+  const r = bear ? 0.46 : buck ? 0.31 : 0.235;
+  D(fur, 0, y, 0, w, y * 0.32 + w * 0.52, z);
+  D(belly, 0, y * 0.88, z * 0.47, w * 0.83, w * 0.76, z * 0.48);
+  D(fur, 0, (y + headY) * 0.5, z * 0.69, r, r * (buck ? 1.85 : 1.07), r, -0.43);
+  D(fur, 0, headY, headZ, r, r * 0.92, r);
+  D(belly, 0, headY - r * 0.23, headZ + r * 0.73, r * 0.67, r * 0.52, r * 0.62);
+  D(ink, 0, headY - r * 0.13, headZ + r * 1.24, r * 0.39, r * 0.27, r * 0.26);
+  for (const k of [-1, 1]) {
+    for (const j of [-1, 1]) {
+      const x = k * w * 0.58, leg = j * z * 0.53, shift = j * k * step * 0.16;
+      D(fur, x, y * 0.68, leg, w * 0.45, y * 0.45, w * 0.44, shift * 1.6);
+      B(fur, x, y * 0.33, leg + shift, w * 0.51, y * 0.62, w * 0.55, -shift * 2);
+      D(ink, x, 0.085, leg + shift * 1.35 + 0.035, w * 0.4, 0.105, w * 0.51);
+      D(sore, k * w * 0.84, y + 0.05, j * z * 0.25, w * 0.18, w * 0.36, w * 0.27);
+    }
+    D(fur, k * r * 0.7, headY + r * 0.73, headZ - r * 0.12, r * 0.38, r * (bear ? 0.4 : 0.7), r * 0.29, 0, 0, -k * 0.48);
+    if (buck) {
+      B(claw, k * 0.34, headY + 0.46, headZ - 0.13, 0.074, 0.79, 0.08, -0.39, 0, -k * 0.53);
+      for (let n = 0; n < 3; n++) B(claw, k * (0.22 + n * 0.13), headY + 0.45 + n * 0.17, headZ - 0.12 - n * 0.08, 0.06, 0.33, 0.07, 0.2, 0, k * 0.19);
+    }
+    if (bear) P(claw, k * 0.17, headY - 0.19, headZ + 0.46, 0.062, 0.22);
+  }
+  if (small) {
+    D(fur, 0, 0.63, -0.42, 0.22, 0.5, 0.23, -0.32);
+    D(belly, 0, 1, -0.31, 0.19, 0.24, 0.32, 0.32);
+  } else D(fur, 0, y + 0.1, -z, 0.13, 0.23, 0.17);
+  for (let i = 0; i < 3; i++) D(i === 1 ? 11365003 : sore, 0.08, y + w * 0.72 + 0.035, i * z * 0.27 - 0.32 * z, 0.082, 0.115, 0.085);
+  const eyeStart = list.length;
+  for (const k of [-1, 1]) D(13920767, k * r * 0.54, headY + r * 0.16, headZ + r * 0.75, r * 0.255, r * 0.25, r * 0.19);
+  for (let i = 0; i < list.length; i++) {
+    const eye = new Uint8Array(list[i].attributes.position.count);
+    if (i >= eyeStart) eye.fill(i - eyeStart + 1);
+    list[i].setAttribute("eye", new Uint8BufferAttribute(eye, 1));
+  }
+}
 function geometry(t, v = 0) {
   let key = t + v;
   const chopping = t === "chop";
@@ -10187,7 +10442,13 @@ function geometry(t, v = 0) {
   list = [];
   root = null;
   rand = rng(4932 + (t === "axe" ? 0 : v));
-  if (t === "ridge") {
+  if (["bearWild", "deer", "squirrel"].includes(t)) infected(t, v);
+  else if (t === "hardware") {
+    B(ink, 0, 0.38, 0, 1.18, 0.69, 0.83);
+    B(15309353, 0, 0.61, 0, 1.24, 0.32, 0.88);
+    for (const x of [-0.4, 0.4]) B(steel, x, 0.45, 0, 0.095, 0.78, 0.93);
+    B(ice, 0, 0.48, 0.46, 0.32, 0.16, 0.06);
+  } else if (t === "ridge") {
     ledge(0, 0, 0, 5.94, 3.2, 5.7, [6501687, 8602166, 9783345, 12345910], 0.21);
     ledge(-0.4, 2.8, -0.4, 4.61, 1.75, 4.5, [12216898, 8929321, 13731152, 13730891], 0.31);
     ledge(0.5, 4.2, -0.8, 2.87, 0.92, 2.73, [9192233, 11293998, 13662276, 16035427], 0.5);
@@ -10656,6 +10917,7 @@ function line(c, x, y, X, Y, color, w) {
   c.stroke();
 }
 function sprite(t, angle = 0, frame2 = 0) {
+  const violet = ["deer", "bearWild", "squirrel"].includes(t);
   let key = t + angle + "-" + frame2;
   if (cache2.has(key)) return cache2.get(key);
   let g2 = geometry(t, frame2), p = g2.attributes.position.array, n = g2.attributes.normal.array, col = g2.attributes.color.array, cos = Math.cos(angle), sin = Math.sin(angle), s = roles.includes(t) || ["guard", "big", "goliath", "rot", "dash", "spit"].includes(t) ? 66 : 48;
@@ -10668,7 +10930,7 @@ function sprite(t, angle = 0, frame2 = 0) {
     left = Math.min(left, x);
     right = Math.max(right, x);
   }
-  let w = Math.ceil(right - left) + 4, h = Math.ceil(hi - low) + 4, a = canvas(w, h), ctx2 = a.getContext("2d", { willReadFrequently: true }), im = ctx2.createImageData(w, h), buf = im.data, eyes = g2.attributes.eye?.array, visible = eyes && cos > -0.35 && new Uint8Array(w * h), depth = new Float32Array(w * h).fill(-1e4);
+  let w = Math.ceil(right - left) + 4, h = Math.ceil(hi - low) + 4, a = canvas(w, h), ctx2 = a.getContext("2d", { willReadFrequently: true }), im = ctx2.createImageData(w, h), buf = im.data, eyes = g2.attributes.eye?.array, visible = eyes && (violet || cos > -0.35) && new Uint8Array(w * h), depth = new Float32Array(w * h).fill(-1e4);
   for (let i = 0; i < pts.length; i += 9) {
     let nx = n[i] * cos + n[i + 2] * sin, nz = -n[i] * sin + n[i + 2] * cos, ny = n[i + 1];
     if (ny * sy + nz * up <= 0) continue;
@@ -10688,7 +10950,7 @@ function sprite(t, angle = 0, frame2 = 0) {
         if (visible) {
           visible[j] = eyes[i / 3];
           if (visible[j]) {
-            buf.set(t === "spit" ? [112, 255, 20, 255] : [255, col[i + 1] > 0.1 ? 84 : 4, 5, 255], 4 * j);
+            buf.set(violet ? [241, 112, 255, 255] : t === "spit" ? [112, 255, 20, 255] : [255, col[i + 1] > 0.1 ? 84 : 4, 5, 255], 4 * j);
             continue;
           }
         }
@@ -10704,7 +10966,7 @@ function sprite(t, angle = 0, frame2 = 0) {
   sc.globalCompositeOperation = "source-in";
   sc.fillStyle = "#172d29";
   sc.fillRect(0, 0, w, h);
-  let o = { a, pixels: eyes ? buf : null, glow: visible && eyeLight(visible, w, h, canvas, t === "spit"), shadow, s, l: left - 2, h: low - 2 };
+  let o = { a, pixels: eyes ? buf : null, glow: visible && eyeLight(visible, w, h, canvas, t === "spit", violet), shadow, s, l: left - 2, h: low - 2 };
   cache2.set(key, o);
   return o;
 }
@@ -10744,7 +11006,7 @@ function routes(stop) {
     strokes.push({ path, size, asphalt, points });
   }
   if (stop === 2) for (const line2 of trails.slice(1)) road(line2, 3.45);
-  road([[-128, 0], [128, 0]], 4.1, true);
+  road(stop === 1 ? millRoad : [[-128, 0], [128, 0]], 4.1, true);
   return strokes.sort((a, b) => a.asphalt - b.asphalt);
 }
 function roadway(x, y, padding) {
@@ -10881,7 +11143,7 @@ function terrain(g2) {
   }
   for (let i = 0; i < 34e3; i++) {
     const x = r() * 256 - 128, y = r() * 256 - 128;
-    const lane = Math.abs(y);
+    const lane = g2.jam ? Infinity : Math.abs(y);
     if (lane < 2.1 || roadway(x, y, 0)) continue;
     if (g2.signal || lane < 3.5 || i % 3) {
       const size = 0.09 + r() * 0.25;
@@ -11049,7 +11311,7 @@ function mapInit(g2) {
   }
   for (let i = 0; i < 760; i++) {
     let x = r() * MAP - MAP / 2, y = r() * MAP - MAP / 2;
-    if (g2.jam && Math.abs(x) < 21 && Math.abs(y + 28) < 21 || g2.cave && edge(x, y) < 2 || g2.water({ x, y }, 1.3) || roadway(x, y, 1) || Math.abs(y) < 2.5 || Math.hypot(x, y) < 7 || g2.o.concat(deco).some((a) => dist(a, { x, y }) < a.r + 0.93))
+    if (g2.jam && Math.abs(x) < 21 && Math.abs(y + 28) < 21 || g2.cave && edge(x, y) < 2 || g2.water({ x, y }, 1.3) || roadway(x, y, 1) || !g2.jam && Math.abs(y) < 2.5 || Math.hypot(x, y) < 7 || g2.o.concat(deco).some((a) => dist(a, { x, y }) < a.r + 0.93))
       continue;
     deco.push({ t: "bush", x, y, r: 0.68, v: r(), prop: true });
   }
@@ -11150,7 +11412,7 @@ function draw(c, g2, cam2, w, h, sel, ghost, fx2, now, hover, residual = 0) {
     const wield = a === g2.hero && (a.chopping || a.axe || striking);
     if (striking) angle = Math.round(a.swingFace * 6 / PI) * PI / 6;
     const frame2 = striking ? Math.round(age < 0.12 ? 4 + 9 * age / 0.12 : age < 0.32 ? 13 * (1 - (age - 0.12) / 0.2) : 4 * (age - 0.32) / 0.16) : 4;
-    let spriteData = sprite(a === g2.hero ? wield ? chop && (striking || a.chopping) ? "chop" : "axe" : ["driver", "ak", "mini", "shotgun"][g2.weapon] : a.skin === "bear" && a.wait > 0.8 ? "snapped" : a.skin || t, angle, attacking ? 4 + attackFrame : wield ? frame2 : t === "pine" || t === "bush" ? Math.floor(a.v * 3) : a.t !== "hq" && a.moving ? Math.floor(a.walk) % 4 : 0), { l, h: top, a: pic, s: ss, shadow } = spriteData, f = s * scale * (spriteData.pixels ? 1.5 : 1) / ss;
+    let spriteData = sprite(a === g2.hero ? wield ? chop && (striking || a.chopping) ? "chop" : "axe" : ["driver", "ak", "mini", "shotgun"][g2.weapon] : a.skin === "bear" && a.wait > 0.8 ? "snapped" : a.skin || t, angle, attacking ? 4 + attackFrame : wield ? frame2 : t === "pine" || t === "bush" ? Math.floor(a.v * 3) : a.t !== "hq" && a.moving ? Math.floor(a.walk) % 4 : 0), { l, h: top, a: pic, s: ss, shadow } = spriteData, f = s * scale * (a.wild ? 1.06 : spriteData.pixels ? 1.5 : 1) / ss;
     objects.push({ a, angle, age, frame: frame2, chop, pixels: spriteData.pixels, glow: spriteData.glow, x, y, l: l * f, top: top * f, pic, f, shadow });
   }
   objects.sort((a, b) => a.y - b.y);
@@ -11320,7 +11582,7 @@ function draw(c, g2, cam2, w, h, sel, ghost, fx2, now, hover, residual = 0) {
       }
       c.restore();
     }
-    const marker = !g2.investigated ? g2.signal : g2.sniper.lost ? g2.sniper : null;
+    const marker = g2.seen(g2.signal) && (!g2.investigated || g2.components === 2 && !g2.fixing) ? g2.signal : null;
     if (marker) {
       const x = V2.x(marker.x), y = V2.y(marker.y, marker.x) - s * 3.1;
       c.save();
@@ -11459,6 +11721,19 @@ function draw(c, g2, cam2, w, h, sel, ghost, fx2, now, hover, residual = 0) {
         c.globalAlpha = 0.75 * (1 - u);
         circle(c, x + s * (1.35 - 0.58 * u + 0.17 * Math.sin(u * 6 + i)), y - s * (0.26 + 2.8 * u), s * (0.24 + 0.48 * u), "#34313a");
       }
+      c.restore();
+    }
+    if (a.t === "hardware" && g2.seen(a) && g2.investigated || a === g2.transmitter && g2.fixing) {
+      const part2 = g2.hardware.find((p) => p.model === a);
+      const label = part2 ? part2.name.toUpperCase() : "REPAIRING \u2022 " + Math.ceil(g2.sniper.hp) + " HP";
+      c.save();
+      c.font = "800 15px Cond";
+      c.textAlign = "center";
+      const width = c.measureText(label).width + 20;
+      c.fillStyle = "#181420ed";
+      c.fillRect(x - width / 2, yy - 22, width, 23);
+      c.fillStyle = "#ffdc77";
+      c.fillText(label, x, yy - 6);
       c.restore();
     }
     if (a === g2.jam) {
@@ -11601,6 +11876,7 @@ function draw(c, g2, cam2, w, h, sel, ghost, fx2, now, hover, residual = 0) {
     }
     c.globalAlpha = 1;
   }
+  cover(c, g2, V2, w, h);
 }
 function mini(c, g2, cam2, w, h) {
   const m = c.canvas.width, S = m / MAP;
@@ -11647,11 +11923,12 @@ function mini(c, g2, cam2, w, h) {
   }
   if (g2.signal) {
     for (const p2 of g2.mist) circle(c, m / 2 + p2.x * S, m / 2 + p2.y * S, p2.r * S, "#ba56faab");
-    if (!g2.escorted) {
-      const p2 = !g2.investigated ? g2.signal : g2.sniper.lost ? g2.sniper : g2.hq;
+    cover(c, g2, null, m, m);
+    if (!g2.exit) {
+      const p2 = g2.signal;
       const x = m / 2 + p2.x * S, y = m / 2 + p2.y * S;
       circle(c, x, y, 7 + 2 * Math.sin(g2.time * 4), "#ffcd5055");
-      circle(c, x, y, 4, "#ffe776");
+      circle(c, x, y, 4, g2.fixing ? "#62ecff" : "#ffe776");
     }
   }
   if (!g2.rest) for (let i of g2.fronts) circle(c, m * [0.5, 0.968, 0.5, 0.032][i], m * [0.032, 0.5, 0.968, 0.5][i], 7, "#ff643b");
@@ -11854,9 +12131,19 @@ function effect(kind, a, life, opt) {
 }
 function event(kind, a, b) {
   if (g?.end === "Overrun at nightfall") return;
-  if (kind === "radio") return exchange([["RADIO", "\u201CBlack Pine sawmill, northeast of the relay. Last man left from my squad. Anybody copy?\u201D"]]);
-  if (kind === "found" && g.signal) return exchange([["SNIPER", "\u201CThought that radio died on me. Got room for one more?\u201D"], ["HANK", "\u201CI work alone, soldier.\u201D"], ["SNIPER", "\u201CThen who\u2019s watching your back while you drive?\u201D"], ["HANK", "\u201C...Fine. You get the passenger seat. Keep those boots off my dash.\u201D"]]);
-  if (kind === "escorted") return toast("Back at the truck \u2022 Prepare for the Brutes");
+  if (kind === "found" && g.signal) return exchange([
+    ["SNIPER", "\u201CYou picked up my locator beacon! My unit\u2019s still out there, but my transmitter\u2019s fried.\u201D"],
+    ["HANK", "\u201CI\u2019ve got a delivery to make. How long to get it talking?\u201D"],
+    ["SNIPER", "\u201CTill morning. I need a power regulator from the logging camp out west and a radio module from the outpost up northeast.\u201D"],
+    ["SNIPER", "\u201CI\u2019ll help you get \u2019em. Once I start the repairs here, I\u2019ll need you to cover me.\u201D"],
+    ["HANK", "\u201CAll right. One night. Then you\u2019re riding shotgun.\u201D"]
+  ]);
+  if (kind === "partFound") {
+    tone(570, 990, 0.2, 0.32);
+    return toast(a.name + " recovered \u2022 " + g.components + "/2");
+  }
+  if (kind === "held") return toast("Clear the infected guarding the equipment");
+  if (kind === "fixing") return toast("Sniper repairing the transmitter \u2022 Defend both positions");
   if (kind === "poison") {
     effect("text", a, 0.45, { msg: "\u22122", height: 1.5 });
     return;
@@ -11967,7 +12254,7 @@ function event(kind, a, b) {
       }
     }
   } else if (kind == "pop") {
-    if (!muted && a.bad && a.t !== "guard") combatSound?.trigger(a.t, a.x - cam.x, cam.zoom);
+    if (!muted && a.bad && !a.wild && a.t !== "guard") combatSound?.trigger(a.t, a.x - cam.x, cam.zoom);
     if (balloons && a.bad) {
       celebrate(effect, a);
       return;
@@ -12108,9 +12395,14 @@ function morningLine() {
   opening.setAttribute("aria-labelledby", "speaker");
   opening.classList.add("talking");
   set("line", "\u201CGawd, dang he packed a punch that one! Well at least ma gal's fixed and I can hit the road!\u201D");
+  if (g.signal) {
+    set("speaker", "SNIPER");
+    set("line", "\u201CBlack Pine to command. Message sent. They heard us, Hank! Let\u2019s hit the road.\u201D");
+  }
   set("advanceLine", "Close \u276D");
   $("advanceLine").onclick = () => {
     opening.close();
+    set("speaker", "HANK");
     opening.classList.remove("talking");
     returnToCab();
   };
@@ -12122,6 +12414,11 @@ function stage(phase) {
   finale.age = 0;
 }
 function returnToCab() {
+  if (g.signal) {
+    stage("rendezvous");
+    for (const owner of [g, g.sniper]) g.command(g.hq, "return", g.hq, false, owner);
+    return;
+  }
   stage("walk");
   if (g.command(g.hq, "board", g.hq)) stage("cut");
 }
@@ -12136,13 +12433,22 @@ function updateFinale(dt) {
   if (f.phase === "sunrise") {
     const k = smooth(t / 2.6);
     cam.darkness = 1 - k;
-    cam.x = f.from.x + (g.hero.x - f.from.x) * k;
-    cam.y = f.from.y + (g.hero.y - 2.35 - f.from.y) * k;
+    const speaker = g.signal ? g.sniper : g.hero;
+    cam.x = f.from.x + (speaker.x - f.from.x) * k;
+    cam.y = f.from.y + (speaker.y - 2.35 - f.from.y) * k;
     cam.zoom = f.from.zoom + (1.35 - f.from.zoom) * k;
     if (k === 1) {
-      if (!g.wave) morningLine();
+      if (!g.wave || g.signal) morningLine();
       else returnToCab();
     }
+  } else if (f.phase === "rendezvous") {
+    for (const owner of [g, g.sniper]) g.advance(dt, 6, owner);
+    cam.x += (g.hq.x - cam.x) * Math.min(1, dt * 2);
+    cam.y += (g.hq.y - cam.y) * Math.min(1, dt * 2);
+    if (dist(g.hero, g.hq) < 4.3 && dist(g.sniper, g.hq) < 4.3) {
+      g.ride();
+      driveAway();
+    } else if (t > 6 || !g.orders.length && !g.sniper.orders.length) stage("cut");
   } else if (f.phase === "walk") {
     g.advance(dt, 4.25);
     if (g.driving) driveAway();
@@ -12196,15 +12502,15 @@ var redstone = briefingNodes.map((n) => n.textContent);
 var mill = [
   "Mission 02",
   "Mill Creek",
-  "The only road east is buried under fallen timber.",
-  "The canyon walls rule out a detour. Right-click the timber to put Hank\u2019s axe to work. Watch for scavenger patrols. If the pass is still blocked at dawn, another day begins. The plateau north of the highway has two ramps to defend, one north and one south. You can drive at night. Survive one night, then board the truck in daylight once the pass is clear. Watch for green acid and close in on the Spitters."
+  "The scavengers have sealed the pass. Nobody gets in or out.",
+  "Follow the winding highway from the southwest to the eastern canyon. Right-click the timber to put Hank\u2019s axe to work. Scavengers patrol the blockade in pairs. If the pass is still blocked at dawn, another day begins. The plateau north of the highway has two ramps to defend, one north and one south. You can drive at night. Survive one night, then board the truck in daylight once the pass is clear. Watch for green acid and close in on the Spitters."
 ];
 opening.oncancel = (e) => e.preventDefault();
 var pineBrief = [
   "Mission 03",
   "Black Pine",
-  "A military distress call cuts through the static.",
-  "A weak signal is coming from a logging camp northwest of the truck. Follow the yellow pulse to the radio, find the soldier, and get both men back on foot before nightfall. The black pines can be cut down. The purple fog burns everything it touches. Keep the Sniper alive through five waves and use the workbench to upgrade your turrets."
+  "A military locator beacon is pulsing in the southeast.",
+  "Follow the yellow pulse to the lumber mill. The truck is running, so choose where to make camp. Keep an eye out for infected wildlife and steer clear of the purple mist. Your crew, truck, and watchtowers reveal the forest as you explore."
 ];
 function exchange(lines) {
   started = false;
@@ -12295,8 +12601,8 @@ function start(last, index = last ? last.wave + 1 : 0) {
   pool = 0;
   pointer = null;
   g = new Game(event, index, last);
-  cam.x = 0;
-  cam.y = 3;
+  cam.x = g.hq.x;
+  cam.y = g.hq.y;
   fx = [];
   keys = {};
   started = false;
@@ -12315,15 +12621,24 @@ $("millChop").onclick = () => {
   choose(g.hero);
   order(g.jam, "chop", g.jam);
 };
+$("toRadio").onclick = () => {
+  if (!g.available) return toast("Exit the pickup to send the Sniper");
+  choose(g.sniper);
+  order(g.signal, "move", null);
+};
 function preparation() {
   const p = g.prep;
   $("objectives").hidden = !p && !g.jam && !g.signal;
   $("pine").hidden = !g.signal;
   if (g.signal) {
-    const flags = [!!g.investigated, !g.sniper.lost, !!g.escorted, !!g.nightsSurvived];
+    const flags = [!!g.investigated, g.components === 2, !!(g.fixing || g.transmitted), !!g.nightsSurvived];
+    set("partRadio", g.components + " / 2");
+    set("radioSites", g.investigated ? g.hardware.filter((a) => !a.taken).map((a) => a.name + " \u2022 " + a.area).join("\n") : "");
+    $("toRadio").hidden = g.components !== 2 || !!g.fixing || !!g.exit;
+    for (const li of document.querySelectorAll("#pine li:not(:first-child)")) li.hidden = !g.investigated;
     document.querySelectorAll("#pine li").forEach((li, i) => li.classList.toggle("done", flags[i]));
     set("objectiveCount", flags.filter(Boolean).length + " / 4");
-    set("deadline", g.exit ? "Black Pine secured" : g.escorted ? "Keep the Sniper and truck alive" : "Return together before nightfall");
+    set("deadline", g.exit ? "Black Pine secured" : g.fixing ? "Repairing \u2022 Hold both positions until dawn" : g.investigated ? "Start repairs before nightfall" : "Follow the yellow beacon southeast");
     $("deadline").classList.toggle("complete", !!g.exit);
   }
   $("mill").hidden = !g.jam;
@@ -12369,9 +12684,13 @@ function hud() {
   $("life").style.width = g.hero.hp / g.hero.max * 100 + "%";
   $("hull").style.width = Math.max(0, g.hq.hp / g.hq.max * 100) + "%";
   set("aid", "C \u2022 First aid " + g.kits + "/3");
+  $("aid").title = "Restore up to 120 HP to " + (g.signal && g.sniperSelected ? "the Sniper" : "Hank") + " (C)";
   const sniper = g.controlled === g.sniper;
-  $("marksman").hidden = $("squad").hidden = !g.available;
-  if (g.available) set("marksHP", Math.ceil(g.sniper.hp) + " / " + g.sniper.max);
+  $("marksman").hidden = !g.available && !g.fixing;
+  $("squad").hidden = !g.available || g.driving;
+  $("marksman").querySelector("b").textContent = g.fixing ? "Repairing" : "2 \xB7 Sniper";
+  $("marksman").title = g.fixing ? "View the transmitter" : "Select Sniper";
+  if (g.available || g.fixing) set("marksHP", Math.ceil(g.sniper.hp) + " / " + g.sniper.max);
   for (const id of ["hank", "marksman", "squad"]) {
     const on = g.grouped || (id === "hank" ? !sniper : id === "marksman" && sniper);
     $(id).classList.toggle("on", on);
@@ -12379,7 +12698,7 @@ function hud() {
   }
   $("weapon").disabled = sniper || !g.wave;
   $("legend").style.display = g.viewingCave ? "none" : "";
-  set("heading", g.day || g.end ? "" : g.rest ? "Next wave in " + Math.ceil(g.rest) + "s" : g.count - g.sent + g.o.filter((a) => a.bad && !a.cache && !a.den).length + " mutants left");
+  set("heading", g.day || g.end ? "" : g.rest ? "Next wave in " + Math.ceil(g.rest) + "s" : g.count - g.sent + g.o.filter((a) => a.bad && !a.local && !a.cache && !a.den).length + " mutants left");
   preparation();
   set("mission", "");
   const refund = g.refund(selected);
@@ -12393,7 +12712,7 @@ function hud() {
   $("fixTruck").disabled = !cost || g.driving || g.hq.hp <= 0 || !g.scrap && !g.repairingTruck;
   set("fixTruck", cost && g.repairingTruck ? "Stop repairs" : g.driving ? "Exit truck to repair" : !cost ? "Repair truck \u2022 Full" : !g.scrap ? "Repair \u2022 Need scrap" : "Repair truck \u2022 " + cost + " scrap");
   $("fixTruck").title = "Hank repairs up to 12 HP per scrap. Full repair costs " + cost + " scrap. Repairs stop when scrap runs out.";
-  set("ride", g.driving ? "Exit truck" : sniper || g.signal && !g.escorted || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3 ? "Return to truck" : g.jam && g.exit && !g.jam.hp ? "Board & depart" : "Drive pickup");
+  set("ride", g.driving ? "Exit truck" : sniper || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3 ? "Return to truck" : g.jam && g.exit && !g.jam.hp ? "Board & depart" : "Drive pickup");
   set("weapon", sniper ? "Sniper rifle" : (g.hero.chopping || g.hero.axe ? "Axe" : g.weapon === 3 ? g.shells ? "Shotgun " + g.shells + "/2" : "Reloading\u2026" : weapons[g.weapon]) + (g.wave ? " (Q)" : ""));
   for (let b of $("actions").children) b.lastChild.classList.toggle("poor", g[b.dataset.resource] < Number(b.dataset.price) || g.scrap < Number(b.dataset.metal));
   if (performance.now() > toastTime) $("toast").style.display = "none";
@@ -12466,6 +12785,10 @@ function showOverrun() {
   requestAnimationFrame(frame2);
 }
 function panel(type) {
+  const pauseMenu = !type && !g.end;
+  $("panel").classList.toggle("pauseMenu", pauseMenu);
+  $("toMain").hidden = !pauseMenu;
+  $("dialogActions").prepend($(pauseMenu ? "resume" : "restart"));
   $("selectAgain").hidden = !!type && !g.end;
   drag = null;
   paused = true;
@@ -12474,6 +12797,7 @@ function panel(type) {
   $("tip").style.display = "none";
   $("overlay").style.display = "grid";
   $("resume").onclick = resume;
+  if (pauseMenu) $("resume").focus({ preventScroll: true });
   if (g.end === "Overrun at nightfall") {
     preparation();
     const missed = [...document.querySelectorAll("#redstone li:not(.done) .goalName")].map((el) => el.textContent);
@@ -12511,9 +12835,9 @@ function panel(type) {
     return;
   }
   set("title", g.end || (type === "guide" ? "Field guide" : type === "reset" ? "Restart route?" : "Paused"));
-  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before both men made it back to the truck. Follow the yellow signal and escort the Sniper home before dark." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Daytime scavenger pairs patrol the highway and canyon. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Follow the yellow pulse on foot. Purple fog deals 8 damage per second to both men, the truck, and mutants. The Sniper joins your selection when rescued. Press 1 for Hank, 2 for the Sniper, or 3 for both. Return to truck sends the selected units home. Bring both men within six tiles of the pickup before dark. Keep the Sniper alive until dawn. At the workbench, 145 scrap upgrades all present and future rifle turrets to twin-barrel MGs.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
+  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer, black bears and squirrel packs. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. A nearby Sniper boards with Hank. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
   set("resume", g.end ? "Retry mission" : "Resume");
-  set("restart", type === "reset" ? "Confirm restart" : "Restart mission");
+  set("restart", type === "reset" ? "Confirm restart" : "Restart Mission");
   $("restart").style.display = g.end ? "none" : "";
   $("restart").onclick = () => type === "reset" || g.end ? launchMission(g.wave) : panel("reset");
 }
@@ -12541,7 +12865,7 @@ $("fixTruck").onclick = () => {
   order(g.hq, "repair", g.hq);
 };
 $("ride").onclick = () => {
-  if (!g.driving && (g.sniperSelected || g.signal && !g.escorted || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3)) {
+  if (!g.driving && (g.sniperSelected || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3)) {
     cancel();
     center();
     return order(g.hq, "return", g.hq);
@@ -12590,6 +12914,7 @@ window.onkeydown = (e) => {
     return;
   }
   let k = e.key.toLowerCase();
+  if (k === " " && paused && e.target.closest("#panel button")) return;
   if (k === " ") e.preventDefault();
   if (e.repeat) return;
   if (!paused && k === "escape" && selected) {
@@ -12646,7 +12971,7 @@ function order(p, kind = "move", target = null, queue = false) {
   tone(620, 390, 0.018, 0.07);
 }
 function board() {
-  if (g.sniperSelected || g.signal && !g.escorted || g.viewingCave) {
+  if (g.sniperSelected || g.viewingCave) {
     center();
     return order(g.hq, "return", g.hq);
   }
@@ -12666,7 +12991,13 @@ function choose(unit, extend = false) {
   center();
   hud();
 }
-$("marksman").onclick = (e) => choose(g.sniper, e.shiftKey);
+$("marksman").onclick = (e) => {
+  if (g.fixing) {
+    scout = { ...g.signal };
+    return;
+  }
+  choose(g.sniper, e.shiftKey);
+};
 $("squad").onclick = () => choose("both");
 $("hank").onclick = (e) => choose(g.hero, e.shiftKey);
 function center() {
@@ -12730,10 +13061,12 @@ function point(e) {
   return p;
 }
 function pick(p) {
+  if (g.signal && !g.seen(p)) return null;
   const v = V(), inside = g.viewingCave, mutant2 = mutantAt(g, v.x(p.x), v.y(p.y, p.x));
   if (mutant2) return mutant2;
   let score2 = Infinity, hit = null;
   for (let a of g.o) {
+    if (g.signal && !g.seen(a)) continue;
     if (a === g.jam && Math.abs(a.x - p.x) < 4.1 && p.y > a.y - 7 && p.y < a.y + 4) return a;
     if (a.res) {
       if (inside) continue;
@@ -12834,6 +13167,10 @@ function worldClick(e) {
     }
   }
   if (e.button === 2) {
+    if (!a?.bad && g.signal && dist(p, g.signal) < 3.5 && g.components === 2 && g.available && !g.driving) {
+      if (!g.grouped) choose(g.sniper);
+      return order(g.signal, "move", null, e.shiftKey);
+    }
     if (a?.t === "wood" && !g.driving && g.wood >= g.woodCap) toast("Wood full \u2022 " + a.hp + " left here");
     if (a?.res && g.driving) toast("Park nearby \u2022 Press E and search on foot");
     if (g.sniperSelected && !a?.bad) {
@@ -12842,7 +13179,7 @@ function worldClick(e) {
     }
     if (tree(a) || a?.t === "jam") return order(a, "chop", a, e.shiftKey);
     if (a?.bad) {
-      if (g.driving) return toast("Exit the pickup to attack");
+      if (g.driving && !g.sniperSelected) return toast("Exit the pickup to attack");
       center();
       order(a, "attack", a, e.shiftKey);
       effect("ring", a, 0.48, { color: "#ff7c62" });
@@ -12938,7 +13275,7 @@ function frame(ms) {
       }
     }
     if (opening.open && opening.classList.contains("talking")) frameSpeaker();
-    const track2 = opening.open || finale?.phase === "sunrise" || drag ? cam : scout || g.controlled;
+    const track2 = opening.open || ["sunrise", "rendezvous"].includes(finale?.phase) || drag ? cam : scout || g.controlled;
     cam.wide = (cam.wide || 0) + ((g.driving ? 1 : 0) - (cam.wide || 0)) * Math.min(1, dt * 6);
     if (Math.abs(cam.wide - Math.round(cam.wide)) < 3e-3) cam.wide = Math.round(cam.wide);
     for (let axis of ["x", "y"]) {
@@ -13051,7 +13388,7 @@ function landscape(i) {
   const pines = [[4, 44], [23, 28], [40, 20], [146, 26], [169, 42], [195, 59]].map(([x, h]) => '<path fill="#112e31" transform="translate(' + x + " 82) scale(" + h / 40 + ')" d="M0 -40L-9 -21H-5L-13 -8H-8L-16 4H16L8 -8H13L5 -21H9Z"/>').join("");
   return '<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (i === 2 ? '<rect width="200" height="100" fill="#925993"/><circle cx="116" cy="34" r="23" fill="#ffe5bd"/><path fill="#653e69" d="M0 40L42 19 93 56 159 21 200 40V100H0Z"/>' + pines.replaceAll("#112e31", "#372239") + '<path fill="#ce89e3" opacity=".7" d="M0 53Q40 36 112 62T200 43V92H0Z"/><path fill="#241626" d="M0 80L64 69V52L79 42 98 51V70L200 78V100H0Z"/><path fill="#ffc16e" d="M72 55h7v8h-7zM83 55h7v8h-7z"/><g transform="translate(-18 -6) scale(1.2)">' + pines.replaceAll("#112e31", "#171222") + "</g>" : i === 0 ? '<rect width="200" height="100" fill="#ed824a"/><circle cx="140" cy="43" r="28" fill="#ffe291"/><path fill="#b54e34" d="M0 34L40 62 84 38 96 38 120 62 177 44 200 52V100H0Z"/><path fill="#77352b" d="M0 0H34L40 15 65 17 72 55 110 76 153 60 161 21 183 16 193 0H200V100H0Z"/><path fill="#41232a" d="M0 0L18 0 29 49 54 64 64 76 132 78 182 54 192 27 200 23V100H0Z"/><path fill="#d8864e" d="M0 85L105 68 200 85V100H0Z"/>' : '<rect width="200" height="100" fill="#7abfc3"/><circle cx="140" cy="38" r="22" fill="#fff3ba"/><path fill="#456c73" d="M0 70L58 12 80 34 104 5 175 68 200 51V100H0Z"/><path fill="#d7e9df" d="M37 33L58 12 73 27 57 22 54 29 49 26ZM81 33L104 5 129 27 107 19 107 25 97 20Z"/><path fill="#294a47" d="M0 14L79 65 127 57 200 19V100H0Z"/><path fill="#91a959" d="M0 89L95 61 200 85V100H0Z"/>' + pines) + '<path fill="#23252a" d="M99 67L111 67 166 100H37Z"/><path fill="#ffd16c" d="M104 70H106L107 76H103ZM102 82H108L111 100H99Z"/></svg>';
 }
-function missionSelect(message = "") {
+function leaveMission() {
   started = paused = false;
   keys = {};
   pointer = scout = drag = selected = null;
@@ -13060,6 +13397,10 @@ function missionSelect(message = "") {
   $("playfield").hidden = true;
   front.hidden = false;
   $("overlay").style.display = "none";
+  syncMusic();
+}
+function missionSelect(message = "") {
+  leaveMission();
   const grid = $("missionGrid");
   grid.replaceChildren();
   for (let i = 0; i < missionCount; i++) {
@@ -13077,7 +13418,6 @@ function missionSelect(message = "") {
   set("report", message);
   $("report").hidden = !message;
   frontPage("missions");
-  syncMusic();
 }
 var loopRunning = false;
 $("play").disabled = false;
@@ -13088,6 +13428,10 @@ $("play").onclick = () => {
 };
 $("missionBack").onclick = () => frontPage("choices");
 $("selectAgain").onclick = () => missionSelect();
+$("toMain").onclick = () => {
+  leaveMission();
+  frontPage("choices");
+};
 $("settings").onclick = () => {
   tone();
   frontPage("mix");
