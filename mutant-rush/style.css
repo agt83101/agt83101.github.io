@@ -131,7 +131,8 @@ footer{justify-content:space-between}
 #tabs{flex-wrap:wrap}
 #objective{pointer-events:none}
 
-#actions button[data-resource=wood] strong:not(.poor),#wood{color:#a8e195}
+#actions button[data-resource=wood] strong:not(.poor){color:#a8e195}
+#scrap,#wood{color:#fff}
 
 @media(max-width:1250px){#brand{display:none}
 }
