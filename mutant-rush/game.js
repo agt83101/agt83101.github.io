@@ -1137,14 +1137,22 @@ var Game = class {
   get grouped() {
     return !!this.both && this.available && !this.driving;
   }
+  get passenger() {
+    return !!(this.signal && this.sniper?.hidden && !this.sniper.lost);
+  }
+  deselect() {
+    this.sniperSelected = this.both = false;
+    this.cleared = !this.driving;
+  }
   get selection() {
-    return this.grouped ? [this.hero, this.sniper] : [this.controlled];
+    return this.cleared ? [] : this.grouped ? [this.hero, this.sniper] : [this.controlled];
   }
   get controllers() {
     return this.grouped ? [this, this.sniper] : [this.controller];
   }
   selectBoth() {
     if (!this.available || this.driving) return false;
+    this.cleared = false;
     this.both = true;
     this.sniperSelected = false;
     return true;
@@ -1154,6 +1162,7 @@ var Game = class {
     if (extend && this.grouped) u = u === this.hero ? this.sniper : this.hero;
     else if (extend && u !== this.controlled && this.available) return this.selectBoth();
     this.both = false;
+    this.cleared = false;
     this.sniperSelected = u === this.sniper;
     return true;
   }
@@ -1527,7 +1536,7 @@ var Game = class {
     for (const owner of this.controllers) this.stop(owner);
   }
   command(p, kind = "move", target = null, queue = false, owner = null) {
-    const shared = this.grouped && ["move", "attack", "return"].includes(kind);
+    const shared = this.grouped && ["move", "attack", "return", "board"].includes(kind);
     const owners = owner ? [owner] : shared ? this.controllers : [this.controller];
     const pending = [];
     for (const member of owners) {
@@ -1548,6 +1557,8 @@ var Game = class {
       if (typeof order2 === "string") return order2;
       pending.push({ member, order: order2 });
     }
+    this.cleared = false;
+    if (kind === "board" && this.driving && this.signal) this.stop();
     for (const { member, order: order2 } of pending) {
       if (!queue) this.stop(member);
       if (kind === "attack" && !member.orders.length) member.focus = target;
@@ -1557,7 +1568,7 @@ var Game = class {
   }
   planOrder(p, kind, target, queue, owner) {
     const unit = owner === this ? this.actor : owner;
-    if (owner !== this && !["move", "return", "attack"].includes(kind)) return "Select Hank first";
+    if (owner !== this && !["move", "return", "attack", "board"].includes(kind)) return "Select Hank first";
     const goal = { x: Math.max(-BUILD_LIMIT, Math.min(BUILD_LIMIT, p.x)), y: Math.max(-BUILD_LIMIT, Math.min(BUILD_LIMIT, p.y)) };
     if (this.jam && goal.x > 76 && kind === "move" && (!this.exit || !this.driving)) {
       return this.jam.hp ? "Fallen timber blocks the highway" : !this.exit ? "Hold Mill Creek until dawn" : "Board the truck to cross the pass";
@@ -1568,7 +1579,7 @@ var Game = class {
     }
     if (this.fixing && owner === this.sniper) return "Sniper repairing transmitter";
     if (kind === "board" && this.broken) return "Engine failure \u2022 Repairs finish at dawn";
-    if (kind === "board" && (!this.day && !this.jam || this.driving)) return "Truck unavailable";
+    if (kind === "board" && (!this.day && !this.jam || (owner === this ? this.driving : !this.signal || !this.available))) return "Truck unavailable";
     if (kind === "chop" && (!(tree(target) || target?.t === "jam" && target.hp > 0) || this.driving)) return "Exit the pickup to chop trees";
     if (kind === "repair" && this.driving) return "Exit the pickup to repair";
     if (kind === "repair" && !queue && this.repairShortage(target.t)) return this.repairShortage(target.t);
@@ -1618,6 +1629,18 @@ var Game = class {
   advance(dt, speed2, owner = this) {
     const a = owner === this ? this.actor : owner, o = owner.orders[0];
     if (!o) return;
+    if (o.kind === "board" && a === this.sniper) {
+      if (dist(a, this.hq) <= 3.3) o.path = [];
+      else if (!o.path.length || dist(o.goal, this.hq) > 2) {
+        const next = this.planOrder(this.hq, "board", this.hq, false, owner);
+        if (typeof next === "string") {
+          this.stop(owner);
+          this.event("blocked");
+          return;
+        }
+        Object.assign(o, next);
+      }
+    }
     if (o.kind === "attack") {
       const b = o.target;
       if (b.hp <= 0 || this.driving && owner === this || owner.focus && owner.focus !== b) {
@@ -1704,19 +1727,29 @@ var Game = class {
     }
     if (o.kind === "repair" && o.target.hp > 0 && o.target.hp < o.target.max && !this.repairShortage(o.target.t) && dist(a, o.target) < o.target.r + 2.6) return;
     owner.orders.shift();
-    if (o.kind === "board" && (this.day || this.jam) && !this.driving) this.ride();
+    if (o.kind === "board" && (this.day || this.jam)) {
+      if (a === this.sniper) {
+        if (this.available && dist(a, this.hq) <= 3.4) {
+          this.stop(a);
+          a.hidden = true;
+          this.both = this.sniperSelected = false;
+          this.rev++;
+          this.event("passenger");
+        }
+      } else if (!this.driving) this.ride();
+    }
   }
   ride() {
     if (this.broken) return "Engine failure \u2022 Repairs finish at dawn";
     if (!this.day && !this.jam) return "Truck locked down for the night";
     if (!this.driving && dist(this.hero, this.hq) > 4.3) return "Move closer to the truck";
-    this.both = false;
-    this.sniperSelected = false;
+    this.cleared = this.both = this.sniperSelected = false;
+    if (this.driving && this.sniper?.orders[0]?.kind === "board") this.stop(this.sniper);
     this.stop();
     this.driving = !this.driving;
     for (let a of [this.hero, ...this.friends.filter((a2) => !a2.lost && a2.hp > 0)]) {
       if (a === this.sniper) {
-        if (this.signal && this.driving && !this.exit && (this.fixing || dist(a, this.hq) > 5)) continue;
+        if (this.signal && this.driving && !this.exit) continue;
         if (!this.driving && !a.hidden) continue;
         this.stop(a);
       }
@@ -12151,6 +12184,7 @@ function event(kind, a, b) {
     tone(570, 990, 0.2, 0.32);
     return toast(a.name + " recovered \u2022 " + g.components + "/2" + (a.medKits ? " \u2022 Military first aid " + g.kits + "/3" : ""));
   }
+  if (kind === "passenger") return toast("Sniper aboard");
   if (kind === "held") return toast("Clear the infected guarding the equipment");
   if (kind === "fixing") return toast("Sniper repairing the transmitter \u2022 Defend both positions");
   if (kind === "poison") {
@@ -12695,13 +12729,15 @@ function hud() {
   set("aid", "C \u2022 First aid " + g.kits + "/3");
   $("aid").title = "Restore up to 120 HP to " + (g.signal && g.sniperSelected ? "the Sniper" : "Hank") + " (C)";
   const sniper = g.controlled === g.sniper;
-  $("marksman").hidden = !g.available && !g.fixing;
-  $("squad").hidden = !g.available || g.driving;
-  $("marksman").querySelector("b").textContent = g.fixing ? "Repairing" : "2 \xB7 Sniper";
-  $("marksman").title = g.fixing ? "View the transmitter" : "Select Sniper";
-  if (g.available || g.fixing) set("marksHP", Math.ceil(g.sniper.hp) + " / " + g.sniper.max);
+  $("hank").querySelector("b").textContent = g.driving ? "1 \xB7 Truck" : "1 \xB7 Hank";
+  $("marksman").hidden = !g.available && !g.fixing && !g.passenger;
+  $("squad").hidden = !g.available;
+  $("squad").querySelector("b").textContent = g.driving ? "Board Sniper" : "3 \xB7 Select both";
+  $("marksman").querySelector("b").textContent = g.fixing ? "Repairing" : g.passenger ? "Sniper aboard" : "2 \xB7 Sniper";
+  $("marksman").title = g.fixing ? "View the transmitter" : g.passenger ? "Deploy from truck" : "Select Sniper";
+  if (g.available || g.fixing || g.passenger) set("marksHP", Math.ceil(g.sniper.hp) + " / " + g.sniper.max);
   for (const id of ["hank", "marksman", "squad"]) {
-    const on = g.grouped || (id === "hank" ? !sniper : id === "marksman" && sniper);
+    const on = !g.cleared && (g.grouped || (id === "hank" ? !sniper : id === "marksman" && sniper));
     $(id).classList.toggle("on", on);
     $(id).setAttribute("aria-pressed", String(on));
   }
@@ -12721,7 +12757,7 @@ function hud() {
   $("fixTruck").disabled = !cost || g.driving || g.hq.hp <= 0 || !g.scrap && !g.repairingTruck;
   set("fixTruck", cost && g.repairingTruck ? "Stop repairs" : g.driving ? "Exit truck to repair" : !cost ? "Repair truck \u2022 Full" : !g.scrap ? "Repair \u2022 Need scrap" : "Repair truck \u2022 " + cost + " scrap");
   $("fixTruck").title = "Hank repairs up to 12 HP per scrap. Full repair costs " + cost + " scrap. Repairs stop when scrap runs out.";
-  set("ride", g.driving ? "Exit truck" : sniper || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3 ? "Return to truck" : g.jam && g.exit && !g.jam.hp ? "Board & depart" : "Drive pickup");
+  set("ride", g.driving ? g.passenger ? "Deploy both" : "Exit truck" : g.signal && g.day && g.grouped ? "Board both" : g.signal && g.day && sniper ? "Board Sniper" : sniper || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3 ? "Return to truck" : g.jam && g.exit && !g.jam.hp ? "Board & depart" : "Drive pickup");
   set("weapon", sniper ? "Sniper rifle" : (g.hero.chopping || g.hero.axe ? "Axe" : g.weapon === 3 ? g.shells ? "Shotgun " + g.shells + "/2" : "Reloading\u2026" : weapons[g.weapon]) + (g.wave ? " (Q)" : ""));
   for (let b of $("actions").children) b.lastChild.classList.toggle("poor", g[b.dataset.resource] < Number(b.dataset.price) || g.scrap < Number(b.dataset.metal));
   if (performance.now() > toastTime) $("toast").style.display = "none";
@@ -12844,7 +12880,7 @@ function panel(type) {
     return;
   }
   set("title", g.end || (type === "guide" ? "Field guide" : type === "reset" ? "Restart route?" : "Paused"));
-  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer, black bears and squirrel packs. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. A nearby Sniper boards with Hank. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
+  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer, black bears and squirrel packs. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
   set("resume", g.end ? "Retry mission" : "Resume");
   set("restart", type === "reset" ? "Confirm restart" : "Restart Mission");
   $("restart").style.display = g.end ? "none" : "";
@@ -12874,6 +12910,7 @@ $("fixTruck").onclick = () => {
   order(g.hq, "repair", g.hq);
 };
 $("ride").onclick = () => {
+  if (g.signal && g.day && (g.driving || g.grouped || g.sniperSelected)) return board();
   if (!g.driving && (g.sniperSelected || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3)) {
     cancel();
     center();
@@ -12942,6 +12979,10 @@ window.onkeydown = (e) => {
     if (a.t === "shop" && mode === "upgrade") actions(mode);
     return;
   }
+  if (k === "escape" && !paused && !place && g.signal && (g.sniperSelected || g.grouped)) {
+    deselect();
+    return;
+  }
   if (k === " " || k === "escape") {
     if (paused) resume();
     else if (place) cancel();
@@ -12949,7 +12990,7 @@ window.onkeydown = (e) => {
     return;
   }
   if (paused) return;
-  if (g.available && (k === "3" || k === "a" && (e.ctrlKey || e.metaKey))) {
+  if (g.available && !g.driving && (k === "3" || k === "a" && (e.ctrlKey || e.metaKey))) {
     e.preventDefault();
     return choose("both");
   }
@@ -12979,7 +13020,20 @@ function order(p, kind = "move", target = null, queue = false) {
   effect("ring", end, 0.5, { color: "#79ffb3" });
   tone(620, 390, 0.018, 0.07);
 }
+function deselect() {
+  selected = null;
+  g.deselect();
+  cancel();
+  hud();
+}
 function board() {
+  if (g.signal && g.day) {
+    selected = null;
+    cancel();
+    scout = null;
+    if (g.driving) return ride();
+    if (g.sniperSelected || g.grouped) return order(g.hq, "board", g.hq);
+  }
   if (g.sniperSelected || g.viewingCave) {
     center();
     return order(g.hq, "return", g.hq);
@@ -13001,13 +13055,24 @@ function choose(unit, extend = false) {
   hud();
 }
 $("marksman").onclick = (e) => {
+  if (g.passenger) {
+    if (g.driving) return ride();
+    g.unfold(g.sniper);
+    g.rev++;
+    choose(g.sniper);
+    return;
+  }
   if (g.fixing) {
     scout = { ...g.signal };
     return;
   }
   choose(g.sniper, e.shiftKey);
 };
-$("squad").onclick = () => choose("both");
+$("squad").onclick = () => {
+  if (!g.driving) return choose("both");
+  choose(g.sniper);
+  order(g.hq, "board", g.hq);
+};
 $("hank").onclick = (e) => choose(g.hero, e.shiftKey);
 function center() {
   scout = null;
@@ -13132,6 +13197,7 @@ canvas2.onpointerup = (e) => {
   });
   if (units.length === 2) choose("both");
   else if (units.length === 1) choose(units[0], e.shiftKey && !g.grouped);
+  else if (g.signal) deselect();
 };
 canvas2.onpointerleave = () => pointer = null;
 canvas2.oncontextmenu = (e) => e.preventDefault();
@@ -13159,6 +13225,14 @@ function worldClick(e) {
     return;
   }
   const a = pick(p);
+  if (g.signal && e.button === 0) {
+    if (a === g.hq) return choose(g.hero);
+    if (!a || tree(a)) return deselect();
+  }
+  if (g.signal && e.button === 2 && a === g.hq && g.day) {
+    if (g.sniperSelected) return order(g.hq, "board", g.hq);
+    return board();
+  }
   if (e.button === 0 && (a === g.hero || g.available && a === g.sniper)) return choose(a, e.shiftKey);
   if (g.rooms && !g.viewingCave && dist(p, g.cave) < 5.7) {
     if (g.driving) return toast("Exit the truck to enter the cave");
