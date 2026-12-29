@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mutant Rush</title>
-<link rel="stylesheet" href="./style.css?v=65">
+<link rel="stylesheet" href="./style.css?v=66">
 <link rel="icon" href="./assets/menu.png">
 
 </head><body>
@@ -50,6 +50,7 @@
   </div>
  </section>
 </main>
+<div id="departureReport" role="status" hidden></div>
 <div id="playfield" hidden><canvas id="world"></canvas>
 <div class="hud" id="route"><div id="brand">MUTANT <b>RUSH</b></div><div id="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg> <div id="scrap"></div><small>SCRAP</small> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z"/><path d="M12 22v-3"/></svg> <div id="wood"></div><small>WOOD</small></div>
 <details class="hud" id="objectives" open hidden>
@@ -65,7 +66,7 @@
  <ol id="mill"  hidden>
   <li id="millRoad"><span class="goalName">Clear the eastern pass</span><span class="count" id="jamCount"></span></li>
   <li id="millNight"><span class="goalName">Survive one night</span></li>
-  <li><span class="goalName">Board the truck to leave</span></li>
+  <li id="millBoard"><span class="goalName">Board the truck to leave</span></li>
   <button id="millChop">Send Hank to chop timber</button>
  </ol>
  <ol id="redstone">
@@ -122,7 +123,7 @@
   var timer=setTimeout(failed,15000);
   script.onerror=failed;
   script.onload=function(){clearTimeout(timer);if(!button.dataset.ready)failed()};
-  script.src='./game.js?v=65';
+  script.src='./game.js?v=66';
   document.body.appendChild(script);
 })();
 </script>
