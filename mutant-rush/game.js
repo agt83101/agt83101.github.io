@@ -268,6 +268,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // <define:SOUNDTRACK>
   var define_SOUNDTRACK_default = [{ title: "No Dawn at Redstone", src: "./assets/music/No-Dawn-at-Redstone.mp3" }, { title: "Something in the Cut", src: "./assets/music/Something-in-the-Cut.mp3" }, { title: "Redline to Canaveral", src: "./assets/music/Redline-to-Canaveral.mp3" }, { title: "Last Light on the Interstate", src: "./assets/music/Last-Light-on-the-Interstate.mp3" }, { title: "Blacktop Stampede", src: "./assets/music/Blacktop-Stampede.mp3" }, { title: "Deadweight Highway", src: "./assets/music/Deadweight-Highway.mp3" }];
 
+  // motion.js
+  var STEP = 0.05;
+  function truckPose(truck, previous, remainder) {
+    if (previous?.owner !== truck) return truck;
+    const f = Math.max(0, Math.min(1, remainder / STEP));
+    return { x: previous.x + (truck.x - previous.x) * f, y: previous.y + (truck.y - previous.y) * f };
+  }
+  function follow(camera, target, previous, dt) {
+    const k = 12 * dt;
+    if (k <= 0) return;
+    const gain = -Math.expm1(-k);
+    for (const axis of ["x", "y"]) {
+      const drift = previous ? target[axis] - previous[axis] : 0;
+      camera[axis] += (target[axis] - camera[axis]) * gain + drift * (1 - gain - gain / k);
+      if (!drift && Math.abs(target[axis] - camera[axis]) < 0.015) camera[axis] = target[axis];
+    }
+  }
+
   // combat-audio.js
   var files = {
     chop: "./assets/sfx/chop.wav",
@@ -750,7 +768,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const len = (a2, b) => Math.hypot(a2.x - b.x, a2.y - b.y);
     const point2 = (i) => ({ x: i % N * step - 94, y: Math.floor(i / N) * step - 94 });
     const clear = (p) => game.can(p, r, unit);
+    const obstacles = game.o.filter((o) => o !== unit && !(unit.unit && o.walkIn) && o.hp > 0 && (o.b || o.prop) && o.t !== "spike" && o.t !== "mine");
     const line2 = (a2, b) => {
+      if (game.signal && unit.unit) {
+        const dx = b.x - a2.x, dy = b.y - a2.y, d2 = dx * dx + dy * dy;
+        if (!d2) return clear(b);
+        for (const o of obstacles) {
+          const x = o.x - a2.x, y = o.y - a2.y, f = Math.max(0, Math.min(1, (x * dx + y * dy) / d2));
+          if ((x - f * dx) ** 2 + (y - f * dy) ** 2 < (r + o.r - 0.06) ** 2) return false;
+        }
+        return true;
+      }
       let n = Math.ceil(len(a2, b) / 0.15);
       for (let j = 1; j <= n; j++) if (!clear({ x: a2.x + (b.x - a2.x) * j / n, y: a2.y + (b.y - a2.y) * j / n })) return false;
       return true;
@@ -760,8 +788,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (exact && line2(start2, goal)) return [goal];
     const blocked2 = new Uint8Array(total), prev2 = new Int32Array(total).fill(-1), cost = new Float64Array(total).fill(Infinity);
     const cell = (x) => Math.max(0, Math.min(N - 1, Math.round((x + 94) / step)));
-    for (const o of game.o) {
-      if (o === unit || unit.unit && o.walkIn || o.hp <= 0 || !(o.b || o.prop) || o.t === "spike" || o.t === "mine") continue;
+    for (const o of obstacles) {
       const rad = r + o.r - 0.025;
       for (let y = cell(o.y - rad); y <= cell(o.y + rad); y++)
         for (let x = cell(o.x - rad); x <= cell(o.x + rad); x++)
@@ -876,10 +903,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ["Twin Bridges", "Two wide bridges cross the river. Both ends can be skirted."],
     ["Cape Approach", "The last stretch of open country before the launch site."]
   ];
+  var infantryRadius = 0.49;
   var defs = {
     hq: ["Ford F-450", 0, 1250, 2.05, 0, 0, 0],
-    driver: ["Driver", 0, 240, 0.49, 7, 27, 0.43],
-    rifle: ["Sniper", 0, 170, 0.44, 13, 98, 1.32],
+    driver: ["Driver", 0, 240, infantryRadius, 7, 27, 0.43],
+    rifle: ["Sniper", 0, 170, infantryRadius, 13, 98, 1.32],
     shop: ["Workbench", 185, 390, 1.12, 0, 0, 0, "Unlock permanent upgrades for the journey."],
     tower: ["Watchtower", 80, 340, 0.83, 11, 0, 0, "Lights the dark and spots enemies for all guns."],
     gun: ["Rifle turret", 170, 350, 0.85, 8.2, 9, 0.36, "Single barrel \u2022 9 damage at 2.8 shots per second."],
@@ -912,6 +940,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ["ak", "steel", "bear", "lens", "barbs", "mini"],
     ["volt"]
   ];
+  var upgradeSeconds = Object.freeze({ vest: 5, cargo: 10, plating: 15, mg: 25 });
   var tech = {
     bear: ["Large Bear Trap", 90, "Refits spikes. Snaps for 85 damage, holds one enemy for 2.2s and resets in 3s. Required for mines."],
     ak: ["AK-47", 105, "Rapid fire \u2022 8 tiles."],
@@ -957,6 +986,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         weapon: last?.weapon || 0,
         driving: false
       });
+      this.upgrading = {};
+      for (const [k, total] of Object.entries(upgradeSeconds)) {
+        const left = last?.upgrading?.[k];
+        if (!this.tech[k] && Number.isFinite(left) && left > 0 && left <= total) this.upgrading[k] = left;
+      }
       this.scrap = Math.min(this.cap, this.scrap);
       this.hq = this.add("hq", 0, 0);
       this.hq.face = Math.PI / 2;
@@ -1492,8 +1526,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       let pre = { mini: "ak", barbs: "steel", volt: "barbs" }[k];
       if (pre && !this.tech[pre]) return "Requires " + tech[pre][0];
       if (this.tech[k]) return "Already fitted";
+      if (this.upgrading[k]) return "Already in progress";
       if (this.scrap < tech[k][1]) return "Need more scrap";
       this.scrap -= tech[k][1];
+      if (upgradeSeconds[k]) this.upgrading[k] = upgradeSeconds[k];
+      else this.fitUpgrade(k);
+      return "";
+    }
+    advanceUpgrades(dt) {
+      const jobs = Object.keys(this.upgrading);
+      if (!jobs.length || !this.bench) return;
+      for (const k of jobs) {
+        this.upgrading[k] -= dt;
+        if (this.upgrading[k] > 1e-7) continue;
+        delete this.upgrading[k];
+        this.fitUpgrade(k);
+        this.event("fitted", k);
+      }
+    }
+    fitUpgrade(k) {
       this.tech[k] = true;
       if (k === "bear") {
         for (const a of this.o) if (a.hp > 0 && a.t === "spike") this.refit(a);
@@ -2049,9 +2100,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       this.damage(b, a.dmg);
     }
+    get openMap() {
+      return this.wave === 0 || this.wave === 1;
+    }
+    get hankSight() {
+      return this.day ? 15 : 7.8;
+    }
+    get truckSight() {
+      return this.day ? 17 : 5;
+    }
+    openSight() {
+      const sources = [{ x: this.hq.x, y: this.hq.y, r: this.truckSight }];
+      if (!this.hero.hidden && !this.inside) sources.push({ x: this.hero.x, y: this.hero.y, r: this.hankSight });
+      for (const a of this.o) if (a.t === "tower" && !a.plan && a.hp > 0) sources.push({ x: a.x, y: a.y, r: a.range });
+      return sources;
+    }
     seen(p, observer = this.controlled) {
       if (this.signal) return !!this.exit || this.sources.some((a) => (p.x - a.x) ** 2 + (p.y - a.y) ** 2 <= a.r * a.r);
       if (p.den) return this.roomFor(observer) === p.den;
+      if (this.openMap) {
+        if (this.exit) return true;
+        if (this.below(observer)) return false;
+        if (p.t === "spit" && p.strikeAt != null && this.time - p.strikeAt <= p.cd + 0.1) return true;
+        return dist(p, this.hq) <= this.truckSight || !this.hero.hidden && !this.inside && dist(p, this.hero) <= this.hankSight || this.o.some((a) => a.t === "tower" && !a.plan && a.hp > 0 && dist(p, a) <= a.range);
+      }
       if (this.available && !this.below(this.sniper) && dist(this.sniper, p) < 7.8) return true;
       return this.day || p.t === "spit" && p.strikeAt != null || dist(p, this.hero) < 7.8 || dist(p, this.hq) < 5 || this.o.some((a) => a.t === "tower" && !a.plan && a.hp > 0 && dist(p, a) < a.range);
     }
@@ -2132,6 +2204,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (this.end) return;
       this.time += dt;
       if (!this.exit) this.left -= dt;
+      this.advanceUpgrades(dt);
       this.steer(dt, k);
       if (!this.shells && this.time >= this.reloadUntil) this.shells = 2;
       this.acid = this.acid.filter((p) => {
@@ -2328,7 +2401,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // visibility.js
   var masks = /* @__PURE__ */ new WeakMap();
   function cover(c, g2, V2, w, h) {
-    if (!g2.signal || g2.exit) return;
+    if (g2.exit || g2.viewingCave || !g2.signal && !g2.openMap) return;
+    const shroud = !!g2.signal;
+    const sources = shroud ? g2.sources : g2.openSight();
+    const key = shroud ? g2.surveyKey : sources.map((a) => [Math.round(a.x * 3), Math.round(a.y * 3), a.r].join(",")).join("/");
     let state = masks.get(g2);
     if (!state) {
       state = {};
@@ -2343,19 +2419,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       layer = state[slot] = { img: img2, ctx: ctx3 };
     }
     const { img, ctx: ctx2 } = layer;
-    if (layer.key !== g2.surveyKey) {
-      layer.key = g2.surveyKey;
+    if (layer.key !== key) {
+      layer.key = key;
       ctx2.globalCompositeOperation = "source-over";
-      ctx2.fillStyle = "#0b0913";
+      ctx2.clearRect(0, 0, 384, 384);
+      ctx2.fillStyle = shroud ? "#0b0913" : g2.day ? "#101d35a0" : "#0a102453";
       ctx2.fillRect(0, 0, 384, 384);
       ctx2.globalCompositeOperation = "destination-out";
       ctx2.fillStyle = "#0005";
       const proj = (x2, y2) => mini2 ? y2 : (V2.y(y2, x2) - V2.Y) / V2.s / sy2;
-      for (let i = 0; i < g2.explored.length; i++) if (g2.explored[i]) {
-        const x2 = i % 192 - 95.5, y2 = Math.floor(i / 192) - 95.5;
-        ctx2.fillRect(2 * (x2 + 96) - 1, Math.round(2 * (proj(x2, y2) + 96)) - 1, 2, 2);
+      if (shroud) {
+        for (let i = 0; i < g2.explored.length; i++) if (g2.explored[i]) {
+          const x2 = i % 192 - 95.5, y2 = Math.floor(i / 192) - 95.5;
+          ctx2.fillRect(2 * (x2 + 96) - 1, Math.round(2 * (proj(x2, y2) + 96)) - 1, 2, 2);
+        }
       }
-      for (const a of g2.sources) {
+      for (const a of sources) {
         const x2 = 2 * (96 + a.x), y2 = 2 * (96 + proj(a.x, a.y)), r = 2 * a.r;
         const light = ctx2.createRadialGradient(x2, y2, r * 0.77, x2, y2, r * 1.08);
         light.addColorStop(0, "#000");
@@ -2367,7 +2446,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const x = mini2 ? 0 : V2.x(-96), y = mini2 ? 0 : V2.Y - 96 * V2.s * sy2;
     const W = mini2 ? w : 192 * V2.s, H = mini2 ? h : W * sy2;
     c.save();
-    c.fillStyle = "#0b0913";
+    c.fillStyle = shroud ? "#0b0913" : g2.day ? "#101d35a0" : "#0a102453";
     if (!mini2) {
       c.fillRect(0, 0, w, Math.max(0, y));
       c.fillRect(0, y + H, w, Math.max(0, h - y - H));
@@ -10056,7 +10135,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     g2.computeVertexNormals();
     return g2;
   }
-  function eyeLight(ids, w, h, canvas3, acid, violet = false) {
+  function eyeLight(ids, w, h, canvas3, acid, violet = false, scale = 1) {
     const groups = Array.from({ length: 5 }, () => [0, 0, 0]);
     for (let i = 0; i < ids.length; i++) if (ids[i]) {
       const p = groups[ids[i]];
@@ -10071,7 +10150,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         a = canvas3(w, h);
         c = a.getContext("2d");
       }
-      const x = sx / count, y = sy2 / count, r = Math.min(10, 3 + Math.sqrt(count) * 1.28);
+      const x = sx / count, y = sy2 / count, r = Math.min(10 * scale, 3 * scale + Math.sqrt(count) * 1.28);
       const halo = c.createRadialGradient(x, y, 0, x, y, r);
       halo.addColorStop(0, violet ? "#fff3ff" : acid ? "#bbff51" : "#ff6452");
       halo.addColorStop(0.19, violet ? "#ec71fffa" : acid ? "#68ff00fa" : "#ff0900fa");
@@ -10997,11 +11076,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     c.lineTo(X, Y);
     c.stroke();
   }
-  function sprite(t, angle = 0, frame2 = 0) {
+  var closeCache = /* @__PURE__ */ new Map();
+  var closeBytes = 0;
+  var closeBudget = 96 * 1024 * 1024;
+  var mutants = /* @__PURE__ */ new Set(["rot", "big", "spit", "dash", "goliath"]);
+  function sprite(t, angle = 0, frame2 = 0, demand = 0) {
     const violet = ["deer", "bearWild", "squirrel"].includes(t);
-    let key = t + angle + "-" + frame2 + (modelLoaded() ? "" : "-simple");
-    if (cache2.has(key)) return cache2.get(key);
-    let g2 = geometry(t, frame2), p = g2.attributes.position.array, n = g2.attributes.normal.array, col = g2.attributes.color.array, cos = Math.cos(angle), sin = Math.sin(angle), s = roles.includes(t) || ["guard", "big", "goliath", "rot", "dash", "spit"].includes(t) ? 66 : 48;
+    if (t === "hq") angle = Math.round(angle * 36 / PI) * PI / 36;
+    const base = roles.includes(t) || t === "guard" || mutants.has(t) ? 66 : 48;
+    const limit = ["ridge", "cliff", "rim", "barn", "house", "gas", "ruin", "jam", "pine"].includes(t) ? 96 : t === "hq" || t === "shop" || t === "tower" ? 144 : 240;
+    const s = demand <= base ? base : Math.min(limit, demand <= 96 ? 96 : demand <= 144 ? 144 : demand <= 192 ? 192 : 240);
+    const key = t + ":" + angle + ":" + frame2 + ":" + s + (mutants.has(t) && !modelLoaded() ? "-simple" : "");
+    const store = s === base ? cache2 : closeCache;
+    if (store.has(key)) {
+      const hit = store.get(key);
+      if (store === closeCache) {
+        store.delete(key);
+        store.set(key, hit);
+      }
+      return hit;
+    }
+    let g2 = geometry(t, frame2), p = g2.attributes.position.array, n = g2.attributes.normal.array, col = g2.attributes.color.array, cos = Math.cos(angle), sin = Math.sin(angle);
     let low = 0, hi = 0, left = 0, right = 0, pts = [];
     for (let i = 0; i < p.length; i += 3) {
       let X = p[i] * cos + p[i + 2] * sin, Z = -p[i] * sin + p[i + 2] * cos, x = s * X, y = s * (Z * sy - p[i + 1] * up), z = Z * up + p[i + 1] * sy;
@@ -11047,8 +11142,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     sc.globalCompositeOperation = "source-in";
     sc.fillStyle = "#172d29";
     sc.fillRect(0, 0, w, h);
-    let o = { a, pixels: eyes ? buf : null, glow: visible && eyeLight(visible, w, h, canvas, t === "spit", violet), shadow, s, l: left - 2, h: low - 2 };
-    cache2.set(key, o);
+    let o = { a, pixels: eyes ? buf : null, glow: visible && eyeLight(visible, w, h, canvas, t === "spit", violet, s / base), shadow, s, l: left - 2, h: low - 2 };
+    if (store === closeCache) {
+      o.bytes = w * h * (8 + (o.pixels ? 4 : 0) + (o.glow ? 4 : 0));
+      closeBytes += o.bytes;
+      while (closeBytes > closeBudget && store.size) {
+        const oldest = store.keys().next().value;
+        closeBytes -= store.get(oldest).bytes;
+        store.delete(oldest);
+      }
+    }
+    store.set(key, o);
     return o;
   }
   function portrait(t) {
@@ -11360,6 +11464,43 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     c.putImageData(out, 0, 0);
     return cn;
   }
+  var highwayPath;
+  function closeGround(ctx2, V2, w, h, g2) {
+    const { X, Y, s } = V2, alpha = Math.min(1, Math.max(0, (s - 37) / 22));
+    if (!alpha) return;
+    ctx2.save();
+    ctx2.globalAlpha = alpha;
+    ctx2.translate(X, Y);
+    ctx2.scale(s, s * sy);
+    ctx2.lineJoin = ctx2.lineCap = "round";
+    for (const [width, color] of [[4.3, "#9e8761"], [4.1, "#696662"], [0.093, "#ebd591"]]) {
+      if (width < 1) ctx2.setLineDash([1.15, 1.05]);
+      ctx2.strokeStyle = color;
+      ctx2.lineWidth = width;
+      ctx2.stroke(highwayPath);
+    }
+    ctx2.restore();
+    ctx2.save();
+    ctx2.globalAlpha = alpha;
+    const left = Math.floor(-X / s), right = Math.ceil((w - X) / s);
+    const top = Math.floor(-Y / s / sy) - 6, bottom = Math.ceil((h - Y) / s / sy) + 6;
+    for (let i = left; i <= right; i++) for (let j = top; j <= bottom; j++) {
+      const r = rng(Math.imul(i + 256, 742073) ^ Math.imul(j + 300, 19349663));
+      const x = i + r(), y = j + r(), u = V2.x(x), v = V2.y(y, x);
+      if (v < 0 || v > h) continue;
+      const a = s * (0.022 + 0.07 * r()), b = a * (0.25 + 0.35 * r());
+      ctx2.fillStyle = "#20192432";
+      ctx2.beginPath();
+      ctx2.moveTo(u - a, v);
+      ctx2.lineTo(u, v - b);
+      ctx2.lineTo(u + a, v);
+      ctx2.lineTo(u - a * 0.3, v + b);
+      ctx2.fill();
+      ctx2.fillStyle = "#fff0cc38";
+      ctx2.fillRect(u - a * 0.58, v - b, a, b * 0.63);
+    }
+    ctx2.restore();
+  }
   var ground;
   var world;
   var lights;
@@ -11372,6 +11513,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function mapInit(g2) {
     landform(g2.wave);
     ground = terrain(g2);
+    highwayPath = routes(g2.wave).find((a) => a.asphalt).path;
     world = g2;
     objects = [];
     lights = canvas(1), emission = canvas(1);
@@ -11429,16 +11571,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function draw(c, g2, cam2, w, h, sel, ghost, fx2, now, hover, residual = 0) {
     if (g2 !== world) mapInit(g2);
     const V2 = view(cam2, w, h), { s, X, Y } = V2, night = g2.exit ? cam2.darkness ?? 0 : g2.day ? Math.max(cam2.darkness || 0, 1 - g2.left / 10) : 1;
-    let key = [w, h, X, Y, s, g2.rev].join(",");
+    const dpi = c.getTransform().a;
+    const detail = cam2.zoom > 1 ? Math.min(240, s * dpi * 1.28) : 0;
+    let key = [w, h, X, Y, s, g2.rev, dpi].join(",");
     let change = key != backKey;
     if (change) {
       backKey = key;
-      if (back.width !== w) back.width = w;
-      if (back.height !== h) back.height = h;
+      const scale = cam2.zoom > 1 ? dpi : 1;
+      const bw = Math.round(w * scale), bh = Math.round(h * scale);
+      if (back.width !== bw) back.width = bw;
+      if (back.height !== bh) back.height = bh;
       let bg2 = back.getContext("2d", { willReadFrequently: true });
+      bg2.setTransform(back.width / w, 0, 0, back.height / h, 0, 0);
       bg2.fillStyle = "#456236";
       bg2.fillRect(0, 0, w, h);
       bg2.drawImage(ground, X - s * 128, Y - s * 128 * sy, s * 256, s * 256 * sy);
+      closeGround(bg2, V2, w, h, g2);
     }
     let bg = back.getContext("2d", { willReadFrequently: true });
     if (change) {
@@ -11481,7 +11629,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if ((a === g2.hero || a === g2.sniper) && g2.below(a) !== inside) continue;
       if (inside && a !== g2.hero && a !== g2.sniper && !a.den && !["rim", "timbers", "ruby", "firestone", "icegem", "hoard", "hideout"].includes(a.t)) continue;
       if (a.hidden || a.lost && dist(g2.controlled, a) > 7 || a.bad && !g2.seen(a) || inside && a.t === "bush") continue;
-      let x = V2.x(a.x), y = V2.y(a.y, a.x);
+      const pos = a === g2.hq && cam2.truck ? cam2.truck : a;
+      let x = V2.x(pos.x), y = V2.y(pos.y, pos.x);
       if (x < -s * 8 || x > w + s * 8 || y < -s * 6 || y > h + s * 10) continue;
       let t = a.t, scale = a.skin === "shelf" ? 1 : t === "cliff" && g2.signal ? 1 : t === "ridge" ? a.r / 5 : t === "rim" ? (inside ? 0.56 : 0.68) * (0.88 + 0.23 * a.v) : t == "pine" ? a.r * (0.85 + a.v * 0.19) : t === "cliff" ? (g2.jam ? a.r / 1.86 : 1) * (0.91 + a.v * 0.26) : t === "goliath" ? 1.716 : t == "big" ? 1.43 : t == "dash" ? 0.88 : a.unit ? 1.12 : t == "bush" ? 0.73 + a.v * 0.36 : 1, angle = a.skin === "shelf" || a.skin === "sawmill" ? 0 : t === "jam" ? -0.49 : t === "cavern" ? 0 : t === "rim" ? Math.floor(a.v * 6) : a.unit || a.bad || a.aimUntil > g2.time ? Math.round((a.aimUntil > g2.time ? a.aim : a.face) * 6 / PI) * PI / 6 : t == "pine" || t == "rock" || t === "cliff" ? Math.floor(a.v * 5) : t == "ruin" ? a.v > 0.5 ? -0.41 : 0.28 : t == "car" ? -0.61 : t == "bush" || t == "fence" ? 0 : t == "hq" ? a.face : a.prop ? 0.23 : a.b ? a.face : 0;
       const chop = a === g2.hero && a.swingKind === "chop";
@@ -11493,7 +11642,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const wield = a === g2.hero && (a.chopping || a.axe || striking);
       if (striking) angle = Math.round(a.swingFace * 6 / PI) * PI / 6;
       const frame2 = striking ? Math.round(age < 0.12 ? 4 + 9 * age / 0.12 : age < 0.32 ? 13 * (1 - (age - 0.12) / 0.2) : 4 * (age - 0.32) / 0.16) : 4;
-      let spriteData = sprite(a === g2.hero ? wield ? chop && (striking || a.chopping) ? "chop" : "axe" : ["driver", "ak", "mini", "shotgun"][g2.weapon] : a.skin === "bear" && a.wait > 0.8 ? "snapped" : a.skin || t, angle, attacking ? 4 + attackFrame : wield ? frame2 : t === "pine" || t === "bush" ? Math.floor(a.v * 3) : a.t !== "hq" && a.moving ? Math.floor(a.walk) % 4 : 0), { l, h: top, a: pic, s: ss, shadow } = spriteData, f = s * scale * (a.wild ? 1.06 : spriteData.pixels ? 1.5 : 1) / ss;
+      const density = detail * scale * (mutants.has(t) ? 1.5 : 1);
+      let spriteData = sprite(a === g2.hero ? wield ? chop && (striking || a.chopping) ? "chop" : "axe" : ["driver", "ak", "mini", "shotgun"][g2.weapon] : a.skin === "bear" && a.wait > 0.8 ? "snapped" : a.skin || t, angle, attacking ? 4 + attackFrame : wield ? frame2 : t === "pine" || t === "bush" ? Math.floor(a.v * 3) : a.t !== "hq" && a.moving ? Math.floor(a.walk) % 4 : 0, density), { l, h: top, a: pic, s: ss, shadow } = spriteData, f = s * scale * (a.wild ? 1.06 : spriteData.pixels ? 1.5 : 1) / ss;
       objects.push({ a, angle, age, frame: frame2, chop, pixels: spriteData.pixels, glow: spriteData.glow, x, y, l: l * f, top: top * f, pic, f, shadow });
     }
     objects.sort((a, b) => a.y - b.y);
@@ -11516,7 +11666,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           );
         }
     }
-    c.drawImage(back, 0, 0);
+    c.drawImage(back, 0, 0, w, h);
     if (inside) {
       c.save();
       c.fillStyle = "#0c0c18";
@@ -11532,7 +11682,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       c.fillRect(0, 0, w, h);
       c.clip(cut);
-      c.drawImage(back, 0, 0);
+      c.drawImage(back, 0, 0, w, h);
       const fade = c.createLinearGradient(0, V2.y(-7.4, 12), 0, V2.y(-4.6, 12));
       fade.addColorStop(0, "#0c0c1800");
       fade.addColorStop(1, "#0c0c18");
@@ -11720,7 +11870,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       circle(c, xx, yy, r * s, cl + "25", r * s * sy);
       c.stroke();
       c.setLineDash([]);
-      let { a, l, h: top, s: ss } = sprite(g2.appearance(t), face), f = s / ss;
+      let { a, l, h: top, s: ss } = sprite(g2.appearance(t), face, 0, detail), f = s / ss;
       c.globalAlpha = 0.73;
       for (const p of g2.place(t, ghost)) c.drawImage(a, V2.x(p.x) + l * f, V2.y(p.y, p.x) + top * f, a.width * f, a.height * f);
       c.save();
@@ -11868,7 +12018,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
     }
     for (const owner of g2.controllers) if ((!g2.exit || g2.jam) && owner.orders.length) {
-      const unit = owner === g2 ? g2.actor : owner;
+      const unit = owner === g2 && g2.driving && cam2.truck ? cam2.truck : owner === g2 ? g2.actor : owner;
       if (unit.unit && g2.below(unit) !== g2.viewingCave) continue;
       c.save();
       c.lineWidth = 2;
@@ -11992,8 +12142,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     c.fillStyle = "#091c26aa";
     c.fillRect(0, 0, m, m);
     for (const a of g2.o) {
-      if (a.unit && g2.below(a) || a.res || a.hidden || a.lost || a.t === "rim" || (a.cache || a.patrol) && dist(a, g2.controlled) > 9 || a.bad && !g2.seen(a)) continue;
-      const x = m / 2 + a.x * S, y = m / 2 + a.y * S;
+      if (a.unit && g2.below(a) || a.res || a.hidden || a.lost || a.t === "rim" || !g2.openMap && (a.cache || a.patrol) && dist(a, g2.controlled) > 9 || a.bad && !g2.seen(a)) continue;
+      const pos = a === g2.hq && cam2.truck ? cam2.truck : a;
+      const x = m / 2 + pos.x * S, y = m / 2 + pos.y * S;
       circle(
         c,
         x,
@@ -12002,6 +12153,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         a === g2.jam ? "#ffb93f" : a.prop ? a.t === "pine" ? g2.signal ? "#171220" : "#184534" : g2.signal ? "#49374f" : "#645449" : a.bad ? "#ff462a" : a === g2.hq ? "#ff324b" : a === g2.hero ? "#fff" : "#43d0ff"
       );
     }
+    if (g2.openMap) cover(c, g2, null, m, m);
     if (g2.signal) {
       for (const p2 of g2.mist) circle(c, m / 2 + p2.x * S, m / 2 + p2.y * S, p2.r * S, "#ba56faab");
       cover(c, g2, null, m, m);
@@ -12014,7 +12166,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (!g2.rest) for (let i of g2.fronts) circle(c, m * [0.5, 0.968, 0.5, 0.032][i], m * [0.032, 0.5, 0.968, 0.5][i], 7, "#ff643b");
     for (const owner of g2.controllers) if ((!g2.exit || g2.jam) && owner.orders.length) {
-      const unit = owner === g2 ? g2.actor : owner;
+      const unit = owner === g2 && g2.driving && cam2.truck ? cam2.truck : owner === g2 ? g2.actor : owner;
       if (unit.unit && g2.below(unit) !== g2.viewingCave) continue;
       c.lineWidth = 2;
       c.strokeStyle = "#97ffce";
@@ -12275,6 +12427,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       tone(115, 52, 0.16, 0.35, true);
       return;
     }
+    if (kind === "fitted") {
+      if (mode === "upgrade" || a === "mg") {
+        const keep = place, focus = selected;
+        actions(mode);
+        place = keep;
+        selected = focus;
+        if (keep) for (const button of $("actions").children) button.classList.toggle("on", button.dataset.type === keep);
+      }
+      toast(tech[a][0] + " fitted");
+      tone(430, 880, 0.16);
+      return;
+    }
     if (kind === "ready") {
       if (a.t === "shop") {
         actions(mode);
@@ -12402,6 +12566,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const name = m === "build" && skin !== t ? skin === "mg" ? "MG turret" : tech[skin][0] : baseName;
       let desc = m === "build" ? (skin !== t ? tech[skin][2] : defs[t][7]) + " Build time " + seconds[t] + "s." : tech[t][2];
       if (m === "build" && t === "shop") desc = "Unlock watchtowers and turrets." + (g.wave ? " Enables upgrades." : " Upgrades begin at Mill Creek.") + " Build time " + seconds[t] + "s.";
+      const duration = m === "upgrade" ? upgradeSeconds[t] : 0;
+      if (duration) desc += " Takes " + duration + " seconds. Requires an active workbench.";
       const resource = m === "build" ? material(t) : "scrap";
       const metal = m === "build" ? g.metalCost(t) : 0;
       desc += " Cost " + price + " " + resource + (metal ? " + " + metal + " scrap" : "") + ".";
@@ -12419,6 +12585,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (m === "upgrade" && !g.bench) desc = "Build a workbench first. " + desc;
       b.classList.toggle("locked", requiresBench || !!locked || m === "upgrade" && !g.bench);
       b.innerHTML = "<div>" + name + "</div><strong>" + (m === "upgrade" && g.tech[t] ? "\u2713" : (locked ? "\u25C7 " : "") + price + (resource === "wood" ? " wood" : "") + (metal ? " <span>+ " + metal + " scrap</span>" : "")) + "</strong>";
+      if (duration) {
+        if (g.tech[t]) {
+          b.disabled = true;
+          b.classList.add("fitted");
+        } else if (g.upgrading[t]) {
+          b.disabled = true;
+          b.classList.add("fitting");
+        } else b.lastChild.textContent = price + " scrap \xB7 " + duration + "s";
+      }
       if (m === "build") b.prepend(icons[skin] ?? (icons[skin] = portrait(skin)));
       b.onmouseenter = () => {
         set("tip", desc);
@@ -12429,10 +12604,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         $("tip").style.display = "none";
         if (m === "upgrade") {
           let err = g.buy(t);
-          toast(err || (t === "bear" && g.tech.mine ? "Bear traps fitted \u2022 Mines \xD75 unlocked" : name + " fitted"));
+          toast(err || (duration ? name + " started \u2022 " + duration + "s" : t === "bear" && g.tech.mine ? "Bear traps fitted \u2022 Mines \xD75 unlocked" : name + " fitted"));
           if (!err) {
             started = true;
             actions(m);
+            hud();
           }
           return;
         }
@@ -12685,6 +12861,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     drag = null;
     pool = 0;
     pointer = null;
+    previousTruck = lastFollow = cam.truck = null;
     g = new Game(event, index, last);
     cam.x = g.hq.x;
     cam.y = g.hq.y;
@@ -12802,7 +12979,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     $("fixTruck").title = "Hank repairs up to 12 HP per scrap. Full repair costs " + cost + " scrap. Repairs stop when scrap runs out.";
     set("ride", g.driving ? g.passenger ? "Deploy both" : "Exit truck" : g.signal && g.day && g.grouped ? "Board both" : g.signal && g.day && sniper ? "Board Sniper" : sniper || g.broken || !g.day && !g.jam || g.viewingCave || dist(g.hero, g.hq) > 4.3 ? "Return to truck" : g.jam && g.exit && !g.jam.hp ? "Board & depart" : "Drive pickup");
     set("weapon", sniper ? "Sniper rifle" : (g.hero.chopping || g.hero.axe ? "Axe" : g.weapon === 3 ? g.shells ? "Shotgun " + g.shells + "/2" : "Reloading\u2026" : weapons[g.weapon]) + (g.wave ? " (Q)" : ""));
-    for (let b of $("actions").children) b.lastChild.classList.toggle("poor", g[b.dataset.resource] < Number(b.dataset.price) || g.scrap < Number(b.dataset.metal));
+    const jobs = Object.keys(g.upgrading);
+    const pausedJob = jobs.length && !g.bench;
+    $("upgrade").classList.toggle("busy", jobs.length > 0);
+    for (const b of $("actions").children) {
+      const k = b.dataset.type;
+      if (b.classList.contains("fitting")) {
+        const left = g.upgrading[k] || 0;
+        b.lastChild.textContent = (pausedJob ? "No bench \xB7 " : "") + Math.ceil(left - 1e-7) + "s";
+        b.style.setProperty("--done", 100 * (1 - left / upgradeSeconds[k]) + "%");
+      } else b.lastChild.classList.toggle("poor", !b.disabled && (g[b.dataset.resource] < Number(b.dataset.price) || g.scrap < Number(b.dataset.metal)));
+    }
     if (performance.now() > toastTime) $("toast").style.display = "none";
   }
   function ride() {
@@ -12923,7 +13110,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return;
     }
     set("title", g.end || (type === "guide" ? "Field guide" : type === "reset" ? "Restart route?" : "Paused"));
-    $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer and black bears. You can run over infected squirrels with the truck. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles of Hank or beside any of your structures. You can extend a line as soon as you place each section. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Wooden Barriers cost 15 wood. Wooden Spikes cost 25 wood. Both use only wood for repairs. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. For reinforced barriers and bear traps, one scrap covers 10 wood of repairs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 60-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
+    $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer and black bears. You can run over infected squirrels with the truck. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Redstone Pass and Mill Creek show the terrain from the start. Fog hides enemies beyond Hank, the truck and completed watchtowers. Black Pine keeps unexplored terrain black. Right-click the pickup to board or exit. Shift queues destinations. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles of Hank or beside any of your structures. You can extend a line as soon as you place each section. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. Upgrades run in parallel and pause without a finished workbench. Rebuild to resume, including after moving to the next mission. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Wooden Barriers cost 15 wood. Wooden Spikes cost 25 wood. Both use only wood for repairs. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. For reinforced barriers and bear traps, one scrap covers 10 wood of repairs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 60-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
     set("resume", g.end ? "Retry mission" : "Resume");
     set("restart", type === "reset" ? "Confirm restart" : "Restart Mission");
     $("restart").style.display = g.end ? "none" : "";
@@ -13209,7 +13396,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (a.unit && g.below(a) !== inside || inside && !a.unit && !a.den) continue;
       if (a.hidden || a.prop || a.hp <= 0 || a.bad && !g.seen(a) || a.lost && dist(a, g.controlled) > 7) continue;
       const lift = a.unit || a.bad ? 1 : a.res ? 0.65 : a.t === "tower" ? 1.7 : a === g.hq ? 1 : 0.55;
-      const d = Math.hypot(p.x - a.x, (p.y - a.y + lift) * 0.79) / (a.r + 0.38);
+      const pos = a === g.hq && cam.truck ? cam.truck : a;
+      const d = Math.hypot(p.x - pos.x, (p.y - pos.y + lift) * 0.79) / (a.r + 0.38);
       if (d <= 1 && d < score2) {
         score2 = d;
         hit = a;
@@ -13300,6 +13488,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (a?.t === "wood" && !g.driving && g.wood >= g.woodCap) toast("Wood full \u2022 " + a.hp + " left here");
       if (a?.res && g.driving) toast("Park nearby \u2022 Press E and search on foot");
       if (g.sniperSelected && !a?.bad) {
+        if (tree(a)) return toast("Select Hank to chop trees");
         if (a === g.hq) return order(a, "return", a, e.shiftKey);
         return order(p, "move", null, e.shiftKey);
       }
@@ -13350,12 +13539,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   var prev = 0;
   var pool = 0;
+  var previousTruck = null;
+  var lastFollow = null;
   function frame(ms) {
     if (!front.hidden) {
       loopRunning = false;
       return;
     }
-    const dt = Math.min(0.22, (ms - prev) / 1e3);
+    const dt = clip((ms - prev) / 1e3, 0, 0.22);
     prev = ms;
     const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, 1.65);
     if (canvas2.width !== Math.round(w * d) || canvas2.height !== Math.round(h * d)) {
@@ -13384,9 +13575,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       } else if (started && !opening.open) {
         pool += dt * speed;
-        while (pool >= 0.05 && !g.end && !finale && !opening.open) {
-          g.tick(0.05, { repair: keys.f });
-          pool -= 0.05;
+        while (pool >= STEP && !g.end && !finale && !opening.open) {
+          previousTruck = g.driving ? { owner: g.hq, x: g.hq.x, y: g.hq.y } : null;
+          g.tick(STEP, { repair: keys.f });
+          pool -= STEP;
         }
         if (g.end) {
           pool = 0;
@@ -13401,13 +13593,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
       if (opening.open && opening.classList.contains("talking")) frameSpeaker();
+      if (!g.driving || finale || opening.open) previousTruck = null;
+      cam.truck = truckPose(g.hq, previousTruck, pool);
       const track2 = opening.open || ["sunrise", "rendezvous"].includes(finale?.phase) || drag ? cam : scout || g.controlled;
-      cam.wide = (cam.wide || 0) + ((g.driving ? 1 : 0) - (cam.wide || 0)) * Math.min(1, dt * 6);
+      cam.wide = (cam.wide || 0) + ((g.driving ? 1 : 0) - (cam.wide || 0)) * -Math.expm1(-dt * 6);
       if (Math.abs(cam.wide - Math.round(cam.wide)) < 3e-3) cam.wide = Math.round(cam.wide);
-      for (let axis of ["x", "y"]) {
+      const following = track2 === g.hq && g.driving && !finale;
+      if (following) follow(cam, cam.truck, lastFollow, dt);
+      else for (let axis of ["x", "y"]) {
         let delta = track2[axis] - cam[axis];
         cam[axis] += Math.abs(delta) < 0.015 ? delta : delta * Math.min(1, dt * 12);
       }
+      lastFollow = following ? { x: cam.truck.x, y: cam.truck.y } : null;
       let ghost = pointer && place ? point(pointer) : null;
       const hover = pointer && !place ? pick(point(pointer)) : null;
       canvas2.style.cursor = place ? "crosshair" : hover ? "pointer" : "default";
@@ -13495,7 +13692,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function recordClear() {
     completed[g.wave] = true;
     if (g.wave === 0) checkpoint = { wood: g.wood, scrap: g.scrap, kits: g.kits, kills: g.kills, hp: g.hq.hp, repairCredit: g.repairCredit };
-    if (g.wave === 1) pineSave = { wave: 1, cap: g.cap, wood: g.wood, scrap: g.scrap, kits: g.kits, kills: g.kills, repairCredit: g.repairCredit, hq: { hp: g.hq.hp, max: g.hq.max }, hero: { max: g.hero.max }, tech: { ...g.tech }, weapon: g.weapon, friends: [] };
+    if (g.wave === 1) pineSave = { wave: 1, cap: g.cap, wood: g.wood, scrap: g.scrap, kits: g.kits, kills: g.kills, repairCredit: g.repairCredit, hq: { hp: g.hq.hp, max: g.hq.max }, hero: { max: g.hero.max }, tech: { ...g.tech }, upgrading: { ...g.upgrading }, weapon: g.weapon, friends: [] };
     try {
       localStorage.setItem(saveKey, JSON.stringify({ completed, checkpoint, pineSave }));
     } catch {
