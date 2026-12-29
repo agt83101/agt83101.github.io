@@ -503,24 +503,24 @@ function paintParty(c, z, x, y, s, u) {
 }
 
 // mill-road.js
-function highway() {
-  let points = [
-    [-124, 82],
-    [-73, 82],
-    [-61, 71],
-    [-64, 52],
-    [-50, 46],
-    [-30, 52],
-    [-22, 41],
-    [-32, 23],
-    [-12, 18],
-    [0, -2],
-    [16, 3],
-    [36, -5],
-    [54, 0],
-    [76, 0],
-    [124, 0]
-  ];
+var millBends = [
+  [-124, 82],
+  [-73, 82],
+  [-61, 71],
+  [-64, 52],
+  [-50, 46],
+  [-30, 52],
+  [-22, 41],
+  [-32, 23],
+  [-12, 18],
+  [0, -2],
+  [16, 3],
+  [36, -5],
+  [54, 0],
+  [76, 0],
+  [124, 0]
+];
+function highway(points) {
   for (let pass = 0; pass < 3; pass++) {
     const next = [points[0]];
     for (let i = 1; i < points.length; i++) {
@@ -531,7 +531,7 @@ function highway() {
   }
   return points;
 }
-var millRoad = highway();
+var millRoad = highway(millBends);
 function byRoad(x, y, r) {
   for (let i = 1; i < millRoad.length; i++) {
     const [a, b] = millRoad[i - 1], [u, v] = millRoad[i], dx = u - a, dy = v - b;
@@ -542,10 +542,11 @@ function byRoad(x, y, r) {
 }
 
 // blackpine.js
+var pineRoad = highway([[-82, -125], [-82, -83], [-82, -78], [-73, -69], [-61, -52], [-52, -33], [-42, -14], [-32, 0], [-8, 0], [124, 0]]);
 var trails = [
-  [[-120, 0], [120, 0]],
-  [[-82, -82], [-73, -69], [-61, -52], [-52, -33], [-32, -34]],
-  [[-52, -33], [-42, -14], [-32, 0]],
+  pineRoad,
+  [[-120, 0], [-25, 0]],
+  [[-52, -33], [-32, -34]],
   [[32, 0], [43, 16], [53, 22], [76, 35], [81, 66], [90, 70], [91, 0]],
   [[-76, 24], [-54, 39], [-34, 32]],
   [[-4, 0], [-8, -16], [-25, -23], [-32, -34], [-23, -47], [-4, -46], [6, -59], [24, -55], [35, -69], [51, -65], [62, -49], [76, -47], [88, -27], [76, 0]],
@@ -569,7 +570,7 @@ function forest(g2) {
   const s = g2.sniper;
   Object.assign(s, { lost: true, x: 78, y: 66, face: -0.8 });
   g2.signal = { x: 80, y: 66 };
-  Object.assign(g2.hq, { x: -82, y: -82, face: 0.6 });
+  Object.assign(g2.hq, { x: -82, y: -82, face: 0 });
   Object.assign(g2.hero, { x: -85, y: -81 });
   g2.hardware = [{ x: -54, y: 39, name: "Power regulator", area: "western logging camp" }, { x: 62, y: -49, name: "Radio module", area: "northeast outpost", medKits: 3 }];
   g2.explored = new Uint8Array(192 * 192);
@@ -863,7 +864,7 @@ var WIDTH = 2 * MID + 1;
 var CELLS = WIDTH * WIDTH;
 var steps = [1, -1, WIDTH, -WIDTH, WIDTH - 1, 1 - WIDTH, WIDTH + 1, -WIDTH - 1];
 var blocked = (a, type, goal) => a && a !== goal && (a.prop || !type && (a.t !== "gate" || a.plan));
-var rules = Object.freeze({ daySeconds: 600, wood: 240, scrap: 600, rackScrap: 1200 });
+var rules = Object.freeze({ daySeconds: 600, truckSpeed: 14, waveBreak: 60, wood: 240, scrap: 600, rackScrap: 1200 });
 var axeGap = 2 * 0.3048;
 var closeEnough = (a, b) => dist(a, b) <= a.r + b.r + axeGap + 1e-8;
 var guns = [[7, 27, 0.43], [8, 30, 0.2], [9, 25, 0.1], [6, 81, 0.27]];
@@ -909,7 +910,7 @@ var tiers = [
   [],
   ["cargo", "plating", "vest"],
   ["mg"],
-  ["ak", "steel", "eco", "bear", "lens", "barbs", "mini"],
+  ["ak", "steel", "bear", "lens", "barbs", "mini"],
   ["volt"]
 ];
 var tech = {
@@ -920,7 +921,6 @@ var tech = {
   plating: ["Truck Armor", 135, "Adds 650 hull points."],
   lens: ["Floodlights", 65, "Tower sight and lighting extend from 11 to 16."],
   cargo: ["Cargo Racks", 85, `Raise scrap capacity from ${rules.scrap} to ${rules.rackScrap.toLocaleString("en-US")} to keep more of each 50% salvage refund.`],
-  eco: ["Fuel efficiency", 60, "Double boost duration. Normal driving is unlimited."],
   mg: ["MG turret", 145, "Refit all rifle turrets with twin barrels \u2022 12 damage at 4.8 shots per second."],
   steel: ["Steel walls", 50, "Reinforce every wood barrier to 790 HP."],
   barbs: ["Spiked walls", 75, "Requires steel. All barriers gain contact damage and 900 HP."],
@@ -952,16 +952,15 @@ var Game = class {
       rev: 0,
       o: [],
       rand: rng(817 + wave * 47),
-      boost: 1,
       scrap: last ? Math.min(last.cap, last.scrap + 110) : 390,
       tech: { ...last?.tech },
       kills: last?.kills || 0,
       weapon: last?.weapon || 0,
       driving: false
     });
-    this.hq = this.add("hq", 0, 3);
-    this.hq.face = 1.04;
-    this.hero = this.add("driver", -2.9, 3.9);
+    this.hq = this.add("hq", 0, 0);
+    this.hq.face = Math.PI / 2;
+    this.hero = this.add("driver", -2.9, 0.9);
     if (last) {
       this.hq.hp = last.hq.hp;
       this.hq.max = last.hq.max;
@@ -1684,6 +1683,13 @@ var Game = class {
         } else o.path = detour;
         return;
       }
+      if (this.signal && a === this.hq && this.driving) {
+        for (const u of this.o) {
+          if (u.t !== "squirrel" || u.hp <= 0) continue;
+          const dx = u.x - a.x, dy = u.y - a.y, t = Math.max(0, Math.min(step, dx * x + dy * y));
+          if ((dx - x * t) ** 2 + (dy - y * t) ** 2 <= (a.r + u.r) ** 2) this.damage(u, u.hp);
+        }
+      }
       Object.assign(a, p, { face: Math.atan2(x, y), moving: true });
       a.walk += step * 4;
       budget -= step;
@@ -2044,11 +2050,9 @@ var Game = class {
     return this.day || p.t === "spit" && p.strikeAt != null || dist(p, this.hero) < 7.8 || dist(p, this.hq) < 5 || this.o.some((a) => a.t === "tower" && !a.plan && a.hp > 0 && dist(p, a) < a.range);
   }
   steer(dt, k) {
-    const moving = this.orders.length > 0, fast = this.driving && moving && k.boost && this.boost > 0.02;
-    this.boost = Math.min(1, Math.max(0, this.boost + dt * (fast ? this.tech.eco ? -0.115 : -0.23 : k.boost && moving ? 0 : 0.14)));
     this.actor.moving = false;
     this.hero.chopping = false;
-    this.advance(dt, this.driving ? fast ? 15 : 9 : 4.25);
+    this.advance(dt, this.driving ? rules.truckSpeed : 4.25);
     const a = this.actor;
     if (this.shotgunHouse && !this.driving && !this.tech.shotgun && dist(a, this.shotgunHouse) < 1.7) {
       this.tech.shotgun = true;
@@ -2308,7 +2312,7 @@ var Game = class {
         }
         this.event("dawn");
       } else {
-        this.rest = 24;
+        this.rest = rules.waveBreak;
         this.event("clear");
       }
     }
@@ -11048,7 +11052,7 @@ function routes(stop) {
     strokes.push({ path, size, asphalt, points });
   }
   if (stop === 2) for (const line2 of trails.slice(1)) road(line2, 3.45);
-  road(stop === 1 ? millRoad : [[-128, 0], [128, 0]], 4.1, true);
+  road(stop === 1 ? millRoad : stop === 2 ? trails[0] : [[-128, 0], [128, 0]], 4.1, true);
   return strokes.sort((a, b) => a.asphalt - b.asphalt);
 }
 function roadway(x, y, padding) {
@@ -12515,8 +12519,8 @@ function updateFinale(dt) {
     }
   } else if (f.phase === "drive" || f.phase === "highway") {
     f.black = f.phase === "highway" ? 1 - smooth(t / 0.38) : 0;
-    g.advance(dt, Math.min(12, 4 + t * 6));
-    if (g.atExit) stage("leave");
+    g.advance(dt, Math.min(rules.truckSpeed, 4 + t * 6));
+    if (g.atExit && Math.abs(g.hq.y - g.exit.y) < 0.8) stage("leave");
     else if (f.phase === "highway" && (!g.orders.length || t > 4)) stage("leave");
     else if (!g.orders.length || t > (g.jam ? 24 : 3.6)) stage("cut");
   } else if (f.phase === "leave") {
@@ -12553,7 +12557,7 @@ var pineBrief = [
   "Mission 03",
   "Black Pine",
   "A military locator beacon is pulsing in the southeast.",
-  "Follow the yellow pulse to the lumber mill. The truck is running, so choose where to make camp. Keep an eye out for infected wildlife and steer clear of the purple mist. Your crew, truck, and watchtowers reveal the forest as you explore."
+  "Follow the highway toward the center, then head southeast toward the yellow pulse to the lumber mill. The truck is running, so choose where to make camp. Keep an eye out for infected wildlife and steer clear of the purple mist. Your crew, truck, and watchtowers reveal the forest as you explore."
 ];
 function exchange(lines) {
   started = false;
@@ -12751,7 +12755,7 @@ function hud() {
     const status = selected.plan ? Math.ceil(selected.plan) + "s" : Math.ceil(selected.hp) + "/" + selected.max + " HP";
     set("mission", selected.name + " \u2022 " + status + " \u2022 DEL dismantle " + salvageText(refund) + (refund.excess ? " \u2022 " + refund.excess + " lost to cap" : " \u2022 Esc cancel"));
   } else selected = null;
-  set("placeinfo", place ? seconds[place] + "s" : g.driving ? "Boost " + Math.round(g.boost * 100) + "%" : "");
+  set("placeinfo", place ? seconds[place] + "s" : "");
   $("scrapAll").disabled = !g.o.some((a) => g.canScrap(a));
   const cost = g.truckRepairCost;
   $("fixTruck").disabled = !cost || g.driving || g.hq.hp <= 0 || !g.scrap && !g.repairingTruck;
@@ -12880,7 +12884,7 @@ function panel(type) {
     return;
   }
   set("title", g.end || (type === "guide" ? "Field guide" : type === "reset" ? "Restart route?" : "Paused"));
-  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer, black bears and squirrel packs. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Hold B to boost. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 24-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
+  $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer and black bears. You can run over infected squirrels with the truck. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Right-click the pickup to board or exit. Shift queues destinations. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Barriers cost 15 wood and 2 scrap. Spikes cost 25 wood and 3 scrap. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. One scrap covers the next 10 wood of barrier and spike repairs, shared across jobs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 60-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. A downed driver costs 230 hull.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
   set("resume", g.end ? "Retry mission" : "Resume");
   set("restart", type === "reset" ? "Confirm restart" : "Restart Mission");
   $("restart").style.display = g.end ? "none" : "";
@@ -13342,7 +13346,7 @@ function frame(ms) {
     } else if (started && !opening.open) {
       pool += dt * speed;
       while (pool >= 0.05 && !g.end && !finale && !opening.open) {
-        g.tick(0.05, { boost: keys.b, repair: keys.f });
+        g.tick(0.05, { repair: keys.f });
         pool -= 0.05;
       }
       if (g.end) {
