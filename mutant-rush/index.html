@@ -1,8 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mutant Rush</title>
-<link rel="stylesheet" href="./style.css?v=66">
+<link rel="stylesheet" href="./style.css?v=68">
 <link rel="icon" href="./assets/menu.png">
 
 </head><body>
+<dialog id="cinema" aria-label="Opening cinematic" closedby="none"><div id="film"><div id="skipHint">Hold <kbd>SPACE</kbd> to skip<i></i></div></div><audio id="narration" preload="metadata" src="./assets/intro/opening-v68.mp3"></audio></dialog>
 <main id="front" aria-label="Main menu">
  <img id="coverArt" src="./assets/menu.png" alt=""><div class="launch">
  <svg id="wordmark" viewBox="0 0 820 212" role="img" aria-label="Mutant Rush">
@@ -30,6 +31,7 @@
  <nav id="choices" aria-label="Game">
   <button id="play" disabled>Loading…</button>
   <small id="bootError" role="alert" hidden style="background:#171d22;color:white;padding:8px;text-align:center">Check that game.js is beside index.html, then retry.</small>
+  <button id="pickMission">Mission Select</button>
   <button id="settings">Settings</button>
   <button id="quit">Quit</button>
  </nav>
@@ -123,7 +125,7 @@
   var timer=setTimeout(failed,15000);
   script.onerror=failed;
   script.onload=function(){clearTimeout(timer);if(!button.dataset.ready)failed()};
-  script.src='./game.js?v=66';
+  script.src='./game.js?v=68';
   document.body.appendChild(script);
 })();
 </script>

@@ -265,8 +265,144 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // <define:ICONS>
   var define_ICONS_default = { Sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>', Moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>', Cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 10.27 7 3.34"/><path d="m11 13.73-4 6.93"/><path d="M12 22v-2"/><path d="M12 2v2"/><path d="M14 12h8"/><path d="m17 20.66-1-1.73"/><path d="m17 3.34-1 1.73"/><path d="M2 12h2"/><path d="m20.66 17-1.73-1"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m3.34 7 1.73 1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8"/></svg>', Package: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>', Shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>', Crosshair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>', Music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/></svg>', Volume2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>', VolumeX: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></svg>' };
 
+  // <define:INTRO_FILES>
+  var define_INTRO_FILES_default = ["./assets/intro/MR-01.webp", "./assets/intro/MR-02.webp", "./assets/intro/MR-03.webp", "./assets/intro/MR-04.webp", "./assets/intro/MR-05.webp", "./assets/intro/MR-06.webp", "./assets/intro/MR-07.webp", "./assets/intro/MR-08.webp", "./assets/intro/MR-09.webp", "./assets/intro/MR-10.webp", "./assets/intro/MR-11.webp", "./assets/intro/MR-12.webp", "./assets/intro/MR-13.webp", "./assets/intro/MR-14.webp", "./assets/intro/MR-15.webp", "./assets/intro/MR-16.webp", "./assets/intro/MR-17.webp", "./assets/intro/MR-18.webp", "./assets/intro/MR-19.webp", "./assets/intro/MR-20.webp", "./assets/intro/MR-21.webp", "./assets/intro/MR-22.webp", "./assets/intro/MR-23.webp", "./assets/intro/MR-24.webp", "./assets/intro/MR-25.webp", "./assets/intro/MR-26.webp", "./assets/intro/MR-27.webp", "./assets/intro/MR-28.webp", "./assets/intro/MR-29.webp", "./assets/intro/MR-30.webp", "./assets/intro/MR-31.webp", "./assets/intro/MR-32.webp"];
+
   // <define:SOUNDTRACK>
   var define_SOUNDTRACK_default = [{ title: "No Dawn at Redstone", src: "./assets/music/No-Dawn-at-Redstone.mp3" }, { title: "Something in the Cut", src: "./assets/music/Something-in-the-Cut.mp3" }, { title: "Redline to Canaveral", src: "./assets/music/Redline-to-Canaveral.mp3" }, { title: "Last Light on the Interstate", src: "./assets/music/Last-Light-on-the-Interstate.mp3" }, { title: "Blacktop Stampede", src: "./assets/music/Blacktop-Stampede.mp3" }, { title: "Deadweight Highway", src: "./assets/music/Deadweight-Highway.mp3" }];
+
+  // shots.json
+  var shots_default = [
+    [0, 1.16, 0.31, 0.12, 1.04, 0.8, 0.8],
+    [2.02, 1.02, 0.4, 0.5, 1.12, 0.74, 0.47],
+    [4.15, 1.04, 0.18, 0.4, 1.16, 0.65, 0.65],
+    [6.06, 1.12, 0.33, 0.1, 1, 0.7, 0.9],
+    [7.79, 1, 0.5, 0.5, 1.21, 0.84, 0.24],
+    [13.03, 1.12, 0.8, 0.27, 1, 0.5, 0.5],
+    [17.15, 1.09, 0.12, 0.65, 1.09, 0.93, 0.58],
+    [18.54, 1, 0.5, 0.5, 1.16, 0.51, 0.36],
+    [21.18, 1.02, 0.62, 0.08, 1.13, 0.21, 0.84],
+    [24.71, 1.11, 0.78, 0.66, 1.02, 0.35, 0.27],
+    [27.54, 1.17, 0.04, 0.29, 1.02, 0.89, 0.63],
+    [35.6, 1.03, 0.4, 0.5, 1.12, 0.59, 0.6],
+    [37.22, 1.02, 0.3, 0.5, 1.16, 0.68, 0.33],
+    [41.23, 1.15, 0.03, 0.34, 1.1, 0.97, 0.33],
+    [49.99, 1, 0.45, 0.5, 1.13, 0.63, 0.47],
+    [52.39, 1.09, 0.78, 0.52, 1.08, 0.09, 0.42],
+    [54.76, 1.02, 0.6, 0.57, 1.17, 0.31, 0.47],
+    [60.42, 1.08, 0.74, 0.05, 1, 0.5, 0.5],
+    [62.29, 1.1, 0.85, 0.8, 1.1, 0.15, 0.21],
+    [64.17, 1.13, 0.22, 0.1, 1.15, 0.98, 0.98],
+    [68.56, 1, 0.4, 0.5, 1.08, 0.21, 0.79],
+    [70.29, 1.07, 0.76, 0.38, 1.02, 0.35, 0.7],
+    [72.06, 1.11, 0.05, 0.6, 1.04, 0.81, 0.52],
+    [75.53, 1.17, 0.52, 0.96, 1.08, 0.6, 0.02],
+    [81.18, 1.16, 0.47, 0.87, 1, 0.49, 0.07],
+    [83.95, 1.09, 0.06, 0.37, 1.13, 0.94, 0.44],
+    [90.71, 1.02, 0.5, 0.5, 1.11, 0.47, 0.71],
+    [94.12, 1.02, 0.49, 0.5, 1.16, 0.53, 0.43],
+    [99.06, 1.08, 0.14, 0.39, 1.08, 0.89, 0.65],
+    [101.63, 1.12, 0.58, 0.85, 1.01, 0.36, 0.15],
+    [105.8, 1.04, 0.62, 0.5, 1.09, 0.65, 0.52],
+    [106.88, 1.16, 0.79, 0.56, 1, 0.5, 0.5]
+  ];
+
+  // intro.js
+  var film = document.querySelector("#film");
+  var dialog = document.querySelector("#cinema");
+  var voice = document.querySelector("#narration");
+  var bar = film.querySelector("i");
+  var frames = define_INTRO_FILES_default.map((src) => {
+    const img = new Image();
+    img.alt = "";
+    img.draggable = false;
+    img.src = src;
+    return img;
+  });
+  dialog.oncancel = (e) => e.preventDefault();
+  function runIntro(muted2, syncMusic2, onComplete) {
+    if (dialog.open) return;
+    const handlers = new AbortController(), options = { signal: handlers.signal, capture: true };
+    let held = null, id, current = -1, finished = false, lastTime = 0, lastChange = performance.now();
+    function reset() {
+      held = null;
+      bar.style.transform = "scaleX(0)";
+      bar.parentElement.style.opacity = "";
+    }
+    function finish() {
+      if (finished) return;
+      finished = true;
+      handlers.abort();
+      cancelAnimationFrame(id);
+      reset();
+      voice.pause();
+      voice.currentTime = 0;
+      if (current >= 0) frames[current].remove();
+      dialog.close();
+      onComplete();
+    }
+    function render(now) {
+      if (finished) return;
+      if (held !== null) {
+        const p = Math.max(0, (now - held) / 1e3);
+        if (p >= 1) return finish();
+        bar.style.transform = "scaleX(" + p + ")";
+      }
+      const time = voice.currentTime;
+      if (document.hidden || time !== lastTime) {
+        lastChange = now;
+        lastTime = time;
+      }
+      if (now - lastChange > 2e4) return finish();
+      const i = shots_default.findLastIndex((shot) => shot[0] <= time);
+      if (i !== current) {
+        if (current >= 0) frames[current].remove();
+        film.prepend(frames[i]);
+        current = i;
+        frames[i + 1]?.decode().catch(() => {
+        });
+      }
+      const [s, z, x, y, Z, X, Y] = shots_default[i], end = shots_default[i + 1]?.[0] || voice.duration || 110.838;
+      const t = Math.min(1, (time - s) / (end - s)), k = t * (0.7 + 0.3 * t * (3 - 2 * t)), w = z + (Z - z) * k;
+      frames[i].style.transform = "translate3d(" + 100 * (1 - w) * (x + (X - x) * k) + "%," + 100 * (1 - w) * (y + (Y - y) * k) + "%,0) scale(" + w + ")";
+      id = requestAnimationFrame(render);
+    }
+    window.addEventListener("keydown", (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.code === "Space" && !e.repeat && held === null) {
+        held = performance.now();
+        bar.parentElement.style.opacity = "1";
+      }
+    }, options);
+    window.addEventListener("keyup", (e) => {
+      e.stopImmediatePropagation();
+      if (e.code === "Space") {
+        e.preventDefault();
+        reset();
+      }
+    }, options);
+    window.addEventListener("blur", reset, options);
+    function play() {
+      voice.play().catch((err) => {
+        if (err.name !== "AbortError" && !document.hidden) finish();
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      reset();
+      lastChange = performance.now();
+      if (document.hidden) voice.pause();
+      else play();
+    }, options);
+    voice.addEventListener("ended", finish, options);
+    voice.addEventListener("error", finish, options);
+    dialog.showModal();
+    syncMusic2();
+    voice.muted = muted2;
+    voice.currentTime = 0;
+    render(performance.now());
+    play();
+  }
 
   // motion.js
   var STEP = 0.05;
@@ -310,23 +446,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       clips[id] = await ctx2.decodeAudioData(await response.arrayBuffer());
     }));
     function stop() {
-      for (const voice of voices) voice.stop();
+      for (const voice2 of voices) voice2.stop();
       voices.clear();
       recent.clear();
     }
     function play(id, level, rate, pan) {
       if (!clips[id]) return;
-      const voice = ctx2.createBufferSource(), gain = ctx2.createGain(), stereo = ctx2.createStereoPanner();
-      voice.buffer = clips[id];
-      voice.playbackRate.value = rate;
+      const voice2 = ctx2.createBufferSource(), gain = ctx2.createGain(), stereo = ctx2.createStereoPanner();
+      voice2.buffer = clips[id];
+      voice2.playbackRate.value = rate;
       gain.gain.value = level;
       stereo.pan.value = pan;
-      voice.connect(gain);
+      voice2.connect(gain);
       gain.connect(stereo);
       stereo.connect(compressor);
-      voices.add(voice);
-      voice.onended = () => voices.delete(voice);
-      voice.start();
+      voices.add(voice2);
+      voice2.onended = () => voices.delete(voice2);
+      voice2.start();
     }
     function trigger(kind, x, zoom) {
       const now = ctx2.currentTime, pan = Math.max(-0.8, Math.min(0.8, x * zoom / 22));
@@ -2491,7 +2627,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     c.restore();
   }
 
-  // ../v46/node_modules/three/build/three.module.js
+  // node_modules/three/build/three.module.js
   var REVISION = "170";
   var NeverDepth = 0;
   var AlwaysDepth = 1;
@@ -10196,7 +10332,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return a;
   }
 
-  // ../v46/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+  // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
   function mergeGeometries(geometries, useGroups = false) {
     const isIndexed = geometries[0].index !== null;
     const attributesUsed = new Set(Object.keys(geometries[0].attributes));
@@ -12341,7 +12477,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   });
   loadTrack();
   function syncMusic() {
-    if (!interacted || paused || muted || !musicOn || document.hidden) {
+    if ($("cinema").open || !interacted || paused || muted || !musicOn || document.hidden) {
       score.pause();
       return;
     }
@@ -13790,10 +13926,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     frontPage("missions");
   }
   var loopRunning = false;
-  $("play").onclick = () => {
-    tone(255, 625, 0.085, 0.18);
-    missionSelect();
-  };
+  $("pickMission").onclick = () => missionSelect();
+  $("play").onclick = () => runIntro(muted, syncMusic, () => launchMission(0));
   $("missionBack").onclick = () => frontPage("choices");
   $("selectAgain").onclick = () => missionSelect();
   $("toMain").onclick = () => {
