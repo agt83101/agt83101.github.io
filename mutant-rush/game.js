@@ -473,6 +473,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const delta = now - (recent.get(group) ?? -10);
       if (delta < (death ? 0.055 : 0.034)) return;
       recent.set(group, now);
+      if (kind === "smash") {
+        play("blast", 1.2, 0.61, 0);
+        play("chop", 1, 0.75, 0);
+        return;
+      }
       if (kind === "chop") {
         play("chop", level * 0.8, pitch, pan);
         return;
@@ -654,6 +659,91 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       c.fill();
     }
     c.restore();
+  }
+
+  // breach.js
+  function beginBreach(g2) {
+    const boss = g2.add("goliath", 84, 0);
+    boss.breachUnit = true;
+    boss.face = -Math.PI / 2;
+    const patrol = [-2.6, -0.85, 0.85, 2.6].map((y, i) => {
+      const a = g2.add("guard", 69 - Math.abs(y) * 0.6, y);
+      return Object.assign(a, { lastStand: true, face: Math.PI / 2, fire: 1.58 + i * 0.17 });
+    });
+    g2.breach = { age: 0, boss, patrol, mob: [] };
+    g2.millBoss = boss;
+    g2.fronts = [1];
+    g2.sent = 1;
+    g2.event("goliath", boss);
+    g2.event("cutaway");
+  }
+  function advance(a, x, y) {
+    const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy);
+    a.moving = d > 1e-4;
+    if (a.moving) {
+      a.face = Math.atan2(dx, dy);
+      a.walk += 4 * d;
+      a.x = x;
+      a.y = y;
+    }
+  }
+  function breachStep(g2, dt) {
+    const scene = g2.breach, { boss, patrol, mob } = scene;
+    const t = scene.age += dt;
+    g2.time += dt;
+    const swing = (actor, target) => {
+      actor.strikeAt = g2.time;
+      actor.strikeFace = Math.atan2(target.x - actor.x, target.y - actor.y);
+    };
+    if (t < 1.4) advance(boss, 84 - Math.min(1, t / 1.1) * 4.3, 0);
+    if (t >= 1.06 && !scene.swung) {
+      scene.swung = true;
+      swing(boss, g2.jam);
+    }
+    if (t >= 1.42 && g2.jam.hp) {
+      g2.jam.hp = 0;
+      g2.o = g2.o.filter((a) => a !== g2.jam);
+      g2.rev++;
+      g2.event("smash", g2.jam);
+    }
+    if (t >= 1.42) {
+      advance(boss, Math.max(70, 79.7 - (t - 1.42) * 4.6), 0);
+      while (g2.sent < g2.count && t >= 1.65 + mob.length * 0.135) {
+        const n = mob.length, y = [-2.45, 2.45, -1.22, 1.22, 0][n % 5];
+        const a = g2.add(n === 14 ? "spit" : n % 4 === 1 ? "dash" : "rot", 84, y);
+        a.breachUnit = true;
+        mob.push(a);
+        g2.sent++;
+      }
+      for (const [i, a] of mob.entries()) {
+        const x = Math.max(66 + i % 5 * 0.65 + Math.floor(i / 5) * 3.2, 84 - (t - 1.65 - i * 0.135) * 5.9);
+        advance(a, x, a.y);
+      }
+    }
+    for (const [i, a] of patrol.entries()) {
+      if (a.hp <= 0) continue;
+      a.face = Math.atan2(boss.x - a.x, boss.y - a.y);
+      if (t >= a.fire) {
+        a.fire += 0.69;
+        g2.event("shot", a, boss);
+        g2.damage(boss, a.dmg);
+      }
+      const fallen = [4.47, 3.9, 4.18, 4.84][i], attacker = [mob[0], boss, mob[3], mob[1]][i];
+      if (attacker && t >= fallen - 0.28 && !a.struck) {
+        a.struck = true;
+        swing(attacker, a);
+      }
+      if (t >= fallen) {
+        a.hp = 0;
+        g2.event("pop", a);
+        g2.event("overwhelmed", a);
+        g2.o = g2.o.filter((u) => u !== a);
+      }
+    }
+    if (t >= 6.15) {
+      g2.breach = null;
+      g2.event("breachEnd");
+    }
   }
 
   // mill-road.js
@@ -1035,7 +1125,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var turn = (angle) => (angle + Math.PI / 2) % (2 * Math.PI);
   var stops = [
     ["Redstone Pass", "A long desert highway with scattered sandstone outcrops."],
-    ["Mill Creek", "Scavengers have barricaded the eastern pass. Hold the mesa and cut a path through."],
+    ["Mill Creek", "Scavengers have barricaded the eastern pass. Defend the truck through five waves."],
     ["Black Pine", "Old logging roads cut through pockets of woodland."],
     ["Twin Bridges", "Two wide bridges cross the river. Both ends can be skirted."],
     ["Cape Approach", "The last stretch of open country before the launch site."]
@@ -1168,7 +1258,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           for (let y = 7; y < 103; y += 4.5) this.prop("cliff", 76, sign * y, 3.3);
         }
         this.prop("jam", 76, 0, 4.65);
-        this.jam = Object.assign(this.o.at(-1), { hp: 3e3, max: 3e3, name: "Fallen timber" });
+        this.jam = Object.assign(this.o.at(-1), { hp: 1, max: 1, name: "Sealed pass" });
         this.prop("house", -18, 11, 2.32);
         this.shotgunHouse = this.o.at(-1);
       }
@@ -1525,6 +1615,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return best;
     }
     can(p, r, ignore) {
+      if (this.jam && !this.exit && p.x > this.jam.x && (ignore === this.hq || ignore === this.hero)) return false;
       return Math.max(Math.abs(p.x), Math.abs(p.y)) <= BUILD_LIMIT && !this.water(p, r) && !this.o.some((a) => a !== ignore && !(ignore?.unit && a.walkIn) && solid(a) && (p.x - a.x) ** 2 + (p.y - a.y) ** 2 < (r + a.r - 0.06) ** 2);
     }
     place(t, p) {
@@ -1770,8 +1861,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const unit = owner === this ? this.actor : owner;
       if (owner !== this && !["move", "return", "attack", "board"].includes(kind)) return "Select Hank first";
       const goal = { x: Math.max(-BUILD_LIMIT, Math.min(BUILD_LIMIT, p.x)), y: Math.max(-BUILD_LIMIT, Math.min(BUILD_LIMIT, p.y)) };
-      if (this.jam && goal.x > 76 && kind === "move" && (!this.exit || !this.driving)) {
-        return this.jam.hp ? "Fallen timber blocks the highway" : !this.exit ? "Hold Mill Creek until dawn" : "Board the truck to cross the pass";
+      if (this.jam && goal.x > 76 && (!this.exit || !this.driving) && kind !== "attack") {
+        return this.jam.hp ? "Scavengers have sealed the pass" : !this.exit ? "Pass overrun \u2022 Clear Wave 5 first" : "Board the truck to cross the pass";
       }
       if (kind === "attack") {
         if (this.driving && owner === this) return "Exit the pickup to attack";
@@ -1780,7 +1871,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (this.fixing && owner === this.sniper) return "Sniper repairing transmitter";
       if (kind === "board" && this.broken) return "Engine failure \u2022 Repairs finish at dawn";
       if (kind === "board" && (!this.day && !this.jam || (owner === this ? this.driving : !this.signal || !this.available))) return "Truck unavailable";
-      if (kind === "chop" && (!(tree(target) || target?.t === "jam" && target.hp > 0) || this.driving)) return "Exit the pickup to chop trees";
+      if (kind === "chop" && target === this.jam && this.jam) return "The barricade is too thick for an axe";
+      if (kind === "chop" && (!tree(target) || this.driving)) return "Exit the pickup to chop trees";
       if (kind === "repair" && this.driving) return "Exit the pickup to repair";
       if (kind === "repair" && !queue && this.repairShortage(target.t)) return this.repairShortage(target.t);
       if (queue && owner.orders.length >= 24) return "Waypoint limit reached";
@@ -1917,7 +2009,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       if (a.moving && this.driving) this.rev++;
       if (o.path.length || o.kind === "attack" && !o.searching) return;
-      if (o.kind === "chop" && (tree(o.target) || o.target?.t === "jam") && dist(a, o.target) <= o.target.r + 1.15) {
+      if (o.kind === "chop" && tree(o.target) && dist(a, o.target) <= o.target.r + 1.15) {
         const t = o.target;
         a.face = Math.atan2(t.x - a.x, t.y - a.y);
         a.chopping = true;
@@ -1931,17 +2023,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const strike = Math.floor((t.cut + 0.250001) * 2) > Math.floor((before + 0.250001) * 2);
         if (strike) {
           t.flash = this.time + 0.12;
-          this.event("chop", t === this.jam ? { x: a.x + Math.sin(a.face), y: a.y + Math.cos(a.face) } : t);
-        }
-        if (t === this.jam) {
-          if (strike) t.hp = Math.max(0, t.hp - 10);
-          if (t.cut >= 3.99999) t.cut = 0;
-          if (t.hp) return;
-          if (this.nightsSurvived && this.day) this.openExit();
-          this.rev++;
-          this.event("roadOpen");
-          owner.orders.shift();
-          return;
+          this.event("chop", t);
         }
         if (t.cut < 3.99999) return;
         const gain = Math.min(40, Math.max(0, this.woodCap - this.wood));
@@ -2044,6 +2126,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       this.patrols = [];
     }
     openExit() {
+      if (this.jam && (!this.nightsSurvived || this.jam.hp || this.breach || this.millBoss?.hp > 0)) return;
       this.exit = { x: 93, y: 0, name: stops[this.wave + 1]?.[0] || "Cape Canaveral" };
       this.left = 0;
       if (this.jam) this.retirePatrols();
@@ -2085,6 +2168,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       while (this.fronts.length < width) this.fronts.push(take(viable.filter((i) => !this.fronts.includes(i))));
       this.count = this.signal ? 10 + 2 * (this.round - 1) + (this.round === 5 ? 1 : 0) : 8 + this.wave * 3 + (this.round - 1) * 2 + (this.round === 5 ? 1 : 0);
       this.event("night");
+      if (this.jam && this.round === 5) beginBreach(this);
     }
     // Keep attack travel time close to the original on a larger map.
     approach(side, anchor = this.hq) {
@@ -2204,6 +2288,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       let x = j < 0 || dist(a, p) < 1 ? p.x : (j % WIDTH - MID) * 0.8, y = j < 0 || dist(a, p) < 1 ? p.y : (Math.floor(j / WIDTH) - MID) * 0.8;
       let angle = Math.atan2(x - a.x, y - a.y), speed2 = ({ rot: 1.32, big: 1.05, goliath: 0.68, dash: 2.7, spit: 1.45 }[a.t] || 2.9) * (a.slow > this.time ? 0.55 : 1);
+      if (a.breachUnit && dist(a, p) > 30 && !this.seen(a)) speed2 = a.t === "goliath" ? 2.1 : a.t === "dash" ? 5 : 3.1 + a.id % 6 * 0.26;
       let step = Math.min(speed2 * dt, Math.hypot(x - a.x, y - a.y));
       a.x += Math.sin(angle) * step;
       a.y += Math.cos(angle) * step;
@@ -2279,6 +2364,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return sources;
     }
     seen(p, observer = this.controlled) {
+      if (this.breach && (p.breachUnit || p.lastStand)) return true;
       if (this.signal) return !!this.exit || this.sources.some((a) => (p.x - a.x) ** 2 + (p.y - a.y) ** 2 <= a.r * a.r);
       if (p.den) return this.roomFor(observer) === p.den;
       if (this.openMap) {
@@ -2374,6 +2460,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     tick(dt, k = {}) {
       if (this.end) return;
+      if (this.breach) return breachStep(this, dt);
       this.time += dt;
       if (!this.exit) this.left -= dt;
       this.advanceUpgrades(dt);
@@ -2411,6 +2498,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         this.rest = Math.max(0, this.rest - dt);
         if (this.rest < 1e-7) this.nextWave();
       }
+      if (this.breach) return;
       if (!this.day && !this.rest) while (this.sent < this.count && this.sent * 0.76 <= -this.left) {
         const n = this.sent++, side = this.fronts[n % this.fronts.length], millAttack = this.fixing && n % 3 === 1 && !(this.round === 5 && n === this.count - 1), spawn = this.approach(side, millAttack ? this.sniper : this.hq);
         let t = this.wave >= 2 && n % 12 === 5 ? "big" : this.wave >= 1 && n % (this.wave === 1 ? 18 : 9) === 2 ? "spit" : (this.wave || this.round >= 4) && n % 4 === 1 ? "dash" : "rot";
@@ -2552,14 +2640,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           this.day = true;
           this.fronts = [];
           this.rev++;
-          if (this.jam?.hp) {
-            this.left = rules.daySeconds;
-            this.round = this.count = this.sent = this.rest = 0;
-            this.planPatrols();
-          } else {
-            this.openExit();
-            if (this.jam && this.driving) this.ride();
-          }
+          this.openExit();
           this.event("dawn");
         } else {
           this.rest = rules.waveBreak;
@@ -11741,7 +11822,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function draw(c, g2, cam2, w, h, sel, ghost, fx2, now, hover, residual = 0) {
     if (g2 !== world) mapInit(g2);
-    const V2 = view(cam2, w, h), { s, X, Y } = V2, night = g2.exit ? cam2.darkness ?? 0 : g2.day ? Math.max(cam2.darkness || 0, 1 - g2.left / 10) : 1;
+    const V2 = view(cam2, w, h), { s, X, Y } = V2, night = g2.breach ? 0.6 : g2.exit ? cam2.darkness ?? 0 : g2.day ? Math.max(cam2.darkness || 0, 1 - g2.left / 10) : 1;
     const dpi = c.getTransform().a;
     const detail = cam2.zoom > 1 ? Math.min(240, s * dpi * 1.28) : 0;
     let key = [w, h, X, Y, s, g2.rev, dpi].join(",");
@@ -12114,7 +12195,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       circle(c, x, y, 1.3, "#fff7bb80");
     }
     for (let { a, x, y, top } of objects) {
-      if (g2.exit && !g2.jam) continue;
+      if (g2.breach || g2.exit && !g2.jam) continue;
       let yy = y + top - 7;
       if (a === g2.hq && g2.broken) {
         c.save();
@@ -12144,9 +12225,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         c.font = "800 16px Cond";
         c.textAlign = "center";
         c.fillStyle = "#fff6d7";
-        c.fillText("FALLEN TIMBER  " + a.hp, x, yy - 7);
-        c.fillStyle = "#ffbb42";
-        c.fillRect(x - 70, yy, 140 * a.hp / a.max, 5);
+        c.fillText("PASS SEALED", x, yy - 5);
       }
       if (tree(a) && a.cut) {
         c.fillStyle = "#172023";
@@ -12267,6 +12346,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         c.fillText(z.msg, x, y - u * s);
         c.shadowBlur = 0;
       }
+      if (z.kind === "splinter") {
+        c.save();
+        c.translate(x + z.dx * u * s, y + (z.dy * u - 8 * u * (1 - u) + 1.4 * u) * s);
+        c.rotate(z.spin * u + 0.45);
+        c.fillStyle = "#8e4921";
+        c.fillRect(-s * z.size / 2, -0.075 * s, s * z.size, 0.15 * s);
+        c.fillStyle = "#f5b860";
+        c.fillRect(-s * z.size / 2, -0.075 * s, s * z.size, 0.045 * s);
+        c.restore();
+      }
       if (z.kind == "bits") {
         circle(
           c,
@@ -12278,7 +12367,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       c.globalAlpha = 1;
     }
-    cover(c, g2, V2, w, h);
+    if (!g2.breach) cover(c, g2, V2, w, h);
+    if (g2.millBoss && !g2.breach && !g2.exit) {
+      const x = V2.x(76), y = V2.y(0, 76);
+      c.save();
+      c.strokeStyle = "#ff664c";
+      c.lineWidth = 4;
+      c.setLineDash([8, 5]);
+      c.beginPath();
+      c.moveTo(x, y - 2.6 * s);
+      c.lineTo(x, y + 2.6 * s);
+      c.stroke();
+      c.fillStyle = "#2a1010eb";
+      c.fillRect(x - 86, y - 2.6 * s - 25, 172, 25);
+      c.fillStyle = "#ffd4ab";
+      c.font = "800 16px Cond";
+      c.textAlign = "center";
+      c.fillText("CLEAR WAVE 5 TO CROSS", x, y - 2.6 * s - 7);
+      c.restore();
+    }
   }
   function mini(c, g2, cam2, w, h) {
     const m = c.canvas.width, S = m / MAP;
@@ -12325,6 +12432,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       );
     }
     if (g2.openMap) cover(c, g2, null, m, m);
+    if (g2.millBoss && !g2.exit) {
+      c.fillStyle = "#ff643b";
+      c.fillRect(m / 2 + 76 * S - 2, m / 2 - 7, 4, 14);
+      const a = g2.millBoss;
+      if (a.hp > 0) {
+        circle(c, m / 2 + a.x * S, m / 2 + a.y * S, 6, "#431913");
+        circle(c, m / 2 + a.x * S, m / 2 + a.y * S, 4, "#ffba35");
+      }
+    }
     if (g2.signal) {
       for (const p2 of g2.mist) circle(c, m / 2 + p2.x * S, m / 2 + p2.y * S, p2.r * S, "#ba56faab");
       cover(c, g2, null, m, m);
@@ -12637,7 +12753,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       tone(360, 950, 0.15, 0.25);
       return toast("Double-barrel shotgun equipped \u2022 2 shots \u2022 Q to switch");
     }
-    if (kind === "roadOpen") return toast(g.exit ? "Road clear \u2022 Board the truck to leave" : "Road clear \u2022 Survive until dawn");
+    if (kind === "cutaway") {
+      keys = {};
+      drag = pointer = scout = null;
+      cancel();
+      pool = STEP;
+      document.body.classList.add("breaching");
+      return;
+    }
+    if (kind === "smash") {
+      for (let i = 0; i < 20; i++) effect("splinter", a, 0.78 + Math.random() * 0.65, { height: 0.4 + Math.random(), dx: Math.random() * 10 - 7, dy: Math.random() * 6 - 3, spin: Math.random() * 16 - 8, size: 0.22 + Math.random() * 0.86 });
+      if (!muted) {
+        combatSound?.trigger("smash", 0, 1);
+        combatSound?.trigger("goliath", 0, 1);
+      }
+      effect("ring", a, 0.65, { color: "#ffb442" });
+      for (let i = 0; i < 85; i++) effect("bits", a, 0.48 + Math.random() * 0.67, { height: 1, dx: Math.random() * 11 - 8, dy: Math.random() * 8 - 6, size: 0.06 + Math.random() * 0.21, color: ["#b36a30", "#ffcd7a", "#623d29"][i % 3] });
+      return;
+    }
+    if (kind === "overwhelmed") {
+      tone(162, 45, 0.14, 0.4, true);
+      return;
+    }
+    if (kind === "breachEnd") {
+      document.body.classList.remove("breaching");
+      pointer = drag = scout = null;
+      keys = {};
+      toast("Pass overrun \u2022 Kill the Goliath and clear the horde");
+      return;
+    }
     if (kind === "acid") {
       effect("ring", a, 0.36, { color: "#9ffa32" });
       tone(470, 60, 0.09, 0.19, true);
@@ -12652,7 +12796,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         tone(240, 50, 0.1, 0.14, true);
         return;
       }
-      if (!a.bad || a.cache || a.patrol) {
+      if (!a.bad || a.cache || a.patrol || a.lastStand) {
         effect(
           "trace",
           a,
@@ -12661,7 +12805,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             height: a.t == "tower" ? 2.52 : a.b ? 1 : 0.81,
             tx: b.x,
             ty: b.y,
-            color: a.bad ? a.cache || a.patrol ? "#ff7040" : "#c0ff38" : a.skin == "volt" ? "#a9ffff" : "#fff1ac",
+            color: a.bad ? a.cache || a.patrol || a.lastStand ? "#ff7040" : "#c0ff38" : a.skin == "volt" ? "#a9ffff" : "#fff1ac",
             size: 2
           }
         );
@@ -12706,7 +12850,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       cam.darkness = 1;
       speed = 1;
       set("speed", "1\xD7");
-      toast(g.jam.hp ? "A new day \u2022 Clear the pass before the next night" : "Dawn \u2022 Board the truck to leave");
+      toast("Pass clear \u2022 Board the truck to leave");
     } else if (kind === "night") {
       tone(240, 55, 0.16, 0.9);
       toast("Wave " + g.round + " of 5");
@@ -12941,7 +13085,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     "Mission 02",
     "Mill Creek",
     "The scavengers have sealed the pass. Nobody gets in or out.",
-    "Follow the winding highway from the southwest to the eastern canyon. Right-click the timber to put Hank\u2019s axe to work. Scavengers patrol the blockade in pairs. If the pass is still blocked at dawn, another day begins. The plateau north of the highway has two ramps to defend, one north and one south. You can drive at night. Survive one night, then board the truck in daylight once the pass is clear. Watch for green acid and close in on the Spitters."
+    "Scavengers patrol the eastern barricade. Fortify the truck and survive all five waves. The pickup stays mobile at night, but the pass is unsafe until the last mutant falls. Watch for acid and close in on Spitters."
   ];
   opening.oncancel = (e) => e.preventDefault();
   var pineBrief = [
@@ -13026,6 +13170,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     started = true;
   }
   function start(last, index = last ? last.wave + 1 : 0) {
+    document.body.classList.remove("breaching");
     if (!loopRunning) {
       loopRunning = true;
       requestAnimationFrame(frame);
@@ -13057,11 +13202,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     showBriefing();
     if (last) toast(g.wave === 1 ? "Workbench upgrades available at Mill Creek" : "New at the workbench \u2022 " + tiers[g.wave].map((k) => tech[k][0]).join(" \u2022 "));
   }
-  $("millChop").onclick = () => {
-    if (g.driving) return toast("Exit the truck first");
-    choose(g.hero);
-    order(g.jam, "chop", g.jam);
-  };
   $("toRadio").onclick = () => {
     if (!g.available) return toast("Exit the pickup to send the Sniper");
     choose(g.sniper);
@@ -13085,15 +13225,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     $("mill").hidden = !g.jam;
     $("redstone").hidden = !p;
     if (g.jam) {
-      const clear = !g.jam.hp, boarded = !!(clear && g.nightsSurvived && g.exit && g.driving);
+      const killed = !!g.millBoss && g.millBoss.hp <= 0, boarded = !!g.exit && g.driving;
       $("millBoard").classList.toggle("done", boarded);
-      const done = Number(clear) + Number(g.nightsSurvived > 0) + Number(boarded);
-      set("objectiveCount", done + " / 3");
-      set("deadline", boarded ? "All objectives complete" : g.exit ? "Board the truck to leave" : !g.day ? "Hold out until dawn" : g.nightsSurvived ? "Clear the pass before the next night" : "Cut through the timber and survive until dawn");
-      set("jamCount", Math.floor(100 * (1 - g.jam.hp / g.jam.max)) + "%");
-      $("millRoad").classList.toggle("done", clear);
-      $("millNight").classList.toggle("done", g.nightsSurvived > 0);
-      $("millChop").hidden = clear;
+      $("millRoad").classList.toggle("done", killed);
+      $("millNight").classList.toggle("done", !!g.exit);
+      set("objectiveCount", Number(killed) + Number(!!g.exit) + Number(boarded) + " / 3");
+      set("deadline", boarded ? "All objectives complete" : g.exit ? "Pass clear \u2022 Board the truck" : g.round === 5 ? "Pass overrun \u2022 Eliminate the horde" : g.day ? "Fortify before nightfall" : "Hold out until dawn");
+      $("deadline").classList.toggle("complete", !!g.exit);
+      set("jamCount", !g.millBoss ? "Wave 5" : killed ? "Defeated" : Math.ceil(100 * g.millBoss.hp / g.millBoss.max) + "% HP");
     }
     if (!p) return;
     const goals = { goalStock: p.full.size === 2, goalWalls: p.wall >= 10, goalShop: p.shop > 0, goalTower: p.tower > 0, goalParts: p.parts.size === 3 };
@@ -13291,7 +13430,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return;
     }
     set("title", g.end || (type === "guide" ? "Field guide" : type === "reset" ? "Restart route?" : "Paused"));
-    $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Hank killed" ? "Hank didn\u2019t survive. Use C to heal with a first aid kit before his health runs out." : g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Stockpile 500 wood and 500 scrap before nightfall. Each target stays complete once reached. If Hank dies, the mission ends. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. Right-click the fallen timber east of camp to chop it. Progress persists when you leave. Scavengers patrol their 3,000 HP blockade in pairs during daylight. If timber remains at dawn, another 10-minute day begins. Your work and defenses carry over. After surviving one night, clear the road in daylight to leave immediately. If night falls again, survive all five waves before boarding. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer and black bears. You can run over infected squirrels with the truck. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Redstone Pass and Mill Creek show the terrain from the start. Fog hides enemies beyond Hank, the truck and completed watchtowers. Black Pine keeps unexplored terrain black. Right-click the pickup to board or exit. Shift queues destinations. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles of Hank or beside any of your structures. You can extend a line as soon as you place each section. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. Upgrades run in parallel and pause without a finished workbench. Rebuild to resume, including after moving to the next mission. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each full supply counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Wooden Barriers cost 15 wood. Wooden Spikes cost 25 wood. Both use only wood for repairs. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. For reinforced barriers and bear traps, one scrap covers 10 wood of repairs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm. On departure, surviving structures automatically return 50% of their cost, up to your cargo limits.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 60-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. If Hank or the truck reaches zero health, the mission ends.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
+    $("body").innerHTML = g.end ? "<p>" + stops[g.wave][0] + " \u2022 " + g.kills + " enemies defeated \u2022 " + Math.max(0, Math.ceil(g.hq.hp)) + " hull remaining</p><p>" + (g.end === "Hank killed" ? "Hank didn\u2019t survive. Use C to heal with a first aid kit before his health runs out." : g.end === "Rescue failed" ? "Night fell before repairs began. Investigate the beacon, recover both parts, and send the Sniper to the transmitter before sunset." : g.end === "Sniper killed" ? "The Sniper didn\u2019t make it. Keep him clear of the fog and behind your defenses." : g.end === "Truck destroyed" ? "The convoy has fallen. Protect the pickup and repair it between attacks." : "The sealed cargo reached Cape Canaveral. Your run is complete.") + "</p>" : type === "reset" ? "Restarting discards progress in this mission." : type !== "guide" ? "" : "<p><b>Deliver the sealed cargo to Cape Canaveral.</b> Survive Redstone Pass, Mill Creek, and Black Pine. The first countdown starts when you close Hank\u2019s dialogue. Mill Creek starts when you close its briefing. Each day lasts " + rules.daySeconds / 60 + " minutes. Engine failure strands you at Redstone Pass. Stockpile 500 wood and 500 scrap before nightfall. Each target stays complete once reached. If Hank dies, the mission ends. Recover three mechanical parts on foot. Search the crates in Crystal Drift, an abandoned house and a wreck southeast of the truck. Parts take no cargo space. Right-click a cave entrance to walk inside. The map fills as you explore. Clear the cave mutants to unlock the Deep Vault. Return to the truck before dark. The engine is repaired after wave five. </p><p><b>Mill Creek.</b> The truck stays mobile all night. The eastern barricade cannot be chopped. Hold for five waves. When the pass breaks, kill the Goliath and every remaining wave attacker to open the road. Board at dawn to leave. Search abandoned homes on foot for a double-barrel shotgun. Each blast hits as hard as three pistol rounds. After two blasts Hank needs 2.1 seconds to reload. Green-eyed Spitters outrange your guns. Dodge the landing circle and send Hank in close.</p>" + (g.signal ? "<p><b>Black Pine.</b> Drive to the yellow beacon in the southeast. Dark areas have been explored but enemies vanish outside friendly sight. Watch for charging deer and black bears. You can run over infected squirrels with the truck. Toxic purple mist deals 8 damage per second. Press 1 for Hank, 2 for the Sniper, or 3 for both. Select Hank alone to drive solo. Right-click the truck with either unit or both selected to board. Click open ground to clear the selection. Press 1 to control Hank or the truck. E deploys everyone aboard. Select the Sniper and press C to heal him before he starts repairs. Either man can recover parts on foot after clearing their guards. Search the western logging camp and northeastern military outpost. The radio module comes with three military medical kits, filling your shared inventory to 3/3. Get the Sniper back to the mill before sunset. While he repairs, he fires automatically and stays there. Click his health to check the mill. Fortify both positions. The workbench upgrades all rifle turrets to MGs for 145 scrap.</p>" : "") + "<p><b>Right-click to move.</b> Redstone Pass and Mill Creek show the terrain from the start. Fog hides enemies beyond Hank, the truck and completed watchtowers. Black Pine keeps unexplored terrain black. Right-click the pickup to board or exit. Shift queues destinations. Enter buildings and burnt ruins, search beside wrecks or walk into groves. The truck cannot collect supplies. Press C to heal up to 120 HP. Defeat red-hooded raiders to claim guarded supplies. </p><p><b>Build on foot</b> within ten tiles of Hank or beside any of your structures. You can extend a line as soon as you place each section. R rotates, Shift repeats, right-click cancels. Construction takes 3\u201312 seconds. Finish a workbench on each map before placing watchtowers or turrets. Upgrades run in parallel and pause without a finished workbench. Rebuild to resume, including after moving to the next mission. At Mill Creek, the workbench offers Body Armor, Truck Armor and Cargo Racks. Carry up to " + rules.wood + " wood and " + rules.scrap + " scrap. Cargo Racks raise the scrap limit to " + rules.rackScrap.toLocaleString("en-US") + " so you can keep more of your 50% salvage refund. Right-click pines on foot for 40 wood each. Extra wood stays at the stump. Walk Hank back to collect it once he has space. At Redstone Pass, each 500-unit target counts once, even after spending it. Complete all five objectives before nightfall or the mutants will kill Hank and destroy the truck. Wooden Barriers cost 15 wood. Wooden Spikes cost 25 wood. Both use only wood for repairs. Use Repair truck to send Hank to the pickup. Each scrap restores up to 12 HP. The engine still needs all three parts and a night of repairs. Hold F or right-click a damaged structure to repair. For reinforced barriers and bear traps, one scrap covers 10 wood of repairs. Watchtowers use wood alone. Left-click your structure to preview its 50% refund (rounded down), then press DEL to dismantle or Esc to cancel. Scrap all buildings previews the combined refund before you confirm. On departure, surviving structures automatically return 50% of their cost, up to your cargo limits.</p><p><b>Defend the parked truck for five waves. A Goliath joins the final wave. Red map markers show current attack directions. Repair during the 60-second breaks.</b> Hank automatically engages visible enemies in range while stationary. Turrets fire automatically. Right-click an enemy to walk into weapon range and attack. Left-click to prioritize without moving. Q cycles guns. The axe takes over within two feet. Mutants pursue the closer of you and the truck. Watchtowers reveal enemies. If Hank or the truck reaches zero health, the mission ends.</p><p><b>Scavengers first appear in Mill Creek.</b> Press 1 to select Hank.</p><p>Left-click the minimap to scout. WASD, arrows and edges pan. Home follows the active unit. X stops it. Wheel zooms. Space pauses. H opens help. The music note toggles the six-track soundtrack. Hover over it to see the current track. The speaker mutes all audio. The party button toggles balloons.</p>";
     set("resume", g.end ? "Retry mission" : "Resume");
     set("restart", type === "reset" ? "Confirm restart" : "Restart Mission");
     $("restart").style.display = g.end ? "none" : "";
@@ -13366,6 +13505,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   };
   window.onkeydown = (e) => {
     if (!front.hidden) return;
+    if (g?.breach && !paused && !["Escape", " "].includes(e.key)) {
+      e.preventDefault();
+      return;
+    }
     if (finale || opening.open) {
       if (e.key === "Escape" || e.repeat) e.preventDefault();
       return;
@@ -13673,7 +13816,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (a === g.hq) return order(a, "return", a, e.shiftKey);
         return order(p, "move", null, e.shiftKey);
       }
-      if (tree(a) || a?.t === "jam") return order(a, "chop", a, e.shiftKey);
+      if (a?.t === "jam") return toast("Pass sealed \u2022 Hold until dawn");
+      if (tree(a)) return order(a, "chop", a, e.shiftKey);
       if (a?.bad) {
         if (g.driving && !g.sniperSelected) return toast("Exit the pickup to attack");
         center();
@@ -13755,7 +13899,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           return;
         }
       } else if (started && !opening.open) {
-        pool += dt * speed;
+        pool += dt * (g.breach ? 1 : speed);
         while (pool >= STEP && !g.end && !finale && !opening.open) {
           previousTruck = g.driving ? { owner: g.hq, x: g.hq.x, y: g.hq.y } : null;
           g.tick(STEP, { repair: keys.f });
@@ -13793,6 +13937,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       canvas2.style.cursor = place ? "crosshair" : hover ? "pointer" : "default";
       $("center").classList.toggle("on", !scout);
       fx = fx.filter((z) => z.at + z.life > g.time);
+      if (g.breach) {
+        const t = g.breach.age, impact = Math.max(0, 1 - Math.abs(t - 1.45) * 3.4);
+        const shot = { x: 76 - 4 * smooth((t - 1.5) / 3.5) + impact * 0.28 * Math.sin(66 * t), y: -1 + impact * 0.2 * Math.cos(t * 54), zoom: 1.23 };
+        draw(ctx, g, shot, w, h, [], null, fx, ms / 1e3, null, pool);
+        ctx.save();
+        ctx.fillStyle = "#08121b";
+        ctx.fillRect(0, 0, w, h * 0.08);
+        ctx.fillRect(0, h * 0.91, w, h * 0.09);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffbb51";
+        ctx.font = "italic 800 " + Math.min(w / 28, h * 0.043) + "px Cond";
+        ctx.fillText("MILL CREEK   /   WAVE 5", w / 2, h * 0.055);
+        ctx.fillStyle = "#fff3d9";
+        ctx.font = "800 " + Math.min(w / 31, h * 0.038) + "px Cond";
+        ctx.fillText(t < 1.45 ? "EASTERN PASS" : t < 4.6 ? "THE BARRICADE HAS FALLEN" : "KILL THE GOLIATH AND CLEAR THE HORDE", w / 2, h * 0.968);
+        ctx.restore();
+        requestAnimationFrame(frame);
+        return;
+      }
       draw(ctx, g, cam, w, h, finale ? [] : selected?.hp > 0 ? [selected] : g.selection, ghost, fx, ms / 1e3, hover, pool);
       if (drag && Math.hypot(drag.x - drag.left, drag.y - drag.top) >= 6) {
         ctx.save();
@@ -13895,6 +14058,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return '<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (i === 2 ? '<rect width="200" height="100" fill="#925993"/><circle cx="116" cy="34" r="23" fill="#ffe5bd"/><path fill="#653e69" d="M0 40L42 19 93 56 159 21 200 40V100H0Z"/>' + pines.replaceAll("#112e31", "#372239") + '<path fill="#ce89e3" opacity=".7" d="M0 53Q40 36 112 62T200 43V92H0Z"/><path fill="#241626" d="M0 80L64 69V52L79 42 98 51V70L200 78V100H0Z"/><path fill="#ffc16e" d="M72 55h7v8h-7zM83 55h7v8h-7z"/><g transform="translate(-18 -6) scale(1.2)">' + pines.replaceAll("#112e31", "#171222") + "</g>" : i === 0 ? '<rect width="200" height="100" fill="#ed824a"/><circle cx="140" cy="43" r="28" fill="#ffe291"/><path fill="#b54e34" d="M0 34L40 62 84 38 96 38 120 62 177 44 200 52V100H0Z"/><path fill="#77352b" d="M0 0H34L40 15 65 17 72 55 110 76 153 60 161 21 183 16 193 0H200V100H0Z"/><path fill="#41232a" d="M0 0L18 0 29 49 54 64 64 76 132 78 182 54 192 27 200 23V100H0Z"/><path fill="#d8864e" d="M0 85L105 68 200 85V100H0Z"/>' : '<rect width="200" height="100" fill="#7abfc3"/><circle cx="140" cy="38" r="22" fill="#fff3ba"/><path fill="#456c73" d="M0 70L58 12 80 34 104 5 175 68 200 51V100H0Z"/><path fill="#d7e9df" d="M37 33L58 12 73 27 57 22 54 29 49 26ZM81 33L104 5 129 27 107 19 107 25 97 20Z"/><path fill="#294a47" d="M0 14L79 65 127 57 200 19V100H0Z"/><path fill="#91a959" d="M0 89L95 61 200 85V100H0Z"/>' + pines) + '<path fill="#23252a" d="M99 67L111 67 166 100H37Z"/><path fill="#ffd16c" d="M104 70H106L107 76H103ZM102 82H108L111 100H99Z"/></svg>';
   }
   function leaveMission() {
+    document.body.classList.remove("breaching");
     started = paused = false;
     keys = {};
     pointer = scout = drag = selected = null;

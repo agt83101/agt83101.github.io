@@ -352,7 +352,6 @@ body:has(#opening.talking) #clockbar{visibility:hidden}
 @media(max-height:535px){#front:has(#mix:not([hidden])) #wordmark{display:none}
 }
 
-button#millChop{width:100%;margin:4px 0 10px}
 
 #legend b:first-child{color:#ff7268}
 
@@ -417,3 +416,4 @@ button#aid{color:#ffb4bc}
 #skipHint{position:absolute;bottom:4%;right:3%;z-index:1;display:flex;align-items:center;gap:.5em;background:#101920ce;padding:.5em .85em;color:#fff8e7;font:800 clamp(13px,1.15vw,24px) Cond,sans-serif;text-transform:uppercase;letter-spacing:.06em;border-radius:4px;overflow:hidden;opacity:.73}
 #skipHint kbd{font:inherit;border:1px solid #ffbf53;border-bottom-width:3px;color:#ffca69;padding:.1em .45em;border-radius:4px}
 #skipHint i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffba38;transform:scaleX(0);transform-origin:left}
+.breaching .hud,.breaching #toast,.breaching #tip,.breaching #objective{display:none!important}.breaching #world{pointer-events:none}

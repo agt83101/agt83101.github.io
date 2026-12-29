@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mutant Rush</title>
-<link rel="stylesheet" href="./style.css?v=69">
+<link rel="stylesheet" href="./style.css?v=70">
 <link rel="icon" href="./assets/menu.png">
 
 </head><body>
@@ -66,10 +66,9 @@
   <button id="toRadio" hidden>Send Sniper to transmitter</button>
  </ol>
  <ol id="mill"  hidden>
-  <li id="millRoad"><span class="goalName">Clear the eastern pass</span><span class="count" id="jamCount"></span></li>
-  <li id="millNight"><span class="goalName">Survive one night</span></li>
+  <li id="millRoad"><span class="goalName">Kill the Goliath</span><span class="count" id="jamCount"></span></li>
+  <li id="millNight"><span class="goalName">Survive all five waves</span></li>
   <li id="millBoard"><span class="goalName">Board the truck to leave</span></li>
-  <button id="millChop">Send Hank to chop timber</button>
  </ol>
  <ol id="redstone">
   <li id="goalStock"><span class="goalName">Stockpile wood and scrap</span>
@@ -125,7 +124,7 @@
   var timer=setTimeout(failed,15000);
   script.onerror=failed;
   script.onload=function(){clearTimeout(timer);if(!button.dataset.ready)failed()};
-  script.src='./game.js?v=69';
+  script.src='./game.js?v=70';
   document.body.appendChild(script);
 })();
 </script>
