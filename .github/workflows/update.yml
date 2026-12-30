@@ -1,35 +1,41 @@
 name: Update and publish GameTicker
 
 on:
-  push:
-    paths:
-      - '.github/workflows/update.yml'
   workflow_dispatch:
   schedule:
+    # Every day at 06:17 Perth time (UTC+8)
     - cron: '17 22 * * *'
   issues:
     types: [opened]
 
 concurrency:
-  group: gameticker-update-and-pages
+  group: pages
   cancel-in-progress: false
 
 jobs:
   update:
-    # Public visitors cannot trigger writes or access a secret through issues.
     if: github.event_name != 'issues' || (github.event.issue.user.login == github.repository_owner && github.event.issue.author_association == 'OWNER' && github.event.issue.title == '[GameTicker] Add game')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
       contents: write
-      pages: read
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Verify expected website layout
+        shell: bash
+        run: |
+          test -f index.html || { echo "Root index.html not found. Stopping to protect the existing website."; exit 1; }
+          test -f gameticker/update_data.py
+          test -f gameticker/site/index.html
+          test ! -f gameticker/private-api-key.txt || { echo "Remove the desktop API key file from the repository first."; exit 1; }
+
       - name: Collect observations and build pages
         working-directory: gameticker
         env:
@@ -42,20 +48,52 @@ jobs:
           else
             python update_data.py
           fi
-      - name: Save watchlist and historical observations
+
+      - name: Prepare GameTicker at its public URL
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("gameticker/site/index.html")
+          html = p.read_text(encoding="utf-8")
+          html = html.replace("https://github.com/agt83101/gameticker", "https://github.com/agt83101/agt83101.github.io")
+          p.write_text(html, encoding="utf-8")
+          PY
+          cp gameticker/site/index.html gameticker/index.html
+          cp gameticker/site/favicon.ico gameticker/favicon.ico
+          cp gameticker/site/favicon.svg gameticker/favicon.svg
+          mkdir -p gameticker/data
+          cp -a gameticker/site/data/. gameticker/data/
+          test -f gameticker/data/games.json
+
+      - name: Save GameTicker data and public files
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add watchlist.json follower_cache.json
+          git add gameticker/watchlist.json gameticker/follower_cache.json
+          git add gameticker/site/index.html gameticker/index.html gameticker/favicon.ico gameticker/favicon.svg
+          git add -f gameticker/data/
           if ! git diff --cached --quiet; then
-            git commit -m "GameTicker: record new follower observations"
+            git commit -m "GameTicker: update follower data and dashboard"
             git push
           fi
-      - name: Upload static site only
+
+      - name: Stage the complete existing static website
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/pages-site"
+          rm -rf "$RUNNER_TEMP/pages-site/.github"
+          test -f "$RUNNER_TEMP/pages-site/index.html"
+          test -f "$RUNNER_TEMP/pages-site/gameticker/index.html"
+          test -f "$RUNNER_TEMP/pages-site/gameticker/data/games.json"
+
+      - name: Upload complete website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ runner.temp }}/pages-site
+
   deploy:
     needs: update
     runs-on: ubuntu-latest
@@ -66,6 +104,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish GameTicker
+      - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
