@@ -1,9 +1,11 @@
 name: Update and publish GameTicker
 
 on:
+  push:
+    paths:
+      - '.github/workflows/update.yml'
   workflow_dispatch:
   schedule:
-    # 06:17 Perth time (UTC+8), every day
     - cron: '17 22 * * *'
   issues:
     types: [opened]
