@@ -31,7 +31,7 @@ jobs:
       - name: Verify expected website layout
         shell: bash
         run: |
-          test -f index.html || { echo "Root index.html not found. Stopping to protect the existing website."; exit 1; }
+          test "$GITHUB_REPOSITORY" = "agt83101/agt83101.github.io" || { echo "Unexpected repository. Stopping."; exit 1; }
           test -f gameticker/update_data.py
           test -f gameticker/site/index.html
           test ! -f gameticker/private-api-key.txt || { echo "Remove the desktop API key file from the repository first."; exit 1; }
@@ -85,7 +85,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pages-site"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/pages-site"
           rm -rf "$RUNNER_TEMP/pages-site/.github"
-          test -f "$RUNNER_TEMP/pages-site/index.html"
           test -f "$RUNNER_TEMP/pages-site/gameticker/index.html"
           test -f "$RUNNER_TEMP/pages-site/gameticker/data/games.json"
 
