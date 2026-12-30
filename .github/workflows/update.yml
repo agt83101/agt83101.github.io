@@ -31,6 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Collect observations and build pages
+        working-directory: gameticker
         env:
           GAMETICKER_API_KEY: ${{ secrets.GAMETICKER_API_KEY }}
           EVENT_NAME: ${{ github.event_name }}
