@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0e0c1d"/>
+      <stop offset="100%" stop-color="#07060f"/>
+    </linearGradient>
+    <linearGradient id="neonFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="55%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ff2a85"/>
+    </linearGradient>
+    <linearGradient id="innerRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark rounded arcade tile background -->
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6" fill="url(#bgGrad)" stroke="#262044" stroke-width="1"/>
+
+  <!-- Glowing 'D' outer neon aura -->
+  <path fill-rule="evenodd" filter="url(#softGlow)" fill="url(#neonFill)" d="
+    M 7 5
+    L 19 5
+    L 25 11
+    L 25 21
+    L 19 27
+    L 7 27
+    L 7 18
+    L 9 18
+    L 9 14
+    L 7 14
+    Z
+    M 12.5 9.5
+    L 12.5 22.5
+    L 17.2 22.5
+    L 20.5 19.2
+    L 20.5 12.8
+    L 17.2 9.5
+    Z
+  "/>
+
+  <!-- Crisp inner beveled highlight stroke -->
+  <path fill-rule="evenodd" fill="none" stroke="url(#innerRim)" stroke-width="0.7" stroke-linejoin="miter" d="
+    M 7.6 5.6
+    L 18.7 5.6
+    L 24.4 11.3
+    L 24.4 20.7
+    L 18.7 26.4
+    L 7.6 26.4
+    L 7.6 18.5
+    L 9.6 18.5
+    L 9.6 13.5
+    L 7.6 13.5
+    Z
+    M 12 9
+    L 17.5 9
+    L 21 12.5
+    L 21 19.5
+    L 17.5 23
+    L 12 23
+    Z
+  "/>
+</svg>

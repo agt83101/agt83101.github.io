@@ -1,7 +1,7 @@
 HENOSIS: Reimagined (prototype) - web build
 
 Upload everything in this folder to your web server, keeping the folder structure
-(index.html, assets/, sprites/, masks/). It can live at the site root or in any
+(index.html, assets/, masks/). It can live at the site root or in any
 subfolder: all paths are relative.
 
 Notes
@@ -16,6 +16,3 @@ Credits
   https://pixabay.com/music/pulses-atmosphere-pulse-263075/
 - Sound: sound effects need a click or key press before the browser allows audio;
   a small "Click or press any key to enable sound" note shows until then. M toggles the music.
-
-Web bridge art: sprites/web/web.png (length along x). If it is replaced, run
-`npm run webprofile` in the source and rebuild, so placement uses its shape.
