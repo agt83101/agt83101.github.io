@@ -11,7 +11,7 @@ Notes
 - Optional URL switches: ?quality=low (lighter background, no bloom),
   ?bloom=0 (bloom off), ?debug (debug overlay), ?seed=123 (replay a run), ?stage=3 (start at a stage). F8 opens the developer panel.
 
-- Phones and tablets see a "Best played on a desktop browser" message instead of the game.
+- Phones and tablets see a "Best played on desktop with a controller" message instead of the game.
   Add ?mobile=1 to the address to play with touch controls anyway.
 
 Credits
