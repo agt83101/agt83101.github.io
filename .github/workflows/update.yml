@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.event_name != 'issues' || (github.event.issue.user.login == github.repository_owner && github.event.issue.author_association == 'OWNER' && github.event.issue.title == '[GameTicker] Add game')
+    if: github.event_name != 'issues' || (github.event.issue.user.login == github.repository_owner && github.event.issue.author_association == 'OWNER' && (github.event.issue.title == '[GameTicker] Add game' || github.event.issue.title == '[GameTicker] Remove game'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
