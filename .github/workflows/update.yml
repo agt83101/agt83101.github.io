@@ -33,13 +33,27 @@ jobs:
         run: |
           test "$GITHUB_REPOSITORY" = "agt83101/agt83101.github.io" || { echo "Unexpected repository. Stopping."; exit 1; }
           test -f gameticker/update_data.py
+          test -f gameticker/activity.py
           test -f gameticker/site/index.html
           test ! -f gameticker/private-api-key.txt || { echo "Remove the desktop API key file from the repository first."; exit 1; }
+
+      - name: Install SteamCMD for public build metadata
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lib32gcc-s1
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl --fail --location --retry 2 --max-time 90 https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -o "$RUNNER_TEMP/steamcmd.tar.gz"
+          tar -xzf "$RUNNER_TEMP/steamcmd.tar.gz" -C "$RUNNER_TEMP/steamcmd"
+          test -x "$RUNNER_TEMP/steamcmd/steamcmd.sh"
 
       - name: Collect observations and build pages
         working-directory: gameticker
         env:
           GAMETICKER_API_KEY: ${{ secrets.GAMETICKER_API_KEY }}
+          GAMETICKER_STEAMCMD: ${{ runner.temp }}/steamcmd/steamcmd.sh
           EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
