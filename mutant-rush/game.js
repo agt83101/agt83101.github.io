@@ -13071,9 +13071,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         cam.darkness = 0;
         keys = {};
         pool = 0;
-        recordClear();
-        if (g.wave + 1 >= availableMissions) missionSelect("Black Pine complete");
-        else start(g);
+        finishMission();
+
       }
     }
     if (finale && f.phase !== "sunrise" && f.phase !== "speech") cam.zoom += (0.91 - cam.zoom) * Math.min(1, dt * 3);
@@ -14034,6 +14033,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (completed[1] && q && [q.wood, q.scrap, q.kits, q.kills, q.repairCredit, q.hq?.hp, q.hq?.max, q.hero?.max].every((v) => Number.isFinite(v) && v >= 0) && q.hq.hp > 0 && q.hero.max > 0 && q.tech && [0, 3].includes(q.weapon)) pineSave = { ...q, friends: [] };
     if (c && completed[0] && ["wood", "scrap", "kits", "kills", "hp", "repairCredit"].every((k) => Number.isFinite(c[k]) && c[k] >= 0) && c.hp > 0) checkpoint = { wood: c.wood, scrap: c.scrap, kits: c.kits, kills: c.kills, hp: c.hp, repairCredit: c.repairCredit };
   } catch {
+  }
+  function finishMission() {
+    const firstClear = !completed[g.wave];
+    const lastMission = g.wave + 1 === availableMissions;
+    recordClear();
+    if (completed.every(Boolean) && (firstClear || lastMission)) {
+      missionSelect(stops[g.wave][0] + " complete");
+      $("demoThanks").showModal();
+    } else if (lastMission) {
+      missionSelect(stops[g.wave][0] + " complete");
+    } else start(g);
   }
   function recordClear() {
     completed[g.wave] = true;

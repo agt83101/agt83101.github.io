@@ -1,9 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mutant Rush</title>
-<link rel="stylesheet" href="./style.css?v=70">
+<link rel="stylesheet" href="./style.css?v=71">
 <link rel="icon" href="./assets/menu.png">
 
 </head><body>
-<dialog id="cinema" aria-label="Opening cinematic" closedby="none"><div id="film"><div id="skipHint">Hold <kbd>SPACE</kbd> to skip<i></i></div></div><audio id="narration" preload="metadata" src="./assets/intro/opening-v68.mp3"></audio></dialog>
+<dialog id="demoThanks" aria-labelledby="demoTitle" aria-describedby="demoMessage">
+  <h2 id="demoTitle">Thanks for completing the demo!</h2>
+  <p id="demoMessage">Please feel free to provide feedback below:</p>
+  <a href="mailto:andrewgt83@hotmail.com" class="primary">Send feedback</a>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+<dialog id="cinema" aria-label="Opening cinematic" closedby="none"><div id="film"><div id="skipHint">Hold <kbd>SPACE</kbd> to skip<i></i></div></div><audio id="narration" preload="none" src="./assets/intro/opening-v68.mp3"></audio></dialog>
 <main id="front" aria-label="Main menu">
  <img id="coverArt" src="./assets/menu.png" alt=""><div class="launch">
  <svg id="wordmark" viewBox="0 0 820 212" role="img" aria-label="Mutant Rush">
@@ -112,6 +118,12 @@
 <audio id="score"  preload="metadata"></audio>
 <script>
 (function(){
+  if (navigator.maxTouchPoints > 0 || window.innerWidth < 768) {
+    document.getElementById('choices').outerHTML = '<p style="margin:0;padding:14px 20px;background:#0b1622ed;border-top:2px solid #ffb338;border-radius:6px;font:600 clamp(16px,2vw,22px)/1.4 Barlow,Arial,sans-serif;text-wrap:balance">Best played on a desktop browser with keyboard &amp; mouse</p>';
+    document.getElementById('front').setAttribute('aria-label','Desktop browser recommended');
+    return;
+  }
+  document.getElementById('narration').preload='metadata';
   var button=document.getElementById('play'), message=document.getElementById('bootError');
   var script=document.createElement('script');
   function failed(){
@@ -124,7 +136,7 @@
   var timer=setTimeout(failed,15000);
   script.onerror=failed;
   script.onload=function(){clearTimeout(timer);if(!button.dataset.ready)failed()};
-  script.src='./game.js?v=70';
+  script.src='./game.js?v=71';
   document.body.appendChild(script);
 })();
 </script>
