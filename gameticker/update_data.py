@@ -1,6 +1,7 @@
 """GameTicker web collector and static site builder. Python 3.10+, stdlib only."""
 import argparse, concurrent.futures, json, os, re, shutil, time, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
+import activity
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -10,7 +11,7 @@ CACHE=ROOT/'follower_cache.json'
 BASELINES=ROOT/'chart_baselines.json'
 KEY=os.environ.get('GAMETICKER_API_KEY','').strip()
 API='https://games-popularity.com/swagger/api/'
-VERSION='0.5'
+VERSION='0.8'
 MULTIPLIER=12
 
 def today(): return datetime.now(timezone.utc).date().isoformat()
@@ -63,7 +64,7 @@ def gp_history(appid):
         return d['history']
     except (OSError,ValueError):
         raise RuntimeError('Historical backfill unavailable; retained previous observations.') from None
-def update_one(game,rec,allow_gp):
+def update_one(game,rec,allow_gp,technical=None):
     h=rec.get('history',[]); warnings=[]
     rec.setdefault('backfill_checked',None)
     # Use third-party backfill only once for each new title; daily current observations come from Steam.
@@ -76,6 +77,7 @@ def update_one(game,rec,allow_gp):
     try:
         h=merge(h,[steam_current(game['appid'])])
     except RuntimeError as e:warnings.append(str(e))
+    activity.observe(rec,technical,activity.collect_media(game['appid']),today())
     rec.update(history=h,checked=today(),error=' '.join(warnings) or None)
     return str(game['appid']),rec
 def load_state():
@@ -121,14 +123,14 @@ def details(game,rec):
     if any(p.get('approximate') for p in h):
         note='Includes approximate SteamDB screenshot anchors; rates using them carry estimated reading uncertainty. New observations accumulate daily.'
         notice=(notice+' ' if notice else '')+note
-    return {'game':game,'followers':f,'wishlists':None if f is None else f*MULTIPLIER,'asof':asof,'source':source,'checked':rec.get('checked'),'history':h,'rates':{str(w):rate(h,w) for w in (7,14,30,90)},'age':age,'lifetime':round(f*MULTIPLIER/age,2) if age and f is not None else None,'warning':notice,'live_available':True}
+    return {'game':game,'followers':f,'wishlists':None if f is None else f*MULTIPLIER,'asof':asof,'source':source,'checked':rec.get('checked'),'history':h,'rates':{str(w):rate(h,w) for w in (7,14,30,90)},'age':age,'lifetime':round(f*MULTIPLIER/age,2) if age and f is not None else None,'warning':notice,'activity':activity.summary(rec,today()),'live_available':True}
 def build(games,cache):
     folder=ROOT/'site'/'data';folder.mkdir(parents=True,exist_ok=True)
     summary=[]
     for i,g in enumerate(games):
         d=details(g,cache.get(str(g['appid']),{}))
         save(folder/f"game-{g['appid']}.json",d)
-        summary.append({'index':i,'title':g['title'],'appid':g['appid'],'followers':d['followers'],'asof':d['asof'],'rate':d['rates']['30']})
+        summary.append({'index':i,'title':g['title'],'appid':g['appid'],'followers':d['followers'],'asof':d['asof'],'rate':d['rates']['30'],'activity':d['activity']})
     save(folder/'games.json',{'games':summary,'version':VERSION,'live_available':True,'published':datetime.now(timezone.utc).isoformat()})
 def main():
     p=argparse.ArgumentParser();p.add_argument('--build-only',action='store_true');p.add_argument('--issue-event',type=Path);a=p.parse_args()
@@ -160,9 +162,11 @@ def main():
         else: targets=[existing];print('App already tracked; refreshing it.')
     else:targets=[] if a.build_only else games
     if targets:
+        tech=activity.collect_technical(targets)
+        print('Public Steam build metadata available for',len(tech),'of',len(targets),'apps.',flush=True)
         # Three concurrent network requests maximum; no SteamDB crawling.
         with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-            jobs=[pool.submit(update_one,g,cache.get(str(g['appid']),{}),True) for g in targets]
+            jobs=[pool.submit(update_one,g,cache.get(str(g['appid']),{}),True,tech.get(str(g['appid']))) for g in targets]
             for job in concurrent.futures.as_completed(jobs):
                 appid,rec=job.result();cache[appid]=rec
                 print('Updated App',appid,';',len(rec['history']),'observations',flush=True)
