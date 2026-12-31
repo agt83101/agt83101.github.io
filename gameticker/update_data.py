@@ -10,7 +10,7 @@ CACHE=ROOT/'follower_cache.json'
 BASELINES=ROOT/'chart_baselines.json'
 KEY=os.environ.get('GAMETICKER_API_KEY','').strip()
 API='https://games-popularity.com/swagger/api/'
-VERSION='0.4'
+VERSION='0.5'
 MULTIPLIER=12
 
 def today(): return datetime.now(timezone.utc).date().isoformat()
@@ -46,7 +46,7 @@ def rate(history,window):
 def steam_current(appid):
     url=f'https://steamcommunity.com/ogg/{int(appid)}/memberslistxml/?xml=1'
     try:
-        req=urllib.request.Request(url,headers={'User-Agent':'GameTicker/0.4 (personal Steam follower monitor)'})
+        req=urllib.request.Request(url,headers={'User-Agent':'GameTicker/0.5 (personal Steam follower monitor)'})
         with urllib.request.urlopen(req,timeout=15) as res:
             root=ET.fromstring(res.read(500000))
         count=int(root.findtext('.//memberCount'))
@@ -88,11 +88,12 @@ def load_state():
         if 'backfill_checked' not in rec and rec.get('checked'):
             rec['backfill_checked']=rec['checked']
     return games,cache
-def issue_game(event,owner):
+def issue_request(event,owner):
     issue=event.get('issue',{})
     if str(issue.get('user',{}).get('login','')).lower()!=owner.lower() or issue.get('author_association')!='OWNER':
         raise ValueError('Only repository-owner requests are accepted.')
-    if issue.get('title')!='[GameTicker] Add game':raise ValueError('Unrecognised request title.')
+    action={'[GameTicker] Add game':'add','[GameTicker] Remove game':'remove'}.get(issue.get('title'))
+    if not action:raise ValueError('Unrecognised request title.')
     body=issue.get('body') or ''
     if len(body)>3000:raise ValueError('Request too large.')
     match=re.fullmatch(r'\s*```json\s*\n(.*?)\n```\s*',body,re.S)
@@ -101,11 +102,12 @@ def issue_game(event,owner):
     if not isinstance(obj,dict):raise ValueError('Invalid entry.')
     appid=obj.get('appid');title=obj.get('title');first=obj.get('first_seen') or None
     if type(appid)!=int or not 1<=appid<=4294967295:raise ValueError('Invalid Steam App ID.')
+    if action=='remove':return action,{'appid':appid}
     if not isinstance(title,str) or not 1<=len(title.strip())<=120 or any(ord(c)<32 for c in title):raise ValueError('Invalid game title.')
     if first:
         if not isinstance(first,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',first):raise ValueError('Invalid first-seen date.')
         if not date(2003,1,1)<=date.fromisoformat(first)<=date.fromisoformat(today()):raise ValueError('Invalid first-seen date.')
-    return {'appid':appid,'title':title.strip(),'first_seen':first,'followers':None,'snapshot_date':None}
+    return action,{'appid':appid,'title':title.strip(),'first_seen':first,'followers':None,'snapshot_date':None}
 def details(game,rec):
     h=rec.get('history',[]);latest=h[-1] if h else None
     f=latest['followers'] if latest else game.get('followers')
@@ -134,9 +136,27 @@ def main():
     if a.issue_event:
         owner=os.environ.get('GITHUB_REPOSITORY_OWNER','')
         if not owner:raise SystemExit('Repository owner missing.')
-        g=issue_game(load(a.issue_event),owner)
+        action,g=issue_request(load(a.issue_event),owner)
         existing=next((x for x in games if x['appid']==g['appid']),None)
-        if not existing:games.append(g);save(WATCH,games,True);targets=[g]
+        if action=='remove':
+            targets=[]
+            if existing:
+                # Preserve the complete game metadata and follower history; never purge the cache.
+                rec=cache.setdefault(str(g['appid']),{})
+                rec['archived_game']=dict(existing)
+                rec['archived_on']=today()
+                games=[x for x in games if x['appid']!=g['appid']]
+                save(CACHE,cache)
+                save(WATCH,games,True)
+                print('Archived App',g['appid'],'and removed it from the active watchlist.')
+            else:
+                print('App already absent; nothing to remove.')
+        elif not existing:
+            rec=cache.setdefault(str(g['appid']),{})
+            # Re-adding a title resumes collection with the original history intact.
+            rec.pop('archived_game',None)
+            rec.pop('archived_on',None)
+            games.append(g);save(WATCH,games,True);targets=[g]
         else: targets=[existing];print('App already tracked; refreshing it.')
     else:targets=[] if a.build_only else games
     if targets:
