@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,7 +28,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:66px
 .stat{background:#161b23;border:1px solid #303845;border-radius:12px;padding:7px 10px;min-width:70px;text-align:center;box-shadow:0 4px 12px #0005}
 .stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
 .stat b{font-size:18px}
-#hp{color:#ff6262}.coin{color:var(--gold)}
+.coin{color:var(--gold)}
 #message{height:38px;flex:0 0 38px;text-align:center;color:#d9dee6;font-size:13px;display:flex;align-items:center;justify-content:center}
 .board-wrap{width:100%;display:flex;justify-content:center}
 #board{display:none;gap:3px;padding:4px;background:#1a2028;border:2px solid #303844;border-radius:12px;box-shadow:0 16px 45px #0009;touch-action:manipulation}
@@ -46,9 +47,13 @@ header{display:flex;align-items:center;justify-content:space-between;height:66px
 .enemy{font-size:calc(var(--ts,64px)*.58)}
 .item{font-size:calc(var(--ts,64px)*.46)}
 .arrow{position:absolute;right:3px;top:2px;font-size:12px;z-index:3;color:#fff;text-shadow:0 1px 2px #000}
-.hpmini{position:absolute;left:3px;right:3px;bottom:3px;height:4px;border-radius:5px;background:#242932;z-index:4;overflow:hidden}
-.hpmini i{display:block;height:100%;background:#db5555}
-.fire{background:linear-gradient(145deg,#7b4030,#593027);animation:none}
+.speed{position:absolute;top:2px;left:2px;z-index:5;font:bold clamp(10px,calc(var(--ts)*.23),15px)/1.15 system-ui;padding:0 3px;background:#121722ed;border-radius:4px;color:white}
+.fire{background:radial-gradient(#884321,#542818)}
+.fire::before{content:"";position:absolute;inset:3px;box-shadow:inset 0 0 12px #ff812edb;border-radius:inherit}
+.fire.on:has(.enemy,.knight) .item{inset:auto auto 2px 2px;font-size:calc(var(--ts)*.3);z-index:4}
+.modal{max-height:92dvh;overflow:auto}
+.lvl.practice{border-left:5px solid var(--purple)}
+
 .fire.on{box-shadow:inset 0 0 20px #ff5722,0 0 8px #ff5b2c88}
 .weak{background:linear-gradient(145deg,#5b5d62,#40434a);border-color:#858078}
 .weak .crack{position:absolute;left:2px;top:1px;font-size:max(11px,calc(var(--ts,64px)*.2));z-index:3}
@@ -98,10 +103,15 @@ div.lvl{background:linear-gradient(#262e39,#1c232d);border:1px solid #3c4654}
 .acts button{flex:1;min-height:40px;font-size:12.5px;padding:0 6px}
 .acts button.good{border-color:var(--green);color:#9fe3b3}
 #modal{z-index:30}
+#loading{z-index:40;flex-direction:column;gap:14px;background:radial-gradient(ellipse at center,#202a38,#080b10);text-align:center}
+#loadingText{font-size:14px;color:var(--muted)}
+.spinner{width:36px;height:36px;border:3px solid #394351;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
 .tile.mk-g{box-shadow:inset 0 0 0 3px #3fcf6e,0 0 10px #3fcf6e55}
 .tile.mk-y{box-shadow:inset 0 0 0 3px #f2c230}
 .tile.mk-r{box-shadow:inset 0 0 0 3px #ef4f5a}
-.mkb{position:absolute;right:4px;top:1px;font-size:12px;font-weight:900;z-index:3}
+.mkb{position:absolute;right:4px;bottom:1px;font-size:12px;font-weight:900;z-index:3}
 .mk-g .mkb{color:#3fcf6e}.mk-y .mkb{color:#f2c230}.mk-r .mkb{color:#ef4f5a}
 .tile.trail{background:linear-gradient(145deg,#5b4a1d,#3c3012)!important;box-shadow:inset 0 0 0 2px #f5c451}
 #board.won{animation:pop .5s}
@@ -125,8 +135,8 @@ div.lvl{background:linear-gradient(#262e39,#1c232d);border:1px solid #3c4654}
 <header>
   <div class="logo">DUNGEON <span>TILES</span><small id="diff"></small></div>
   <div class="stats">
-    <div class="stat"><small>Life</small><b id="hp">♥♥♥♥</b></div>
-    <div class="stat"><small>Moves</small><b class="coin">👣 <span id="gold">0</span></b></div>
+
+    <div class="stat"><small>Moves</small><b class="coin"><span id="gold">0</span></b></div>
   </div>
 </header>
 <div id="message">Choose a dungeon to begin.</div>
@@ -135,13 +145,19 @@ div.lvl{background:linear-gradient(#262e39,#1c232d);border:1px solid #3c4654}
   <div class="legend-item"><i class="dot f"></i>Fire</div>
   <div class="legend-item"><i class="dot w"></i>Weak</div>
   <div class="legend-item"><i class="dot e"></i>Exit</div>
-  <div class="legend-item">♜ Key</div>
+
   <div class="legend-item">☠ Patrol</div><div class="legend-item">👻 Ghost</div>
 </div>
 <div id="controls">
   <button id="new">↻ Retry</button><button id="levelsBtn">☰ Levels</button><button id="help" aria-label="How to play">?</button>
 </div>
 </main>
+
+<div class="overlay" id="loading" role="status" aria-live="polite">
+  <div class="logo">Dungeon <span>Tiles</span></div>
+  <div class="spinner" aria-hidden="true"></div>
+  <div id="loadingText"></div>
+</div>
 
 <div class="overlay" id="modal">
   <div class="modal">
@@ -159,6 +175,7 @@ div.lvl{background:linear-gradient(#262e39,#1c232d);border:1px solid #3c4654}
     <p>Every dungeon has exactly one winning route.</p>
     <p id="streakLine" style="color:var(--gold);font-weight:700;margin:0 0 4px"></p>
     <div id="levelList"></div>
+    <button id="share" style="width:100%;margin-top:12px">Share results</button>
     <button id="levelClose" style="display:none">Back to dungeon</button>
     <button id="resetProgress" class="linkbtn">Reset progress</button>
   </div>
@@ -174,7 +191,8 @@ const LEVELS={
  medium:{name:'Medium', cols:5,rows:7,fire:[1,2],weak:[1,2],skeleton:[2,3],ghost:[0,0],wall:[1,2],minDetour:2,minObs:6,minCover:.33,minPar:10,minTraps:2,tries:600,pool:1,grow:90},
  hard:  {name:'Hard',   cols:6,rows:8,fire:[2,3],weak:[1,3],skeleton:[3,4],ghost:[1,1],wall:[2,4],minDetour:2,minObs:9,minCover:.33,minPar:14,minTraps:4,tries:400,pool:1,grow:130}
 };
-const START_HP=1;   // one life: fire is deadly, so every fire tile is a real obstacle
+const fireOn=t=>t%6<3; // Evaluate the flame displayed before the move.
+const speed=e=>e.type==='ghost'?2:1;
 const D4=[[1,0],[-1,0],[0,1],[0,-1]], DIR={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}, OPP={left:'right',right:'left',up:'down',down:'up'};
 const TMAX=36;   // routes never get longer than this
 let rnd=Math.random;   // swapped for a seeded generator when building the daily dungeon
@@ -191,7 +209,7 @@ function buildTimeline(P,enemies){
  TL.push(snap(new Set()));
  for(let t=1;t<=TMAX;t++){
    const visit=new Set();
-   for(const e of en) for(let k=0;k<(e.type==='ghost'?2:1);k++){
+   for(const e of en) for(let k=0;k<speed(e);k++){
      const free=(x,y)=>x>=0&&y>=0&&x<P.W&&y<P.H&&P.types[y*P.W+x]!=='wall'&&!en.some(o=>o!==e&&o.x===x&&o.y===y);
      let [dx,dy]=DIR[e.dir];
      if(!free(e.x+dx,e.y+dy)){ e.dir=OPP[e.dir]; [dx,dy]=DIR[e.dir]; if(!free(e.x+dx,e.y+dy)) continue; }
@@ -212,9 +230,9 @@ function step(S,dx,dy,P){
  let mask=S.mask; const ci=P.weakIdx[S.y*P.W+S.x]; if(ci!==undefined) mask|=1<<ci;   // leaving a weak tile collapses it
  const wi=P.weakIdx[ti]; if(wi!==undefined && ((mask>>wi)&1)) return {dead:'hole'};
  if(P.TL[t-1].occ.has(ti)||P.TL[t].visit.has(ti)) return {dead:'enemy'};
- const hp=S.hp-(ty==='fire'?1:0); if(hp<=0) return {dead:'fire'};
+ if(ty==='fire'&&fireOn(S.t)) return {dead:'fire'};
  const hk=S.hk||ty==='key';
- const R={x:nx,y:ny,hk,hp,mask,t};
+ const R={x:nx,y:ny,hk,mask,t};
  if(ty==='exit'&&hk) return {won:true,...R};
  if(t>=P.par) return {dead:'moves',...R};
  return R;
@@ -222,14 +240,14 @@ function step(S,dx,dy,P){
 
 // Counts the shortest winning move sequences (all of them have the same length = par).
 function solve(P){
- const S0={x:P.start.x,y:P.start.y,hk:false,hp:START_HP,mask:0,t:0};
+ const S0={x:P.start.x,y:P.start.y,hk:false,mask:0,t:0};
  let layer=new Map([['s',{S:S0,c:1}]]);
  for(let t=1;t<=TMAX-1;t++){
    const next=new Map(); let wins=0;
    for(const {S,c} of layer.values()) for(const [dx,dy] of D4){
      const r=step(S,dx,dy,P); if(!r||r.dead) continue;
      if(r.won){wins+=c;continue;}
-     const k=r.x+','+r.y+','+(r.hk?1:0)+','+r.hp+','+r.mask, e=next.get(k);
+     const k=r.x+P.W*(r.y+P.H*(2*r.mask+Number(r.hk))), e=next.get(k);
      if(e) e.c+=c; else next.set(k,{S:r,c});
    }
    if(wins) return {par:t,count:wins};
@@ -242,7 +260,7 @@ function solve(P){
 function solvePath(P){
  const dead=new Set(); let sol=null;
  (function go(S,path){
-   const k=S.x+','+S.y+','+(S.hk?1:0)+','+S.hp+','+S.mask+','+S.t;
+   const k=S.x+P.W*(S.y+P.H*(2*S.mask+Number(S.hk)+32*S.t));
    if(dead.has(k)) return false;
    for(const [dx,dy] of D4){
      const r=step(S,dx,dy,P); if(!r||r.dead) continue;
@@ -250,7 +268,7 @@ function solvePath(P){
      if(go(r,[...path,[dx,dy]])) return true;
    }
    dead.add(k); return false;
- })({x:P.start.x,y:P.start.y,hk:false,hp:START_HP,mask:0,t:0},[]);
+ })({x:P.start.x,y:P.start.y,hk:false,mask:0,t:0},[]);
  return sol;
 }
 function distTo(P,target){   // steps to a tile ignoring monsters and weak tiles
@@ -265,7 +283,7 @@ function distTo(P,target){   // steps to a tile ignoring monsters and weak tiles
 function quality(P){
  const dk=distTo(P,P.types.indexOf('key')), de=distTo(P,P.types.indexOf('exit'));
  const dist=S=>S.hk?de:dk, at=S=>S.y*P.W+S.x;
- let S={x:P.start.x,y:P.start.y,hk:false,hp:START_HP,mask:0,t:0}, traps=0;
+ let S={x:P.start.x,y:P.start.y,hk:false,mask:0,t:0}, traps=0;
  for(const [mx,my] of P.sol){
    for(const [dx,dy] of D4){
      if(dx===mx&&dy===my) continue;
@@ -274,7 +292,7 @@ function quality(P){
    }
    S=step(S,mx,my,P); if(S.won) break;
  }
- let B={x:P.start.x,y:P.start.y,hk:false,hp:START_HP,mask:0,t:0}, botWins=false;
+ let B={x:P.start.x,y:P.start.y,hk:false,mask:0,t:0}, botWins=false;
  for(let i=0;i<P.par&&!botWins;i++){
    let best=null,bd=1e9;
    for(const [dx,dy] of D4){const r=step(B,dx,dy,P); if(!r||r.dead) continue;
@@ -345,40 +363,49 @@ function build(C,minD,strict){
  if(!sol){ const Q2=makePuzzle(C,types,start,enemies); Q2.par=cur.par; sol=solvePath(Q2); if(!sol) return null; }
  const pr=prune(C,types,start,enemies,cur.par,sol);
  const P=makePuzzle(C,pr.types,start,pr.enemies); P.par=cur.par; P.sol=sol;
+ if(P.enemies.filter(e=>e.type==='ghost').length<C.ghost[0]) return null;
  P.obs=pr.types.filter(t=>t==='wall'||t==='fire'||t==='weak').length+pr.enemies.length;
  const used=new Set(); {let x=start.x,y=start.y; for(const [dx,dy] of P.sol){x+=dx;y+=dy;used.add(y*W+x)}}
  P.cover=used.size/pr.types.filter(t=>t!=='wall').length;
  P.detour=P.par-(md(start,kp)+md(kp,exit));
  const q=quality(P); P.traps=q.traps; P.score=P.obs*3+P.traps+P.par;
- if(strict && (P.detour<minD||P.obs<C.minObs||P.par<C.minPar||P.cover<C.minCover||q.botWins||q.traps<C.minTraps)){ softP=P; return null; }
+ if(strict && (P.detour<minD||P.obs<C.minObs||P.par<C.minPar||P.cover<C.minCover||q.botWins||q.traps<C.minTraps)){ if(!softP||P.score>softP.score) softP=P; return null; }
  return P;
 }
 
 function fallback(C){   // a plain straight corridor: always has exactly one route
  const W=C.cols,H=C.rows,types=Array(W*H).fill('floor');
  types[0]='exit'; types[(H-3)*W]='key';
- const P=makePuzzle(C,types,{x:0,y:H-1},[]); P.par=solve(P).par; P.sol=solvePath(P); P.traps=0; P.score=0; return P;
+ const P=makePuzzle(C,types,{x:0,y:H-1},C.ghost[0]?[{type:'ghost',x:W-1,y:1,dir:'down'}]:[]); P.par=solve(P).par; P.sol=solvePath(P); P.traps=0; P.score=0; return P;
 }
-function generate(key,seed){
+async function generate(key,seed){
+ let frame=performance.now();
+ const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>{frame=performance.now();resolve()}));
  const C=LEVELS[key], old=rnd; rnd=seed==null?Math.random:mulberry32(seed);
  try{
    let best=null,found=0; const pool=seed==null?1:C.pool;   // daily dungeons pick the best of a few; practice takes the first good one
    const t0=Date.now(); softP=null;
    for(let i=0;i<C.tries&&found<pool;i++){
+     if(performance.now()-frame>12) await yieldFrame();
      const P=build(C,C.minDetour,true); if(P){found++; if(!best||P.score>best.score)best=P}
+     if(key==='hard' && i>=19 && softP && !best) return softP;
      if(seed==null && softP && Date.now()-t0>1200 && !best) return softP;   // practice only: do not keep the player waiting
    }
    if(best) return best;
-   for(let i=0;i<3000;i++){const P=build(C,0,false); if(P) return P}
+   for(let i=0;i<3000;i++){if(performance.now()-frame>12) await yieldFrame();const P=build(C,0,false); if(P) return P}
    return fallback(C);
  } finally { rnd=old; }
 }
 
 let S=null,P=null,over=false,currentLevel=null,mode='practice',rec=null,cur='',practiceTries=[],trail=null;
-const ORDER=['easy','medium','hard'], SAVE_KEY='dungeontiles_progress', MAXTRIES=3;
+const ORDER=['easy','medium','hard'], SAVE_KEY='dungeontiles_progress';
 let store={completed:{easy:false,medium:false,hard:false},streak:{last:'',count:0},daily:{},puz:{}};
 try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&d.completed) store={...store,...d}; else if(d) for(const k of ORDER) store.completed[k]=!!d[k]}catch(e){}
-if(store.ver!==3){store.daily={};store.puz={};store.ver=3}   // new generator: old daily dungeons and attempts no longer apply
+if(store.ver!==4){
+ // Preserve counts and wins, but drop cached boards and hints from the old fire rules.
+ for(const r of Object.values(store.daily)) {r.count=r.tries.length;r.tries=[];r.live=false}
+ store.puz={};store.ver=4;
+}
 const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(store))}catch(e){}};
 const $=id=>document.getElementById(id), setMessage=s=>{$('message').textContent=s};
 const isUnlocked=k=>{const i=ORDER.indexOf(k);return i<=0||store.completed[ORDER[i-1]]};
@@ -388,26 +415,26 @@ const streakNow=()=>(store.streak.last===today()||store.streak.last===yesterday(
 const CH={'1,0':'R','-1,0':'L','0,1':'D','0,-1':'U'}, DV={R:[1,0],L:[-1,0],D:[0,1],U:[0,-1]}, EM={g:'🟩',y:'🟨',r:'🟥'};
 
 /* ---------- Daily dungeon + attempts ---------- */
-function dailyPuzzle(key){   // same dungeon for everyone on a given date
+async function dailyPuzzle(key){   // same dungeon for everyone on a given date
  const date=today(), c=store.puz[key];
  if(c&&c.date===date){const Z=makePuzzle(LEVELS[key],c.types,c.start,c.enemies);Z.par=c.par;Z.sol=c.sol;return Z}
- const Z=generate(key,hashStr(date+'|'+key));
+ const Z=await generate(key,hashStr(date+'|'+key));
  store.puz[key]={date,types:Z.types,start:Z.start,enemies:Z.enemies,par:Z.par,sol:Z.sol}; save(); return Z;
 }
 function getRec(key){
  let r=store.daily[key];
- if(!r||r.date!==today()){r=store.daily[key]={date:today(),tries:[],solved:false,solvedIn:0,live:false};save()}
+ if(!r||r.date!==today()){r=store.daily[key]={date:today(),count:0,tries:[],solved:false,solvedIn:0,live:false};save()}
  if(r.live&&!(rec===r&&cur)){r.live=false;const t=r.tries[r.tries.length-1];if(t&&!t.res)t.res='fail';save()}   // a run abandoned by closing the page still uses its attempt
  return r;
 }
 function beginMove(c){
- if(mode==='daily'){ if(!cur){rec.tries.push({r:'',res:null});rec.live=true} cur+=c; rec.tries[rec.tries.length-1].r=cur; save(); } else cur+=c;
+ if(mode==='daily'){ if(!cur){rec.count++;rec.tries.push({r:'',res:null});rec.live=true} cur+=c; rec.tries[rec.tries.length-1].r=cur; save(); } else cur+=c;
 }
 function endAttempt(res){
  const route=cur; cur='';
- if(mode==='daily'){const t=rec.tries[rec.tries.length-1]; t.r=route; t.res=res; rec.live=false; if(res==='win'){rec.solved=true;rec.solvedIn=rec.tries.length}}
+ if(mode==='daily'){const t=rec.tries[rec.tries.length-1]; t.r=route; t.res=res; rec.live=false; if(res==='win'&&!rec.solved){rec.solved=true;rec.solvedIn=rec.count}}
  else if(res==='fail') practiceTries.push(route);
- save(); return route;
+ if(mode==='daily') save(); return route;
 }
 
 /* ---------- Wordle-style feedback ---------- */
@@ -420,36 +447,48 @@ function marks(Z,routes){
  return m;
 }
 const prevRoutes=()=>mode==='daily'&&rec?rec.tries.filter(t=>t.res).map(t=>t.r):practiceTries;
-const rowsText=(Z,r)=>r.tries.map(t=>feedback(Z,t.r).map(f=>EM[f]).join('')).join('\n');
 
 /* ---------- Starting dungeons ---------- */
 function loadPuzzle(p){
  P=p; over=false; trail=null; cur='';
- S={x:P.start.x,y:P.start.y,hk:false,hp:START_HP,mask:0,t:0};
+ S={x:P.start.x,y:P.start.y,hk:false,mask:0,t:0};
  const daily=mode==='daily';
- $('diff').textContent=LEVELS[currentLevel].name+' · '+P.W+'×'+P.H+(daily?' · Daily '+Math.min(rec.tries.length+1,MAXTRIES)+'/'+MAXTRIES:' · Practice');
+ $('diff').textContent=(daily?LEVELS[currentLevel].name+' · Attempt '+(rec.count+1):'Practice')+' · '+P.W+'×'+P.H;
  render(); fitBoard();
- setMessage((daily?'Attempt '+(rec.tries.length+1)+' of '+MAXTRIES+'. ':'')+'Only one route reaches the key and the exit in '+P.par+' moves.');
+ setMessage('Only one route reaches the key and the exit in '+P.par+' moves.');
 }
-function startPractice(key){
- if(!isUnlocked(key)) return;
- currentLevel=key; mode='practice'; practiceTries=[]; closeLevels(); setMessage('Carving a dungeon...');
- setTimeout(()=>loadPuzzle(generate(key)),30);
+async function startDungeon(key,daily){
+ if($('game').inert || !isUnlocked(key)) return;
+ if(cur&&mode==='daily') endAttempt('fail');
+ cur=''; over=true; closeLevels();
+ currentLevel=key; mode=daily?'daily':'practice';
+ rec=daily?getRec(key):null; practiceTries=[];
+ const cached=daily&&store.puz[key]?.date===today();
+ $('game').inert=true;
+ try{
+   if(!cached){
+     $('loadingText').textContent='Generating '+(daily?LEVELS[key].name:'Practice')+' dungeon…';
+     $('loading').style.display='flex';
+     // Allow the loading screen to paint before the solver starts.
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   }
+   loadPuzzle(await (daily?dailyPuzzle(key):generate('easy')));
+ }catch(error){
+   console.error(error);
+   P=null;
+   showModal('Couldn’t load dungeon','Please try again.',[{t:'Level Select',fn:openLevels}]);
+ }finally{
+   $('loading').style.display='none';
+   $('game').inert=false;
+ }
 }
-function startDaily(key){
- if(!isUnlocked(key)) return;
- const r=getRec(key);
- if(r.solved||r.tries.length>=MAXTRIES) return showDailyResult(key);
- currentLevel=key; mode='daily'; rec=r; closeLevels(); setMessage("Carving today's dungeon...");
- setTimeout(()=>loadPuzzle(dailyPuzzle(key)),30);
-}
+function startPractice(){return startDungeon('easy',false)}
+function startDaily(key){return startDungeon(key,true)}
 function retry(){
  if(!P) return openLevels();
- if(mode==='daily'&&cur){
-   if(!confirm('Retrying uses one of your '+MAXTRIES+' daily attempts. Continue?')) return;
-   const route=endAttempt('fail'); return afterFail('Attempt used','You gave up this attempt.',route);
- }
- if(mode==='practice'&&cur) practiceTries.push(cur);
+ if(mode==='daily'&&rec.date!==today()) return startDaily(currentLevel);
+ if(cur) endAttempt('fail');
+
  loadPuzzle(P);
 }
 
@@ -457,11 +496,15 @@ function retry(){
 const closeLevels=()=>{$('levels').style.display='none'};
 function describe(c){
  const chip=(i,l,r)=>'<span>'+i+' '+(r[1]===0?'no '+l:'up to '+r[1]+' '+l)+'</span>';
- return chip('🔥','fire',c.fire)+chip('⚠️','weak',c.weak)+chip('☠️','skeleton',c.skeleton)+chip('👻','ghost',c.ghost)+chip('🧱','wall',c.wall);
+ return chip('🔥','fire',c.fire)+chip('⚠️','weak',c.weak)+chip('☠️','skeleton',c.skeleton)+(c.ghost[0]?'<span>👻 1 ghost</span>':chip('👻','ghost',c.ghost))+chip('🧱','wall',c.wall);
 }
 function openLevels(){
  const list=$('levelList'); list.innerHTML='';
  const n=streakNow(); $('streakLine').textContent=n?'📅 Daily streak: '+n+' day'+(n===1?'':'s'):'📅 Solve a daily dungeon to start a streak';
+ const practice=document.createElement('button');
+ practice.className='lvl practice';
+ practice.innerHTML='<span class="top">Practice<span class="size">4 × 6</span></span><span class="chips">Endless Easy dungeons · No daily results</span>';
+ practice.onclick=startPractice;list.appendChild(practice);
  for(const key of ORDER){
    const c=LEVELS[key], card=document.createElement('div'); card.className='lvl '+key;
    const size='<span class="size">'+c.cols+' × '+c.rows+'</span>';
@@ -470,13 +513,15 @@ function openLevels(){
      card.innerHTML='<div class="top"><span>🔒 '+c.name+'</span>'+size+'</div><div class="chips"><span>Clear '+LEVELS[ORDER[ORDER.indexOf(key)-1]].name+' to unlock</span></div>';
    } else {
      card.innerHTML='<div class="top"><span>'+c.name+(store.completed[key]?' <em>✓</em>':'')+'</span>'+size+'</div><div class="chips">'+describe(c)+'</div><div class="acts"></div>';
-     const r=getRec(key), left=MAXTRIES-r.tries.length, d=document.createElement('button');
-     if(r.solved){d.textContent='✓ Daily · '+r.solvedIn+'/'+MAXTRIES;d.className='good'}
-     else if(left<=0) d.textContent='✗ Daily · view';
-     else d.textContent='📅 Daily · '+left+(left===1?' try':' tries')+' left';
+     const r=getRec(key), d=document.createElement('button');
+     d.textContent=(r.solved?'Play again': 'Play daily')+' · '+r.count+(r.count===1?' attempt':' attempts');
      d.onclick=()=>startDaily(key);
-     const p=document.createElement('button'); p.textContent='🎲 Practice'; p.onclick=()=>startPractice(key);
-     card.querySelector('.acts').append(d,p);
+     const acts=card.querySelector('.acts');acts.append(d);
+     if(r.solved){
+       const result=document.createElement('button');result.textContent='✓ Results';result.className='good';
+       result.onclick=()=>{closeLevels();showDailyResult(key)};acts.append(result);
+     }
+
    }
    list.appendChild(card);
  }
@@ -505,7 +550,7 @@ function render(){
  for(let y=0;y<P.H;y++) for(let x=0;x<P.W;x++){
    const i=y*P.W+x, ty=P.types[i], wi=P.weakIdx[i], here=S.x===x&&S.y===y;
    const collapsed=wi!==undefined&&((S.mask>>wi)&1)&&!here, el=document.createElement('div');
-   el.className='tile '+(collapsed?'hole':ty)+(ty==='fire'?' on':'')+(trail&&trail.has(i)?' trail':'');
+   el.className='tile '+(collapsed?'hole':ty)+(ty==='fire'&&fireOn(S.t)?' on':'')+(trail&&trail.has(i)?' trail':'');
    el.dataset.x=x; el.dataset.y=y;
    const m=mk.get(i); if(m){el.classList.add('mk-'+m);const bd=document.createElement('span');bd.className='mkb';bd.textContent={g:'✓',y:'~',r:'✕'}[m];el.appendChild(bd)}
    if(ty==='weak'&&here){const c=document.createElement('span');c.className='crack';c.textContent='⚠️';el.appendChild(c)}
@@ -513,17 +558,17 @@ function render(){
    if(collapsed) add(el,'🕳️','item');
    if(ty==='exit') add(el,S.hk?'🚪':'🔒','item');
    if(ty==='key'&&!S.hk) add(el,'🗝️','item');
-   if(ty==='fire') add(el,'🔥','item');
+   if(ty==='fire'&&fireOn(S.t)) add(el,'🔥','item');
    if(here) add(el,'🧔','knight');
    const en=enemies.find(e=>e.x===x&&e.y===y);
-   if(en){add(el,en.type==='ghost'?'👻':'☠️','enemy');const ar=document.createElement('span');ar.className='arrow';ar.textContent={left:'←',right:'→',up:'↑',down:'↓'}[en.dir];el.appendChild(ar)}
+   if(en){const badge=document.createElement('span');badge.className='speed';badge.textContent=speed(en);el.appendChild(badge);add(el,en.type==='ghost'?'👻':'☠️','enemy');const ar=document.createElement('span');ar.className='arrow';ar.textContent={left:'←',right:'→',up:'↑',down:'↓'}[en.dir];el.appendChild(ar)}
    b.appendChild(el);
  }
- $('hp').textContent='♥'.repeat(Math.max(0,S.hp))+'♡'.repeat(Math.max(0,START_HP-S.hp));
+
  $('gold').textContent=Math.max(0,P.par-S.t);
 }
 function replay(route,done){   // walks the route tile by tile, leaving a golden trail
- over=true; let st={x:P.start.x,y:P.start.y,hk:false,hp:START_HP,mask:0,t:0}, i=0;
+ over=true; let st={x:P.start.x,y:P.start.y,hk:false,mask:0,t:0}, i=0;
  trail=new Set([st.y*P.W+st.x]); S=st; render();
  const tick=()=>{
    if(i>=route.length){ if(done) done(); return; }
@@ -534,20 +579,21 @@ function replay(route,done){   // walks the route tile by tile, leaving a golden
 
 $('board').addEventListener('click',e=>{
  const tile=e.target.closest('.tile'); if(!tile||!P||over) return;
+ if(mode==='daily'&&rec.date!==today()) return startDaily(currentLevel);
  const x=+tile.dataset.x, y=+tile.dataset.y, dx=x-S.x, dy=y-S.y;
  if(Math.abs(dx)+Math.abs(dy)!==1){ setMessage('Tap an adjacent tile to move one step.'); return; }
  const r=step(S,dx,dy,P);
  if(!r){ setMessage('🧱 The wall blocks your path.'); return; }
  beginMove(CH[dx+','+dy]);
  if(r.dead||r.won){
-   S=r.x!==undefined?{...S,...r}:{...S,x,y,t:S.t+1,hp:S.hp-(P.types[y*P.W+x]==='fire'?1:0)};
+   S=r.x!==undefined?{...S,...r}:{...S,x,y,t:r.dead==='fire'?S.t:S.t+1};
    over=true; render();
    if(r.won){
-     const route=endAttempt('win'); store.completed[currentLevel]=true;
+     const route=endAttempt('win'); if(mode==="daily") store.completed[currentLevel]=true;
      if(mode==='daily'){const s=store.streak; if(s.last!==today()){s.count=(s.last===yesterday())?s.count+1:1;s.last=today()}}
-     save(); return celebrate(route);
+     if(mode==='daily') save(); return celebrate(route);
    }
-   const why={hole:['You fell!','You stepped into a collapsed tile.'],enemy:['Caught!','A monster got you. Monsters kill on contact.'],fire:['Burned!','Fire is deadly: you only have one life.'],moves:['Out of moves!','Only one route works within the move limit.']}[r.dead];
+   const why={hole:['You fell!','You stepped into a collapsed tile.'],enemy:['Caught!','A monster got you. Monsters kill on contact.'],fire:['Burned!','Cross when the flame disappears. The orange glow is safe.'],moves:['Out of moves!','Only one route works within the move limit.']}[r.dead];
    const route=endAttempt('fail'); return afterFail(why[0],why[1],route);
  }
  S=r; render();
@@ -558,36 +604,41 @@ $('board').addEventListener('click',e=>{
 /* ---------- Results ---------- */
 function afterFail(title,text,route){
  const legend='\n\n'+feedback(P,route).map(f=>EM[f]).join('')+'\n🟩 right tile, right moment\n🟨 on the route, wrong moment\n🟥 not on the route\nThese are now marked on the board.';
- if(mode==='daily'&&rec.tries.length>=MAXTRIES){
-   setMessage('Out of attempts. Here is the route you were looking for...');
-   return setTimeout(()=>replay(solRoute(P),()=>showDailyResult(currentLevel)),500);
- }
- const left=mode==='daily'?MAXTRIES-rec.tries.length:0;
- showModal(title,text+legend,[{t:left?'Next attempt ('+left+' left)':'Try Again',fn:()=>loadPuzzle(P)},{t:'Level Select',fn:openLevels}]);
+ showModal(title,text+legend,[{t:'Try again',fn:()=>loadPuzzle(P)},{t:'Level Select',fn:openLevels}]);
+
 }
 function celebrate(route){
  setMessage('🎉 You found the one true route!'); $('board').classList.add('won');
- const key=currentLevel, next=ORDER[ORDER.indexOf(key)+1];
+ const key=currentLevel;
+ $('controls').inert=true;
  replay(route,()=>{
-   $('board').classList.remove('won');
+   $('controls').inert=false;$('board').classList.remove('won');
    if(mode==='daily') return showDailyResult(key);
-   const n=S.t, tries=practiceTries.length+1;
-   showModal('Dungeon cleared! 🎉','Solved in '+tries+(tries===1?' attempt':' attempts')+', '+n+' moves.',
-     next?[{t:'Next: '+LEVELS[next].name,fn:()=>startPractice(next)},{t:'New '+LEVELS[key].name+' dungeon',fn:()=>startPractice(key)},{t:'Level Select',fn:openLevels}]
-         :[{t:'New '+LEVELS[key].name+' dungeon',fn:()=>startPractice(key)},{t:'Level Select',fn:openLevels}]);
+   const tries=practiceTries.length+1;
+   showModal('Dungeon cleared! 🎉','Solved in '+tries+(tries===1?' attempt.':' attempts.'),
+     [{t:'Next practice dungeon',fn:startPractice},{t:'Level Select',fn:openLevels}]);
+
  });
 }
-function showDailyResult(key){
- const r=getRec(key), Z=dailyPuzzle(key), rows=rowsText(Z,r), next=ORDER[ORDER.indexOf(key)+1];
- const share='Dungeon Tiles · '+LEVELS[key].name+'\n📅 '+r.date+' · '+(r.solved?r.solvedIn:'X')+'/'+MAXTRIES+'\n'+rows;
- const body=(r.solved?'Solved in '+r.solvedIn+' of '+MAXTRIES+'!':'Out of attempts. Better luck tomorrow!')+'\n\n'+rows+(r.solved?'\n\n📅 Daily streak: '+streakNow()+' day'+(streakNow()===1?'':'s'):'');
- const btns=[{t:'Share result',keep:true,fn:b=>copy(share,b)}];
- if(r.solved&&next&&isUnlocked(next)) btns.push({t:'Next: '+LEVELS[next].name+' daily',fn:()=>startDaily(next)});
- btns.push({t:'Level Select',fn:openLevels});
- showModal(r.solved?'Daily solved! 🎉':'Daily failed',body,btns);
+function shareText(date=today()){
+ const rows=ORDER.map((key,i)=>{
+   const r=store.daily[key];
+   return ['🟩','🟨','🟥'][i]+' '+(r?.date===date?r.count:0);
+ });
+ return ['Dungeon Tiles','📅 '+date.split('-').reverse().join('/'),...rows].join('\n');
 }
+$('share').onclick=b=>copy(shareText(),b.currentTarget);
+function showDailyResult(key){
+ const r=getRec(key), next=ORDER[ORDER.indexOf(key)+1];
+ const body=LEVELS[key].name+' first solved in '+r.solvedIn+(r.solvedIn===1?' attempt':' attempts')+'.\n\n'+shareText(r.date);
+ const btns=[{t:'Share results',keep:true,fn:b=>copy(shareText(r.date),b)}];
+ if(next&&isUnlocked(next)) btns.push({t:'Next: '+LEVELS[next].name+' daily',fn:()=>startDaily(next)});
+ btns.push({t:'Level Select',fn:openLevels});
+ showModal('Daily solved! 🎉',body,btns);
+}
+
 function copy(text,b){
- const done=()=>{b.textContent='Copied ✓'}, fallback=()=>prompt('Copy your result:',text);
+ const done=()=>{b.textContent='Copied ✓';if(b.id==='share')setTimeout(()=>b.textContent='Share results',1500)}, fallback=()=>prompt('Copy your result:',text);
  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
 }
 function showModal(title,text,btns){
@@ -605,10 +656,10 @@ $('levelsBtn').onclick=openLevels;
 $('levelClose').onclick=closeLevels;
 $('resetProgress').onclick=()=>{
  if(!confirm('Reset all progress, streak and daily results?')) return;
- store.completed={easy:false,medium:false,hard:false}; store.streak={last:'',count:0}; store.daily={}; rec=null; save(); openLevels();
+ P=null;cur='';over=true; store.completed={easy:false,medium:false,hard:false}; store.streak={last:'',count:0}; store.daily={}; rec=null; save(); openLevels();
 };
 $('help').onclick=()=>showModal('How to Play',
- 'Every dungeon has exactly one route that picks up the key 🗝️ and reaches the exit 🚪, and you only get as many moves as that route needs (see MOVES). Tap an adjacent tile to move; you cannot stand still. Skeletons ☠️ patrol one tile per turn and Ghosts 👻 two; their arrows show where they head next. Landing on the same tile as a monster is fatal. Fire is deadly: you have one life. A weak tile collapses into a hole once you step off it. Every obstacle in a dungeon is there for a reason: take any one away and the answer changes.\n\n📅 Daily: one dungeon per difficulty per day, the same for everyone, with 3 attempts. After a failed attempt the board marks what you learned: 🟩 right tile at the right moment, 🟨 on the route but at the wrong moment, 🟥 not on the route. 🎲 Practice gives unlimited random dungeons. Clear Easy to unlock Medium, and Medium to unlock Hard.',
+ 'Pick up the key 🗝️ and reach the exit 🚪 before your moves run out. Tap an adjacent tile to move. Weak tiles collapse when you leave.\n\nSkulls ☠️ move 1 tile per turn and ghosts 👻 move 2. Avoid their tiles and their paths. Fire burns for 3 turns, then goes out for 3. If you see only the orange glow, you can cross safely.\n\nDaily attempts are unlimited. Your first move counts as an attempt. Clear Easy to unlock Medium, then Medium to unlock Hard. Practice gives endless Easy puzzles and never affects daily results.\n\nRetry hints show 🟩 correct timing, 🟨 wrong timing and 🟥 off route. Shared results show total attempts for 🟩 Easy, 🟨 Medium and 🟥 Hard.',
  [{t:'Got it'}]);
 openLevels();
 })();
